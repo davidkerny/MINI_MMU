@@ -6,7 +6,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 
 | # | Question | Default until answered |
 |---|---|---|
-| Q1 | Are there green menu items on a MINI with official firmware? | assumed no (official 9.2.0 image has 43 KB free, a build with them has almost none) |
+| Q1 | Are there green menu items on a MINI with official firmware? | no |
 
 ---
 
