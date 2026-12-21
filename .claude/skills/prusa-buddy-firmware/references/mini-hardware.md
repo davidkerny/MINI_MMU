@@ -1,0 +1,105 @@
+# Prusa MINI (Buddy board) and MMU board hardware facts
+
+Source: Buddy-board-MINI-PCB rev 1.0.0 (KiCad `BUDDY_v1.0.0.net/.kicad_pcb/ibom.html`),
+MM-control-2.0 rev 0.3, Buddy FW v9.1.0. Re-derive with `scripts/kicad_net_to_json.py`
++ `scripts/conn_pins.py` when a different revision matters.
+
+## Contents
+1. MCU and peripherals in use
+2. J23 - the free expansion connector
+3. Power input and 5 V points
+4. Other connectors
+5. MMU board (MM-control rev 0.3)
+6. Practical constraints
+
+## 1. MCU and peripherals (BUDDY board, MINI)
+
+- STM32F407VGT6 LQFP100 (U10). Flash 1 MB (bootloader 128 KB), RAM 128 KB + 64 KB CCM.
+- USART2 = TMC2209 drivers (single-wire half duplex), USART6 = ESP8266 Wi-Fi (J10),
+  **USART1 = free**, routed to J23 (PB6/PB7). `hal_msp.cpp` already has the BUDDY
+  USART1 MSP (PB6/PB7 AF7, RX DMA2 Stream2 Channel 4).
+- I2C1 (PB8/PB9) = ST25DV64K (U11), the NFC/EEPROM chip holding the config store,
+  1k5 pull-ups R28/R29. Never load or drive these pins.
+- Filament sensor PB4 (J9). Display 240x320 (`HAS_MINI_DISPLAY`).
+- Custom (unsigned) firmware on MINI requires breaking the "appendix" of the Buddy board.
+
+## 2. J23 - free expansion connector
+
+Molex MicroClasp **55932-1010** (1x10, 2.0 mm pitch, shrouded, latch). Mating housing
+**Molex 51382-1000** + crimp terminals **56134-9xxx** (51353-xxxx is the dual-row family,
+wrong). Location: board edge right next to the USB-A host port; **pin 1 is on the USB-A
+side**; the non-plated peg hole and the "J23" label are at pin 10.
+
+| Pin | Net | Use |
+|---|---|---|
+| 1 | PE0 (FT, 5 V tolerant) | GPIO, e.g. MMU reset |
+| 2 | PB5 (FT) | GPIO, spare |
+| 3 | PB6 = USART1_TX | UART TX |
+| 4 | PB7 = USART1_RX | UART RX |
+| 5 | PB8 = I2C1_SCL | DO NOT USE (config EEPROM bus) |
+| 6 | PB9 = I2C1_SDA | DO NOT USE |
+| 7, 8 | +3.3 V via ferrite L11 (BLM18KG121) | reference / few mA only |
+| 9, 10 | GND | |
+
+- R83 "1k*" (0402) between pins 3 and 4 = optional TX-RX loopback, normally not
+  fitted. Check with an ohmmeter (printer off): pin 3 to pin 4 must not read ~1 kOhm.
+- FT pins tolerate 5 V only while the board is powered (abs. max VDD + 4 V): use a level
+  shifter or ensure both sides power up/down together.
+
+## 3. Power input and 5 V points
+
+- Input: J6 Mini-DIN 4 (KPJX-4S) from the external 24 V / 150 W PSU: pins 2, 4 = +24 V,
+  pins 1, 3 and shield = GND.
+- J4 faston = raw +24 V from J6; J5 faston = board +24 V (schematic note "power_switch").
+  F1 (Keystone 3568 fuse) feeds `24V2` = heater terminals P5/P6, low-side switched by
+  Q3/Q4. There is **no free 24 V + GND pair** on the board.
+- +5 V appears on J9.1 (filament sensor, via ferrite L23), J7.4 (via L15), USB-A VBUS
+  (STMPS2141 power switch U12, enable PE5) and solder jumper JP1 pad 2. No free 5 V pin.
+- MINI consumption (forum measurements at the wall): ~40-90 W printing, ~150 W peak
+  while heating.
+
+## 4. Other connectors (selection)
+
+| Ref | What |
+|---|---|
+| J21 | SWD 1x5: 1 SWCLK (PA14), 2 GND, 3 SWDIO (PA13), 4 NRST, 5 SWO (PB3) |
+| J1 | BOOT0 jumper: 1 +3V3, 2 BOOT0 (via 4k7), 3 GND |
+| J10 | ESP-01 header 2x4 (USART6) |
+| J9 | filament sensor: 1 +5 V, 2 PB4 (100 R), 3 GND |
+| J20 | USB-A host (flash drive) |
+| J2 | micro-USB device |
+| J3 | Ethernet RJ45 (LAN8742 PHY) |
+| J8 | display, IDC 2x7 |
+
+## 5. MMU board MM-control rev 0.3 (MMU2S / MMU3 electronics)
+
+ATmega32U4 (U4), 3x TMC2130, 2x 74HC595. **No 5 V regulator on the board**: logic 5 V
+comes in on P1.1, or from the MMU3 **PD board** (buck 24 V -> 5 V add-on that fixed the
+voltage drop across the P1.1 polyfuse and diode).
+
+P1 signal (5 pins, 2.54 mm C-Grid 70543-0004):
+
+| Pin | Signal |
+|---|---|
+| 1 | +5 V in (PTC F1 150 mA + Schottky D1 SK310) |
+| 2 | MMU RX (PD2/RXD1, 22 R) |
+| 3 | MMU TX (PD3/TXD1, 22 R) |
+| 4 | NC |
+| 5 | RESET, AC-coupled: ferrite L5 -> C4 100 nF -> /RESET (R15 10k pull-up, BAS16 clamp). A falling edge from ~5 V resets; a 3.3 V swing is not guaranteed to. |
+
+P1 has **no GND** - ground reaches the MMU only through P2 (and ICSP).
+P2 power (4 pins): 1, 2 = +24 V (PTC F2 750 mA), 3, 4 = GND.
+P5 ICSP 2x3: 1 MISO, 2 +5 V, 3 SCK, 4 MOSI, 5 /RESET (DC, not AC-coupled), 6 GND.
+J1 micro-USB: MMU firmware update from PrusaSlicer.
+MMU FW motor currents (`lib/Prusa-Firmware-MMU/src/config/config.h`): pulley 230 mA,
+selector 530 mA, idler 530 mA (99 mA parked) -> roughly 1-3 W idle, 5-15 W moving.
+
+## 6. Practical constraints for add-ons on J23
+
+- Level shifting 3.3 V <-> 5 V: BSS138 4-channel module (LV = J23.7, HV = MMU +5 V)
+  plus 1 kOhm series resistors on the J23 side limit back-feeding to ~3 mA when one side
+  is unpowered.
+- Grounding: one GND path between printer and accessory. With a separate PSU run one
+  GND wire (J23.9); when tapping the printer PSU, carry no GND in the signal cable
+  (same idea as MK3S + MMU2S, whose signal connector has no GND).
+- Connect / disconnect cables only with everything powered off.
