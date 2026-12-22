@@ -50,6 +50,7 @@ const char *uart_path = nullptr; ///< UART of the printer
 const char *script_path = nullptr; ///< script console of the simulator
 const char *eeprom_path = nullptr;
 const char *trace_path = nullptr;
+const char *uart_log_path = nullptr;
 const char *control_path = nullptr; ///< named pipe
 char **global_argv;
 
@@ -122,6 +123,55 @@ public:
 };
 
 Socket uart, script;
+
+/// Both directions keep the pace of the real line. The simulator itself passes any amount of data immediately.
+constexpr double uart_byte_s = 10.0 / 115200;
+std::string uart_tx, uart_rx;
+double uart_tx_s = 0, uart_rx_s = 0;
+
+void uart_step() {
+    const double now = now_s();
+    uart.poll();
+    if (uart.rx.empty()) {
+        uart_rx_s = now + uart_byte_s;
+    }
+    for (; !uart.rx.empty() && uart_rx_s <= now; uart_rx_s += uart_byte_s) {
+        uart_rx += uart.rx[0];
+        uart.rx.erase(0, 1);
+    }
+    if (uart_tx.empty()) {
+        uart_tx_s = now + uart_byte_s;
+    }
+    for (; !uart_tx.empty() && uart_tx_s <= now; uart_tx_s += uart_byte_s) {
+        uart.write(uart_tx.data(), 1);
+        uart_tx.erase(0, 1);
+    }
+}
+
+/// Conversation of the printer (>) and the MMU (<), repeating messages are left out
+void log_uart(char dir, const char *data, size_t len) {
+    static FILE *f = uart_log_path ? fopen(uart_log_path, "w") : nullptr;
+    static std::string line[2];
+    static std::string last[2][128];
+    if (!f) {
+        return;
+    }
+    std::string &l = line[dir == '<'];
+    for (size_t i = 0; i < len; i++) {
+        if (data[i] != '\n') {
+            l += data[i];
+            continue;
+        }
+        // Registers are told apart by their address
+        std::string &previous = last[dir == '<'][l.empty() ? 0 : (l[0] == 'R' ? strtoul(l.c_str() + 1, nullptr, 16) : l[0]) & 127];
+        if (previous != l) {
+            fprintf(f, "%9.3f %c %s\n", now_s() - start_s, dir, l.c_str());
+            fflush(f);
+            previous = l;
+        }
+        l.clear();
+    }
+}
 
 // ---- Motors ---------------------------------------------------------------------------------------------------------
 struct Motor {
@@ -442,13 +492,15 @@ namespace modules {
 
 namespace serial {
     bool WriteToUSART(const uint8_t *src, uint8_t len) {
-        uart.write(reinterpret_cast<const char *>(src), len);
+        uart_tx.append(reinterpret_cast<const char *>(src), len);
+        log_uart('<', reinterpret_cast<const char *>(src), len);
         return true;
     }
-    bool Available() { return !uart.rx.empty(); }
+    bool Available() { return !uart_rx.empty(); }
     uint8_t ConsumeByte() {
-        const uint8_t rv = uart.rx.front();
-        uart.rx.erase(0, 1);
+        const uint8_t rv = uart_rx.front();
+        log_uart('>', uart_rx.data(), 1);
+        uart_rx.erase(0, 1);
         return rv;
     }
 } // namespace serial
@@ -531,6 +583,8 @@ int main(int argc, char **argv) {
             eeprom_path = v;
         } else if (a == "--trace") {
             trace_path = v;
+        } else if (a == "--uart-log") {
+            uart_log_path = v;
         } else if (a == "--control") {
             control_path = v;
         } else if (a == "--ptfe") {
@@ -597,7 +651,7 @@ int main(int argc, char **argv) {
             motion_s = next ? motion_s + next * timer_s : std::max(motion_s + 128e-6, now);
         }
 
-        uart.poll();
+        uart_step();
         if (script_path) {
             script_step();
         }

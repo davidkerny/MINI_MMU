@@ -1,0 +1,76 @@
+diff --git a/hw/arm/prusa/parts/tmc2209.c b/hw/arm/prusa/parts/tmc2209.c
+index 4d0ac03..454dff2 100644
+--- a/hw/arm/prusa/parts/tmc2209.c
++++ b/hw/arm/prusa/parts/tmc2209.c
+@@ -166,6 +166,9 @@ typedef struct tmc2209_state {
+     qemu_irq irq_diag;
+     qemu_irq hard_out;
+     qemu_irq byte_out;
++    QEMUTimer *reply_timer;
++    uint8_t reply[8];
++
+     qemu_irq position_out, um_out;
+ 	qemu_irq stall_indicator; // For indicator, regardless of polarity of DIAG pin.
+ 
+@@ -343,16 +346,25 @@ static void tmc2209_write(tmc2209_state *s)
+ 
+ }
+ 
++static void tmc2209_reply_timer(void *opaque)
++{
++    tmc2209_state *s = opaque;
++    for (int i=0; i<8; i++)
++    {
++        trace_tmc2209_byte_out(s->address, s->reply[i]);
++        qemu_set_irq(s->byte_out, s->reply[i]); //
++    }
++}
++
+ static void tmc2209_read(tmc2209_state *s)
+ {
+     // TODO, actually construct reply.
+     uint32_t data = s->regs.raw[s->rx_buffer[2]];
+     uint8_t reply[8] = {0x05, 0xFF, s->rx_buffer[2],data>>24,data>>16,data>>8,data,0x00};
+     reply[7] = tmc2209_calcCRC(reply,7);
+-    for (int i=0; i<8; i++)
+-    {
+-        qemu_set_irq(s->byte_out, reply[i]); //
+-    }
++    memcpy(s->reply, reply, sizeof(reply));
++    // The real chip needs SENDDELAY and 8 bytes at 115200 Bd, the printer turns the line around in the meantime
++    timer_mod_ns(s->reply_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 800000);
+ }
+ 
+ static void tmc2209_receive(void *opaque, int n, int level)
+@@ -420,6 +432,7 @@ static void tmc2209_init(Object *obj){
+     qemu_set_irq(s->irq_diag,0);
+     qemu_set_irq(s->hard_out,0);
+ 
++    s->reply_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, tmc2209_reply_timer, s);
+     s->standstill =
+         timer_new_ms(QEMU_CLOCK_VIRTUAL,
+             (QEMUTimerCB *)tmc2209_standstill_timer, s);
+diff --git a/hw/arm/prusa/prusa-mini.c b/hw/arm/prusa/prusa-mini.c
+index b023544..926a972 100644
+--- a/hw/arm/prusa/prusa-mini.c
++++ b/hw/arm/prusa/prusa-mini.c
+@@ -96,6 +96,9 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+     {
+         default_flash_size <<=2; // quadruple the flash size for debug code.
+     }
++    if (arghelper_is_arg("appendix")) {
++		qdev_prop_set_uint32(stm32_soc_get_periph(dev, STM32_P_GPIOA),"idr-mask", 0x2000);
++    }
+     qdev_prop_set_uint32(dev,"flash-size", default_flash_size);
+     sysbus_realize(SYS_BUS_DEVICE(dev), &error_fatal);
+ 	DeviceState* dev_soc = dev;
+@@ -103,9 +106,6 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+     // Parse those now.
+ 
+ 
+-    if (arghelper_is_arg("appendix")) {
+-		qdev_prop_set_uint32(stm32_soc_get_periph(dev_soc, STM32_P_GPIOA),"idr-mask", 0x2000);
+-    }
+     int kernel_len = strlen(machine->kernel_filename);
+     if (kernel_len >3)
+     {

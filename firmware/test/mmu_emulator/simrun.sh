@@ -15,4 +15,4 @@ timeout "$t" "${SIM:?path to qemu-system-buddy}" -machine prusa-mini -kernel "$k
   -drive id=usbstick,format=raw,file=fat:rw:usb -device usb-storage,drive=usbstick $SIM_ARGS \
   > qemu.log 2>&1 < /dev/null &
 exec "${MMU_EMULATOR:?path to the MMU emulator}" --script script.sock --uart uart.sock --control ctl \
-  --eeprom mmu_eeprom.bin --trace trace.csv "$@" > mmu.log 2>&1 < /dev/null
+  --eeprom mmu_eeprom.bin --trace trace.csv --uart-log uart.log "$@" > mmu.log 2>&1 < /dev/null
