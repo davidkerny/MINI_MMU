@@ -25,7 +25,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
-| 10 | Full print of the sliced file in the simulator | **not finished yet** |
+| 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours | **finished, 100 %**, 21 unloads and 22 loads, not a single MMU error, everything back in the MMU at the end |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
