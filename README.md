@@ -3,7 +3,7 @@
 **Five filaments on a Prusa MINI+.** An MMU3 hangs off the one connector on the Buddy board that
 nobody ever used, and with the MMU switched off the printer prints single-material as before.
 
-<img src="docs/img/menu.png" width="240" alt="Filament MMU menu on the Prusa MINI">
+<img src="docs/img/screens.png" width="492" alt="Home screen and Filament MMU menu on the Prusa MINI">
 
 > **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), the sources are further.
 
