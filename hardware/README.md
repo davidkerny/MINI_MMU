@@ -3,7 +3,7 @@
 Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the UART,
 make 5 V from 24 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: schematic done, netlist checked by a script, PCB not routed, nothing built or measured.**
+**State: schematic done, netlist checked by a script, reviewed once, PCB not routed, nothing built or measured.**
 
 | File | What |
 |---|---|
@@ -16,8 +16,9 @@ make 5 V from 24 V, be the place where all the cables meet. No processor, no fir
 
 | | FULL | LITE, for experiments |
 |---|---|---|
-| Fit | everything | J1, J3, U1, U2, R1 to R7, C6, C7, J7 |
+| Fit | everything except J7 | J1, J3, J4, J7, U1, U2, R1 to R7, R10, C6, C7 |
 | 24 V for the MMU | jack J2: own brick, or a Y cable from the printer | goes straight to the MMU, not through this board |
+| Ground of the MMU | in the MMU cable | **a wire from J4 pin 2 to the minus of the MMU supply.** Without it the UART does not work |
 | 5 V | made here by U3 | from J9 of the Buddy board to **J7** |
 | Price | a few euro more | a piece of perfboard would do |
 
@@ -43,12 +44,15 @@ The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, abou
 
 1. **J5 (CLIK-Mate 503148-1290) has no footprint in the KiCad library** and I did not find it at LCSC. Draw it from the
    Molex drawing, or leave J5 out and use the MK3 cable with J3 and J4. I did not invent the pads, guessed pads are
-   scrap metal.
+   scrap metal. Compare the pin numbers with J6 of the xBuddy board and beep the whole cable before an MMU meets it, there are 24 V in it.
 2. Check pads and pin order of every part against its datasheet, above all **J2** (jack), **J4** (terminal), **L1** and **F1**. The footprints
    are the closest ones from the KiCad library, not drawings of the exact part.
 3. LCSC numbers were found by web search on 2026-12-22. Not checked against a listing: C14663, C25804, C21190, C23138, C22775,
    C4190, C2286, C72043 (all common 0603 parts) and C46641168 (F1). Stock changes daily.
+   `bom_jlc.csv` lists the FULL build, the column `LITE` says what stays in the LITE one.
 4. J3, J6 and J7 have no LCSC number, any 2.54 mm pin header will do.
+5. On the first board load the 5 V with 0.5 A and look at it with a scope. The capacitors are smaller than in the reference circuit of the XL1509,
+   which is made for 2 A.
 
 ## Routing notes
 

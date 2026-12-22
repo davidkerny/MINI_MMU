@@ -99,7 +99,8 @@ M3 screw of the Buddy board (GND) ── ring terminal ────────�
 **Do not save on the ground.** If the only ground wire falls out while 24 V stays connected, the current looks for another way home and finds it through the
 UART pins of the processor. That is a dead Buddy board. So: ring terminal for the power **and** GND in the J23 cable, two independent paths.
 
-**5 V**: the full adapter makes it from the 24 V, nothing more to do. The LITE adapter (without U3) takes it from the filament sensor connector:
+**5 V**: the full adapter makes it from the 24 V, nothing more to do. The LITE adapter (without U3) takes it from the filament sensor connector.
+Its ground wire to the MMU goes from J4 pin 2 to the minus of the MMU supply, never forget that one:
 
 | 5 V tap | How | Good for |
 |---|---|---|

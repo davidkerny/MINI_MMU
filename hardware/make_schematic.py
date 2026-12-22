@@ -266,7 +266,7 @@ s.wire((x, y), (x - 5.08, y), (x - 5.08, y - 1.27))
 s.power('+5V', (x - 5.08, y - 1.27))
 ground('J6', 3, -5.08, 1.27)
 s.text('Status light, 5 V data from PB5.\n8 LEDs at most, 60 mA each at full white.', (14, 193.04), 1.1)
-s.place('Connector_Generic:Conn_01x02', 'J7', '5 V in', 137.16, 180.34, footprint='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
+s.place('Connector_Generic:Conn_01x02', 'J7', '5 V in', 137.16, 180.34, dnp=True, footprint='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
         MPN='pin header 1x2 2.54 mm', ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
 x, y = s.pin('J7', 1)
 s.wire((x, y), (x - 5.08, y), (x - 5.08, y - 1.27))
@@ -288,6 +288,8 @@ NETS = {
     'tx': 'U1.3 R3.1', 'reset': 'U1.6 R4.1', 'rx in': 'R6.1 U2.2', 'rx out': 'U2.4 R5.2',
     'jack': 'J2.1 F1.1', 'fused': 'F1.2 D1.2', 'switch': 'U3.2 D3.1 L1.1', 'led5': 'R8.2 D5.2', 'led3': 'R9.2 D4.2',
 }
+# The build for experiments: no jack and no power supply, 5 V comes to J7. J4 is there for the ground wire to the MMU.
+LITE = 'J1 J3 J4 J7 U1 U2 R1 R2 R3 R4 R5 R6 R7 R10 C6 C7'.split()
 NOT_CONNECTED = 'J1.5 J1.6 J5.2 J5.4 J5.8 U1.11 U2.1'
 
 
@@ -314,15 +316,17 @@ def check(schematic):
 
 
 def bom(path):
+    """Everything for the FULL build, the column LITE tells what to leave there for the LITE one"""
     groups = {}
     for ref, (value, footprint, fields, dnp) in s.parts.items():
-        if not ref.startswith(('#', 'H', 'TP')):
+        if not ref.startswith(('#', 'H', 'TP')) and not dnp:
             groups.setdefault((value, footprint.split(':')[1], fields.get('LCSC', ''), fields.get('MPN', '')), []).append(ref)
     with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
-        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
+        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN', 'LITE'])
         for (value, footprint, lcsc, mpn), refs in sorted(groups.items(), key=lambda g: g[1][0]):
-            w.writerow([value, ','.join(refs), footprint, lcsc, mpn])
+            refs.sort(key=lambda r: (r[0], int(r[1:])))
+            w.writerow([value, ','.join(refs), footprint, lcsc, mpn, ','.join(r for r in refs if r in LITE)])
 
 
 if __name__ == '__main__':

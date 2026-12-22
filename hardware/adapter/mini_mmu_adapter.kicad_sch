@@ -7362,7 +7362,7 @@
     (unit 1)
     (in_bom yes)
     (on_board yes)
-    (dnp no)
+    (dnp yes)
     (uuid ad5ba016-8028-5866-8374-10d59e95dff5)
     (property "Reference" "J7"
       (at 139.7 179.07 0)
