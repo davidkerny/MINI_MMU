@@ -21,7 +21,7 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 
 1. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
 2. The sensor at the gears: how to build it and make it adjustable (Q3 in [MEETINGS.md](MEETINGS.md)). Without it nothing can prove a load.
-3. Only then more tuning items for the menu, 9 KB of flash wait for them.
+3. Only then more tuning items for the menu, 8 KB of flash wait for them.
 
 ## Traps
 

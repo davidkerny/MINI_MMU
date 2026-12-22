@@ -1,0 +1,198 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:31:33 +0000
+Subject: [PATCH] selftest: Pull the filament in for a sensor at the gears
+
+Nobody can push a filament between standing gears by hand, so a sensor
+watching them never saw it and the calibration could only be aborted.
+Turn the gears as the Nextruder does and stop once they hold the filament.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../selftest/fsensor/selftest_fsensors.cpp    | 41 +++++++++++++++----
+ .../fsensor/selftest_fsensors_config.hpp      |  5 ++-
+ .../selftest/screen_selftest_fsensors.cpp     | 27 ++++++++++++
+ 3 files changed, 64 insertions(+), 9 deletions(-)
+
+diff --git a/src/common/selftest/fsensor/selftest_fsensors.cpp b/src/common/selftest/fsensor/selftest_fsensors.cpp
+index d7b0d108..9077b5ef 100644
+--- a/src/common/selftest/fsensor/selftest_fsensors.cpp
++++ b/src/common/selftest/fsensor/selftest_fsensors.cpp
+@@ -15,6 +15,7 @@
+ #include <option/has_side_fsensor.h>
+ #include <option/has_extruder_fsensor.h>
+ #include <option/has_adc_side_fsensor.h>
++#include <option/has_bowden.h>
+ #include <option/has_nextruder.h>
+ #include <mapi/cold_extrude.hpp>
+ #include <mapi/feedrates/standard_feedrates.hpp>
+@@ -41,7 +42,7 @@ using namespace buddy::standard_feedrates;
+ 
+ #if SELFTEST_FSENSOR_EXTRUDER_ASSIST()
+ 
+-    #if HAS_NEXTRUDER()
++    #if HAS_NEXTRUDER() || HAS_BOWDEN()
+ /// Safe distance we can assist with the insertion of the filament by
+ /// Basically distance between the filament gear engagement and nozzle
+ constexpr float assisted_insertion_safe_distance_mm = 70;
+@@ -56,7 +57,17 @@ constexpr float calibration_wiggle_distance_mm = 10;
+     #endif
+ 
+ // These values are calibrated for the nextruder. They need to be tweaked for different extruders.
+-static_assert(HAS_NEXTRUDER());
++// The way from the gears to the nozzle is much longer with a Bowden tube, so they are safe there as well.
++static_assert(HAS_NEXTRUDER() || HAS_BOWDEN());
++
++/// @returns false if the filament gets to the sensor without any help of the extruder
++bool needs_extruder_assist() {
++    #if HAS_BOWDEN()
++    return MMU2::fsensor_to_extruder_gears() == 0;
++    #else
++    return true;
++    #endif
++}
+ 
+ #endif
+ 
+@@ -190,8 +201,10 @@ SelftestFSensorsResult SelftestFSensors::run() {
+ #if SELFTEST_FSENSOR_EXTRUDER_ASSIST()
+     /// We should not leave the filament in the gears. Move back in the last round.
+     mapi::ColdExtrudeGuard cold_extrude_guard;
+-    mapi::extruder_move(
+-        -assisted_insertion_safe_distance_mm, current_extruder(Extruder::filament_fast_load));
++    if (needs_extruder_assist()) {
++        mapi::extruder_move(
++            -assisted_insertion_safe_distance_mm, current_extruder(Extruder::filament_fast_load));
++    }
+ #endif
+ 
+     fail_guard.disarm();
+@@ -388,7 +401,7 @@ void SelftestFSensors::calibrate(FilamentSensorCalibrator::CalibrationPhase phas
+         // Wiggle the extruder forward and back, it affects the fsensor measurements
+         // So we get bigger range of measured values
+         // !!! We need to start by wiggling forward to make sure we don't disengage the filament
+-        if (!planner.busy()) {
++        if (needs_extruder_assist() && !planner.busy()) {
+             const float distance = extruded_distance <= 0 ? calibration_wiggle_distance_mm : -calibration_wiggle_distance_mm;
+             mapi::extruder_move(distance, extruder_feedrate);
+             extruded_distance += distance;
+@@ -524,6 +537,14 @@ bool SelftestFSensors::ask_insert_filament() {
+         }
+ 
+ #if SELFTEST_FSENSOR_EXTRUDER_ASSIST()
++    #if HAS_BOWDEN()
++        // Stop turning as soon as the gears hold the filament, it stays there until the user confirms it
++        if (!needs_extruder_assist() || calibrators_.front()->is_ready_for_calibration(FilamentSensorCalibrator::CalibrationPhase::inserted)) {
++            idle(true);
++            continue;
++        }
++    #endif
++
+         inserted_distance += mapi::extruder_schedule_turning(extruder(Extruder::filament_assisted, filament));
+ 
+         // If we've inserted too much, quickly unload to make sure we don't try to force the filament into a cold nozzle
+@@ -542,8 +563,10 @@ bool SelftestFSensors::ask_insert_filament() {
+ 
+ #if SELFTEST_FSENSOR_EXTRUDER_ASSIST()
+     reset_extruder_guard.disarm();
+-    mapi::extruder_move(assisted_insertion_extra_load_distance_mm, extruder(Extruder::filament_fast_load, filament));
+-    planner.synchronize();
++    if (needs_extruder_assist()) {
++        mapi::extruder_move(assisted_insertion_extra_load_distance_mm, extruder(Extruder::filament_fast_load, filament));
++        planner.synchronize();
++    }
+ #endif
+ 
+     return true;
+@@ -568,7 +591,9 @@ bool SelftestFSensors::ask_remove_filament() {
+         }
+ 
+ #if SELFTEST_FSENSOR_EXTRUDER_ASSIST()
+-        mapi::extruder_schedule_turning(-current_extruder(Extruder::filament_unload));
++        if (needs_extruder_assist()) {
++            mapi::extruder_schedule_turning(-current_extruder(Extruder::filament_unload));
++        }
+ #endif
+         idle(true);
+     }
+diff --git a/src/common/selftest/fsensor/selftest_fsensors_config.hpp b/src/common/selftest/fsensor/selftest_fsensors_config.hpp
+index 5e4ea9f1..fbd0171d 100644
+--- a/src/common/selftest/fsensor/selftest_fsensors_config.hpp
++++ b/src/common/selftest/fsensor/selftest_fsensors_config.hpp
+@@ -2,9 +2,12 @@
+ #pragma once
+ 
+ #include <option/has_adc_side_fsensor.h>
++#include <option/has_bowden.h>
++#include <option/has_mmu2.h>
+ #include <option/filament_sensor.h>
+ 
+ // Assist with filament insertion/removal/sample acquisition by turning the extruder.
+ // This is super important even on printers without the MMU rework,
+ // because the INS value ref has a huge scatter and the wiggling in SelftestFSensors::calibrate ensures that we really calibrate for the correct range of value
+-#define SELFTEST_FSENSOR_EXTRUDER_ASSIST() (FILAMENT_SENSOR_IS_ADC() || HAS_ADC_SIDE_FSENSOR())
++// Printers with a Bowden tube need it for a sensor watching the extruder gears, nobody can push a filament between them by hand.
++#define SELFTEST_FSENSOR_EXTRUDER_ASSIST() (FILAMENT_SENSOR_IS_ADC() || HAS_ADC_SIDE_FSENSOR() || (HAS_MMU2() && HAS_BOWDEN()))
+diff --git a/src/gui/screen/selftest/screen_selftest_fsensors.cpp b/src/gui/screen/selftest/screen_selftest_fsensors.cpp
+index b5e9bf3c..26273d4f 100644
+--- a/src/gui/screen/selftest/screen_selftest_fsensors.cpp
++++ b/src/gui/screen/selftest/screen_selftest_fsensors.cpp
+@@ -7,7 +7,12 @@
+ #include <standard_frame/frame_wait.hpp>
+ #include <standard_frame/frame_prompt.hpp>
+ #include <selftest/fsensor/selftest_fsensors_config.hpp>
++#include <option/has_bowden.h>
+ #include <option/has_extruder_fsensor.h>
++#include <option/has_mmu2.h>
++#if HAS_MMU2() && HAS_BOWDEN()
++    #include <feature/prusa/MMU2/mmu2_marlin.h>
++#endif
+ 
+ namespace {
+ 
+@@ -213,6 +218,20 @@ using FrameInsertFilamentNotReady = WithConstructorArgs<FrameTextAndImage,
+ #endif
+     >;
+ 
++#if HAS_MMU2() && HAS_BOWDEN()
++/// The filament sensor is either on the PTFE tube, or it watches the extruder gears
++class FrameInsertFilamentBowden : public FrameTextAndImage {
++
++public:
++    FrameInsertFilamentBowden(window_frame_t *parent, Phase phase, PhysicalToolIndex tool)
++        : FrameTextAndImage(parent, phase, tool, _(MMU2::fsensor_to_extruder_gears() == 0 ? sensor_at_gears : sensor_on_tube)) {}
++
++private:
++    static constexpr const char *sensor_at_gears = N_("Push the filament into the extruder until the gears grab it.");
++    static constexpr const char *sensor_on_tube = N_("Insert the filament into the extruder filament sensor.");
++};
++#endif
++
+ using FrameInsertFilamentReady = WithConstructorArgs<FrameTextAndImage,
+     N_("Filament inserted, press continue."),
+ #if HAS_LARGE_DISPLAY()
+@@ -250,7 +269,11 @@ using FrameNotReadyConfirmContinue = WithConstructorArgs<FrameSpoolAndText, N_("
+ 
+ using FrameSuccess = WithConstructorArgs<FrameSpoolAndText, N_("Filament sensors calibrated!")>;
+ 
++#if HAS_MMU2() && HAS_BOWDEN()
++using FrameFailed = WithConstructorArgs<FrameSpoolAndText, N_("Selftest FAILED. The sensor has to be off without a filament and on with it, also while the extruder is turning. Check it and try again.")>;
++#else
+ using FrameFailed = WithConstructorArgs<FrameSpoolAndText, N_("Selftest FAILED. Enable logging to TXT from the settings for details.")>;
++#endif
+ 
+ using Frames
+     = FrameDefinitionList<ScreenSelftestFSensors::FrameStorage,
+@@ -262,7 +285,11 @@ using Frames
+         FrameDefinition<Phase::offer_unload, FrameOfferUnload>,
+         FrameDefinition<Phase::ask_filament, FrameAskFilament>,
+         FrameDefinition<Phase::calibrating, FrameCalibrating>,
++#if HAS_MMU2() && HAS_BOWDEN()
++        FrameDefinition<Phase::insert_filament_not_ready, FrameInsertFilamentBowden>,
++#else
+         FrameDefinition<Phase::insert_filament_not_ready, FrameInsertFilamentNotReady>,
++#endif
+         FrameDefinition<Phase::insert_filament_ready, FrameInsertFilamentReady>,
+         FrameDefinition<Phase::remove_filament_not_ready, FrameRemoveFilamentNotReady>,
+         FrameDefinition<Phase::remove_filament_ready, FrameRemoveFilamentReady>,

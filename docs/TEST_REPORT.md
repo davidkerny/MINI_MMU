@@ -18,7 +18,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 |---|---|---|
 | 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 40 passed, also in 325 random orders |
 | 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed, the tests of the other printers as well |
-| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 30 shifted source line numbers in error reports, the date and the hash of the commit |
+| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 36 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
 | 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
@@ -51,6 +51,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
 | 13 | The same, `DISABLE MMU` pressed, sensor at 165 and 0 mm | the printer asks for a filament to be loaded by hand and the print goes on |
 | 13b | Filament sensor switched off in the settings | the MMU goes off with it. It can't be switched on without the sensor, the screen says why |
+| 13c | `Filament Sensor Calibration`, sensor at the gears, on the tube and with the MMU off | passed. A lever that does not see the filament: it comes out again after 5 cm |
 | 14 | Every 7th byte on the cable broken | screen `COMMUNICATION ERROR` |
 | 15 | Crashes and red screens, provoked on purpose | each says what has happened and what to do |
 | 16 | 25× homing in a row, MMU off | finished |

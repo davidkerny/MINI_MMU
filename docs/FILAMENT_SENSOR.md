@@ -83,6 +83,10 @@ What it can't see, the same as on the MK3S: gears that have ground such a hole t
 - End of the spool: the sensor sees it when there is nothing left to hold, 36 cm of filament stay in the tube. The new filament pushes them out through the
   nozzle, slowly, it takes 2 minutes. The original firmware would shoot the new one into the full tube at 80 mm/s.
 
+**Setting the lever:** `Control > Calibrations & Tests > Filament Sensor Calibration`, with the tube taken off the extruder. The gears turn empty first and the sensor has to stay off.
+Then they grab the filament you push in and turn there and back, the sensor has to stay on. If they pull the filament in, the display does not change and it comes out again
+after 5 cm, the lever does not see it: move the screw.
+
 How to measure number 1: switch the motors off, push the filament in by hand until the sensor in the `Info` menu changes, mark it at the edge of the extruder, push on until it
 stops at the gears. The difference is your number.
 
