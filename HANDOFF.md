@@ -8,7 +8,7 @@ _Rewritten at every stop. Last: 2026-12-22 morning, release `MMU3.1` (alpha)._
 |---|---|
 | Upstream | `v9.2.0` (official build `9.2.0+17496`) |
 | Firmware port | works in the simulator, `firmware/patches/` on top of `v9.2.0`, still work-in-progress commits |
-| Release | `firmware/release/MINI_MMU3_9.2.0+17496.MMU3.1.bbf`, git tag `fw-9.2.0-MMU3.1` |
+| Release | `firmware/release/MINI_MMU3_9.2.0+17496.MMU3.1.bbf` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) |
 | Adapter board | schematic rev A with a FULL and a LITE build, netlist checked by script, no independent review yet |
 | Docs, slicer profile | done |

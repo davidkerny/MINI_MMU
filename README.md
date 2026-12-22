@@ -3,8 +3,7 @@
 **Five filaments on a Prusa MINI+.** An MMU3 hangs off the one connector on the Buddy board that
 nobody ever used, and with the MMU switched off the printer prints single-material as before.
 
-> **Alpha.** The firmware changes filaments in a simulator. It has **not** been on a real printer yet.
-> Flash it only if you know how to get back to the official firmware.
+> **Alpha, do not flash it yet.** Works in a simulator, still has a [known crash](docs/TEST_REPORT.md). Never been on a real printer.
 
 | Piece | State |
 |---|---|

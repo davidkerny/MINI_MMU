@@ -61,4 +61,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: reading spools with OpenPrintTag?** The NFC chip of the board is a tag, not a reader. A reader on the micro-USB can set
   the filament of a slot with `M865`, without touching the firmware -> I/O bible, section 8.
 - **SH: "push the progress to the repo, version it, write it down."** -> `CHANGELOG.md`, `docs/TEST_REPORT.md`, `firmware/release/` with the `.bbf` and its
-  SHA-256, git tag `fw-9.2.0-MMU3.<n>` for every release. The first one is `MMU3.1`, an alpha: simulator only.
+  SHA-256. The first one is `MMU3.1`, an alpha: simulator only.
+- **SH: no more `.bbf` releases for now, make the firmware really good first.** There is no printer at hand to try it on anyway.
+  -> `MMU3.1` stays the only published file. Test builds stay in the workshop, the next release comes when the list in `HANDOFF.md` is done.

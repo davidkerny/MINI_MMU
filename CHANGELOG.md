@@ -1,7 +1,7 @@
 # Changelog
 
 Version = Prusa version + build number + our number: `9.2.0+17496.MMU3.<n>`. The printer shows it on the home screen and in `Info`.
-Git tag of a release: `fw-9.2.0-MMU3.<n>`. The file, its SHA-256 and the patches in `firmware/patches/` always belong together.
+The file and its SHA-256 are in `firmware/release/`, the sources are the patches in `firmware/patches/` of the same commit.
 
 ## 9.2.0+17496.MMU3.1 (alpha), 2026-12-22
 
@@ -24,5 +24,7 @@ First build. **Runs in the simulator, nobody has seen it on a real printer yet.*
 **Docs:** I/O bible of the Buddy board, wiring, filament sensor in the extruder.
 
 **Known problems**
+- **Do not flash this one.** It can crash with `INTERNAL ERROR` when a print starts while a filament is still loaded in the extruder.
+- The last filament is not unloaded at the end of a print when its type is not known.
 - A long plain-text G-code shows `Not sliced for Input Shaping` although it is. Only a warning, `PRINT` goes on. Under investigation, maybe the simulator.
 - Before the first print the printer complains about an unknown filament type until you load filament through the menu.
