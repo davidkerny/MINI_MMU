@@ -8,7 +8,7 @@ back. No worker edits a file somebody else owns; no worker pushes.
 | Role | Owns | Hired when |
 |---|---|---|
 | **CEO / coordinator** | `README`, `HANDOFF`, `MEETINGS`, `SWARM`, releases, all pushes | always |
-| **Firmware** | `firmware/`, the upstream work tree | always (usually the coordinator himself) |
+| **Firmware** | `firmware/`, the upstream work tree | always (usually the coordinator) |
 | **Hardware** | `hardware/` | schematic, BOM, part checks |
 | **Archivist** | `docs/BUDDY_IO_BIBLE.md` | pinouts traced from the netlist and the firmware |
 | **Inspector** | nothing, reads only | independent review; gets the artefact, never the author's conclusion |
@@ -19,7 +19,7 @@ back. No worker edits a file somebody else owns; no worker pushes.
 2. A brief contains: goal, inputs with paths, what is already ruled out, owned files, output format,
    how the result will be checked. If you cannot write it in 20 lines, do it yourself.
 3. The coordinator verifies numbers and pinouts against the source before they land in `docs/`.
-4. The Inspector is a fresh agent. An author reviewing himself finds only typos.
+4. The Inspector is a fresh agent. An author reviewing their own work finds only typos.
 5. Long builds run in the background; nobody sits and stares at `ninja`.
 6. **Token budget** (SH, 2026-12-21: "tokeny to žere solidně"): agents only for work that is truly
    separate; routine jobs (extraction, tables, formatting) go to a cheaper model; no debates between

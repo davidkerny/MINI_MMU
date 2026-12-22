@@ -23,7 +23,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: a menu item for the idler StallGuard threshold**, because it depends on the MMU's supply.
 - **SH: adapter board**: UART level shifter + MMU power module, 24 V barrel jack, a CLIK-Mate
   connector for the MK4 MMU cable **and** Dupont headers for the MK3 one. Parts from LCSC, board
-  from JLC. SH may route the board himself in KiCad.
+  from JLC. SH may route the board in person in KiCad.
 - **SH: the Buddy board I/O must be documented extremely well**, also for uses beyond the MMU
   (switching random stuff, the NFC chip...). English with a Brno accent, swearing allowed.
 - **SH: knowledge from Buza MK2.7 and Prusa Arcade may be reused**, and the other way round.
@@ -70,3 +70,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: exactly one picture in the README, everything short.**
 - **CEO: two independent reviews, firmware and schematic.** Firmware: 10 findings, all fixed, each critical one has a test which fails on the
   old code. Schematic: LITE had no common ground with the MMU supply, fixed. -> `CHANGELOG.md`, `hardware/README.md`
+- **CEO: no races with the clock of the MMU.** The toolchange used to save one second by sending the command during the last move of the extruder. Once in
+  a while it came too late. Now the filament is out first, then the MMU gets the command.
