@@ -15,6 +15,7 @@
 #include <fcntl.h>
 #include <string>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
@@ -49,6 +50,7 @@ const char *uart_path = nullptr; ///< UART of the printer
 const char *script_path = nullptr; ///< script console of the simulator
 const char *eeprom_path = nullptr;
 const char *trace_path = nullptr;
+const char *control_path = nullptr; ///< named pipe
 char **global_argv;
 
 // ---- Geometry of the filament path [mm], 0 = gears of the MMU -----------------------------------------------------
@@ -255,73 +257,82 @@ void update_sensors() {
 }
 
 // ---- Script console of the simulator --------------------------------------------------------------------------------
-bool script_busy = true; ///< waiting for the prompt
+std::deque<std::string> script_queue; ///< lines passed from the control pipe
+double script_wait_until_s = 0; ///< waiting for the answer
+bool script_wait_position = false;
 bool script_fsensor = false;
 bool script_position_known = false;
 
+/// The console processes only one line at a time and tells nothing when it is done
 void script_step() {
     script.poll();
-    const size_t prompt = script.rx.rfind("p404> ");
-    if (script_busy && prompt != std::string::npos && prompt + 6 == script.rx.size()) {
-        // The answer is on its own line: "123.456"
-        const std::string &s = script.rx;
-        size_t line = 0;
-        while (line < s.size()) {
-            size_t end = s.find('\n', line);
-            if (end == std::string::npos) {
-                break;
-            }
+    if (script_wait_position) {
+        const size_t end = script.rx.find('\n');
+        if (end == std::string::npos && now_s() < script_wait_until_s) {
+            return;
+        }
+        if (end != std::string::npos) {
             char *rest;
-            const double v = strtod(s.c_str() + line, &rest);
-            if (rest != s.c_str() + line && (*rest == '\r' || *rest == '\n')) {
+            const double v = strtod(script.rx.c_str(), &rest);
+            if (rest != script.rx.c_str()) {
                 if (script_position_known) {
                     extruder_moved(v - extruder_mm);
                 }
                 extruder_mm = v;
                 script_position_known = true;
             }
-            line = end + 1;
         }
-        script.rx.clear();
-        script_busy = false;
+        script_wait_position = false;
+    } else if (now_s() < script_wait_until_s) {
+        return;
     }
-    if (!script_busy) {
-        script_busy = true;
-        char buf[64];
-        if (script_fsensor != fsensor_state) {
-            script_fsensor = fsensor_state;
-            snprintf(buf, sizeof(buf), "ir-sensor::Set(%s)\n", fsensor_state ? "true" : "false");
-        } else {
-            snprintf(buf, sizeof(buf), "E::GetPosFloat()\n");
-        }
-        script.write(buf, strlen(buf));
+    script.rx.clear();
+
+    std::string line;
+    if (script_fsensor != fsensor_state) {
+        script_fsensor = fsensor_state;
+        line = fsensor_state ? "ir-sensor::Set(true)" : "ir-sensor::Set(false)";
+    } else if (!script_queue.empty()) {
+        line = script_queue.front();
+        script_queue.pop_front();
+    } else {
+        line = "E::GetPosFloat()";
+        script_wait_position = true;
     }
+    line += '\n';
+    script.write(line.c_str(), line.size());
+    script_wait_until_s = now_s() + (script_wait_position ? 1 : 0.05);
 }
 
-// ---- Commands on the standard input ---------------------------------------------------------------------------------
+// ---- Commands from the control pipe ---------------------------------------------------------------------------------
+int control_fd = -1;
 uint16_t button_adc = 1023;
 double button_release_s = 0;
 
-void stdin_step() {
+void control_step() {
     static std::string line;
     char c;
-    while (::read(0, &c, 1) == 1) {
+    while (control_fd >= 0 && ::read(control_fd, &c, 1) == 1) {
         if (c != '\n') {
             line += c;
             continue;
         }
         int slot;
         double value;
-        if (sscanf(line.c_str(), "tip %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
-            tip[slot] = value;
-        } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
-        } else if (sscanf(line.c_str(), "button %d", &slot) == 1) {
-            button_adc = slot * 85 + 5;
-            button_release_s = now_s() + 0.3;
+        if (line.rfind("sim ", 0) == 0) {
+            script_queue.push_back(line.substr(4));
         } else {
-            event("unknown command: %s", line.c_str());
+            if (sscanf(line.c_str(), "tip %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
+                tip[slot] = value;
+            } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
+            } else if (sscanf(line.c_str(), "button %d", &slot) == 1) {
+                button_adc = slot * 85 + 5;
+                button_release_s = now_s() + 0.3;
+            } else {
+                event("unknown command: %s", line.c_str());
+            }
+            event("command: %s", line.c_str());
         }
-        event("command: %s", line.c_str());
         line.clear();
     }
 }
@@ -520,6 +531,8 @@ int main(int argc, char **argv) {
             eeprom_path = v;
         } else if (a == "--trace") {
             trace_path = v;
+        } else if (a == "--control") {
+            control_path = v;
         } else if (a == "--ptfe") {
             ptfe = atof(v);
         } else if (a == "--sensor-to-gears") {
@@ -535,7 +548,6 @@ int main(int argc, char **argv) {
     gears_x = fsensor_x + sensor_to_gears;
     nozzle_x = gears_x + gears_to_nozzle;
     start_s = now_s();
-    fcntl(0, F_SETFL, O_NONBLOCK);
 
     // Filaments are ready in all slots, 13 mm in front of the cutting edge like after preloading
     for (double &t : tip) {
@@ -557,6 +569,10 @@ int main(int argc, char **argv) {
     }
     if (script_path) {
         script.connect(script_path);
+    }
+    if (control_path) {
+        mkfifo(control_path, 0600);
+        control_fd = open(control_path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
     }
     event("connected, filament sensor at %.1f, extruder gears at %.1f, nozzle at %.1f mm", fsensor_x, gears_x, nozzle_x);
 
@@ -585,7 +601,7 @@ int main(int argc, char **argv) {
         if (script_path) {
             script_step();
         }
-        stdin_step();
+        control_step();
         if (now_s() > button_release_s) {
             button_adc = 1023;
         }
