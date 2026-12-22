@@ -2,8 +2,8 @@
 
 **TL;DR**
 
-1. The MMU3 gets its own **24 V 2 A** power brick. The printer's supply stays as it is.
-2. **Six wires** leave the Buddy board through **J23**: reset, TX, RX, 3.3 V and GND, plus one spare.
+1. The MMU3 gets 24 V from its own **24 V 2 A** brick, or from the printer through a fused Y cable ([section 4](#4-24-v-from-the-printer)).
+2. **Five wires** leave the Buddy board through **J23**: reset, TX, RX, 3.3 V and GND. A sixth one if you want LEDs.
 3. Between the printer (3.3 V) and the MMU (5 V) sits the [adapter board](../hardware/README.md). Never wire them directly.
 4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
 5. Plug and unplug only with **both** supplies off.
@@ -25,7 +25,7 @@ Mating parts: housing `51382-1000`, crimp terminals of the `56134` series.
 | J23 pin | Signal | Direction | Adapter J1 |
 |---|---|---|---|
 | **1** | RESET of the MMU (PE0) | printer → MMU | 1 |
-| 2 | PB5, spare | - | 2 (optional) |
+| 2 | LED data (PB5), optional | printer → LEDs | 2 (optional) |
 | **3** | TX (PB6, USART1) | printer → MMU | 3 |
 | **4** | RX (PB7, USART1) | MMU → printer | 4 |
 | 5 | EEPROM clock | **leave empty** | **leave empty** |
@@ -77,36 +77,64 @@ The power connector P2 (4 pins):
 7. MMU firmware has to be **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
 8. On the printer: `Settings > Hardware > MMU` switches the MMU on. It is off after the installation, the MINI is then a plain MINI.
 
-## 4. Questions that will come up
+## 4. 24 V from the printer
 
-**Does the MMU need an external 24 V?** Strictly no, sensibly yes. The MINI brick has the watts (the MMU takes roughly
-5 to 15 W when moving), but the board has no spare output with 24 V and GND together: you would have to cut the cable of
-the printer. A separate brick needs no cutting and a motor glitch of the MMU does not reach the printer.
+No second brick, one switch for everything. The budget is there: the MMU takes 5 to 15 W and only while it changes filament, when the bed merely keeps warm. Its
+input fuse lets through 0.75 A, the brick of the MINI gives 6.25 A. On the MK2.7 the same thing works with a pile of amps left over.
 
-**Ground loop?** Not a problem here. The two grounds meet in one wire (J23 pin 9). The current of the MMU motors returns to its
-own brick, not through the printer. A loop exists only when both bricks have the minus tied to the mains earth; at
-115200 Bd the UART does not care. If you **do** feed the MMU from the printer's supply, the adapter gets GND twice: keep the
-24 V and GND wires short and thick and leave out J23 pins 9 and 10.
+```
+J5 faston (+24 V, behind the power switch) ─┬─ back to where it was
+                                            └─ [fuse 2 A slow, at most 5 cm from the faston] ── + ┐
+M3 screw of the Buddy board (GND) ── ring terminal ───────────────────────────────────────────── − ┴─► jack J2 of the adapter
+```
+
+| Wire | From | Notes |
+|---|---|---|
+| +24 V | **J5** with a Y cable, faston 4.8 mm | J5 has **no fuse on the board**. Without your own fuse a short means a fire, not a red screen |
+| +24 V, plan B | `HEAT BED` terminal P6, pin 2: both wires in one twin ferrule | already behind F1 (7.5 A) and always live. Keep your 2 A fuse anyway, the thin wire needs it |
+| GND | ring terminal under one of the four M3 screws, they are plated and on GND | yes, you have to take the whole traktor apart for it |
+| GND, plan B | J23 pins 9 **and** 10, both wires | electrically enough: 0.75 A over two 3 A contacts. But see below |
+
+**Do not save on the ground.** If the only ground wire falls out while 24 V stays connected, the current looks for another way home and finds it through the
+UART pins of the processor. That is a dead Buddy board. So: ring terminal for the power **and** GND in the J23 cable, two independent paths.
+
+**5 V**: the full adapter makes it from the 24 V, nothing more to do. The LITE adapter (without U3) takes it from the filament sensor connector:
+
+| 5 V tap | How | Good for |
+|---|---|---|
+| **J9 pin 1** (`FILAMENT SENSOR`, GND is pin 3) | second crimp in the plug or a small Y | the logic of the MMU, about 100 mA. An old MMU without the power board too |
+| JP1 pad 2, back side, above the USB-A | solder a wire. **Never join the two pads**, the other one is the 5 V of your PC | the same rail, the same limit |
+
+Both end at the same converter of the Buddy board. Plan with 300 mA for everything you add, so no LED disco from there.
+
+## 5. Questions that will come up
+
+**Does the MMU need an external 24 V?** No. It is the cleanest way for the first tests, because nothing of the printer changes and an accident stays on the table.
+For daily use the Y cable is nicer.
+
+**Ground loop?** Not a problem here. With a separate brick the two grounds meet in one place (J23), the current of the MMU motors returns to its own brick. With the Y cable there
+are two ground wires between the same two boards a few centimetres long; at 115200 Bd the UART does not care.
 
 **The MMU3 has its own power board with 5 V. Two 5 V sources?** Fine. The +5 V input on P1 has a diode, the power board
-cannot push current back to the adapter.
+cannot push current back to the adapter. An older MMU without that board simply lives from the 5 V of the adapter.
 
 **What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the
 MMU off the printer reports that it does not answer; switch the MMU off in the menu and print as before.
 
 **Which cable?** Whatever lies in your drawer. The MK3 cable: 5-pin plug to J3, two power wires to J4. The MK4 cable: J5.
 
-## 5. No adapter board yet?
+## 6. No adapter board yet?
 
 For the first tests on the table a common 4-channel BSS138 level shifter does the job:
 
 ```
-J23.7 +3V3 ─────────────► LV            HV ◄──────── +5 V of the MMU
+J23.7 +3V3 ─────────────► LV            HV ◄──────── +5 V (MMU power board, or J9.1)
 J23.3 TX   ─[1k]────────► LV1 <─> HV1 ─────────────► P1.2 RX
 J23.4 RX   ─[1k]────────  LV2 <─> HV2 ◄───────────── P1.3 TX
 J23.1      ─[1k]────────► LV3 <─> HV3 ─────────────► P1.5 RESET
 J23.9 GND  ─────────────► GND ─────────────────────── GND of the MMU
-24 V brick ─[fuse 2 A]──► P2.1 or P2.2, minus to P2.3 or P2.4
+24 V ─────[fuse 2 A]────► P2.1 or P2.2, minus to P2.3 or P2.4
+J9.1 +5 V ──────────────► P1.1, and to HV of the shifter     only for an MMU without its power board
 ```
 
 Good for a test, not for a printer that should run overnight.

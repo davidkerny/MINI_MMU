@@ -12,6 +12,17 @@ make 5 V from 24 V, be the place where all the cables meet. No processor, no fir
 | [bom_jlc.csv](adapter/bom_jlc.csv) | parts with LCSC numbers for the assembly at JLC |
 | `make_schematic.py` | generates all of the above and compares the netlist with the expected one |
 
+**One board, two builds:**
+
+| | FULL | LITE, for experiments |
+|---|---|---|
+| Fit | everything | J1, J3, U1, U2, R1 to R7, C6, C7, J7 |
+| 24 V for the MMU | jack J2: own brick, or a Y cable from the printer | goes straight to the MMU, not through this board |
+| 5 V | made here by U3 | from J9 of the Buddy board to **J7** |
+| Price | a few euro more | a piece of perfboard would do |
+
+Never connect J7 when U3 is fitted.
+
 Wiring and pinouts of the cables: [docs/WIRING.md](../docs/WIRING.md).
 
 ## How it works
@@ -24,6 +35,7 @@ Wiring and pinouts of the cables: [docs/WIRING.md](../docs/WIRING.md).
 | input | J2, F1, D1, D2 | resettable fuse 2 A, reverse polarity, spikes from the motors |
 | 5 V | U3 XL1509-5.0, L1, D3, C3, C4 | good for 1 A and more, the MMU logic needs about 100 mA. Cheap as a rohlík |
 | LEDs | D4 red, D5 green | printer is on, MMU supply is on |
+| status light | U1 gate C, R11, J6 | 5 V data for WS2812 LEDs from PB5, up to 8 pieces. The hardware is ready, the **firmware does not drive it yet** |
 
 The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, about 2 mA of the 50 mA J23 can give.
 
@@ -36,7 +48,7 @@ The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, abou
    are the closest ones from the KiCad library, not drawings of the exact part.
 3. LCSC numbers were found by web search on 2026-12-22. Not checked against a listing: C14663, C25804, C21190, C23138, C22775,
    C4190, C2286, C72043 (all common 0603 parts) and C46641168 (F1). Stock changes daily.
-4. J3 has no LCSC number, any 1x5 2.54 mm pin header will do.
+4. J3, J6 and J7 have no LCSC number, any 2.54 mm pin header will do.
 
 ## Routing notes
 

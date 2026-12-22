@@ -50,7 +50,7 @@ s.box(12.7, 15.24, 92.71, 86.36)
 s.text('1  PRINTER: Buddy board J23, 1:1 cable, pin N to pin N', (14, 16.6), 1.8, True)
 s.place('Connector_Generic:Conn_01x10', 'J1', 'BUDDY J23', 53.34, 38.1, footprint='Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical',
         ref_at=(2.54, -1.27), value_at=(2.54, 1.27), LCSC='C144400', MPN='JST B10B-XH-A(LF)(SN)')
-for pin, net in ((1, 'RESET_3V3'), (2, 'PB5'), (3, 'TX_3V3'), (4, 'RX_3V3'), (7, '+3V3_BUDDY')):
+for pin, net in ((1, 'RESET_3V3'), (2, 'LED_3V3'), (3, 'TX_3V3'), (4, 'RX_3V3'), (7, '+3V3_BUDDY')):
     stub('J1', pin, net, 7.62, True)
 s.no_connect(s.pin('J1', 5), s.pin('J1', 6))
 x, y = s.pin('J1', 8)
@@ -61,25 +61,25 @@ s.wire(s.pin('J1', 9), (x - 2.54, y - 2.54), (x - 2.54, y))
 s.wire((x, y), (x - 2.54, y), (x - 2.54, y + 1.27))
 s.junction((x - 2.54, y))
 s.power('GND', (x - 2.54, y + 1.27))
-s.place('Connector:TestPoint', 'TP1', 'PB5 spare', 80.01, 35.56, footprint='TestPoint:TestPoint_Pad_D2.0mm', ref_at=(2.54, -3.81), value_at=(2.54, -1.524))
-stub('TP1', 1, 'PB5', 5.08, True)
 s.text('JST XH 2.5 mm here, Molex MicroClasp 51382-1000 (2.0 mm) at the Buddy end.\n'
        'Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\n'
        'Pins 7 and 8 are one 3.3 V output, 50 mA at most. The adapter takes about 2 mA.\n'
        'R83 on the Buddy board (between pins 3 and 4) must not be fitted.', (14, 58.42), 1.1)
-resistor('R1', '10k', 26.67, 74.93, 'C25804', False)
-resistor('R2', '10k', 41.91, 74.93, 'C25804', False)
-for ref, net in (('R1', 'RESET_3V3'), ('R2', 'TX_3V3')):
+resistor('R1', '10k', 22.86, 74.93, 'C25804', False)
+resistor('R2', '10k', 36.83, 74.93, 'C25804', False)
+resistor('R10', '10k', 50.8, 74.93, 'C25804', False)
+for ref, net in (('R1', 'RESET_3V3'), ('R2', 'TX_3V3'), ('R10', 'GND')):
     x, y = s.pin(ref, 1)
     s.wire((x, y), (x, y - 1.27))
-    s.label('+3V3_BUDDY', (x, y - 1.27), 0)
+    s.label('LED_3V3' if ref == 'R10' else '+3V3_BUDDY', (x, y - 1.27), 0)
     x, y = s.pin(ref, 2)
     s.wire((x, y), (x, y + 2.54))
-    s.label(net, (x, y + 2.54), 0)
-s.place('Device:LED', 'D4', 'red, printer on', 76.2, 78.74, 180, footprint='LED_SMD:LED_0603_1608Metric', LCSC='C2286',
+    s.power('GND', (x, y + 2.54)) if net == 'GND' else s.label(net, (x, y + 2.54), 0)
+s.place('Device:LED', 'D4', 'red', 80.01, 78.74, 180, footprint='LED_SMD:LED_0603_1608Metric', LCSC='C2286',
         ref_at=(2.54, -2.794), value_at=(7.62, 3.302), justify='right')
-resistor('R9', '1k', 64.77, 78.74, 'C21190')
+resistor('R9', '1k', 68.58, 78.74, 'C21190')
 s.wire(s.pin('R9', 2), s.pin('D4', 2))
+s.text('printer on', (72, 84.5), 1.1)
 x, y = s.pin('R9', 1)
 s.wire((x, y), (x, y - 7.62))
 s.label('+3V3_BUDDY', (x, y - 7.62), 0)
@@ -97,14 +97,14 @@ for unit, y, source, resistor_ref, out in ((1, 30.48, 'TX_3V3', 'R3', 'MMU_RX'),
     s.wire(s.pin('U1', o), s.pin(resistor_ref, 1))
     stub(resistor_ref, 2, out, 5.08)
     ground('U1', oe)
-for unit, x, (oe, i, o) in ((3, 109.22, (10, 9, 8)), (4, 125.73, (13, 12, 11))):
+for unit, x, (oe, i, o) in ((4, 113.03, (13, 12, 11)),):
     s.place('74xx:74LS125', 'U1', '74AHCT125', x, 97.79, unit=unit, ref_at=(-2.54, -7.62), value_at=(-2.54, -5.334), **AHCT)
     ground('U1', i, 0, 5.08)
     s.no_connect(s.pin('U1', o))
     x0, y0 = s.pin('U1', oe)
     s.wire((x0, y0), (x0, y0 + 5.08))
     s.power('+5V', (x0, y0 + 5.08), 180)
-s.text('unused gates', (98, 84), 1.1)
+s.text('unused gate', (101.6, 84), 1.1)
 s.place('74xx:74LS125', 'U1', '74AHCT125', 157.48, 97.79, unit=5, ref_at=(-17.78, -1.27), value_at=(-17.78, 1.016), **AHCT)
 s.power('+5V', s.pin('U1', 14))
 s.power('GND', s.pin('U1', 7))
@@ -240,30 +240,55 @@ s.power('+5V', (206.375, RAIL))
 s.power('PWR_FLAG', (222.885, RAIL))
 s.junction((162.56, RAIL), (190.5, RAIL), (198.12, RAIL), (206.375, RAIL), (214.63, RAIL), (222.885, RAIL), (231.14, RAIL))
 resistor('R8', '2k2', 246.38, RAIL, 'C4190')
-s.place('Device:LED', 'D5', 'green, MMU on', 256.54, 144.78, 90, footprint='LED_SMD:LED_0603_1608Metric', LCSC='C72043',
+s.place('Device:LED', 'D5', 'green', 256.54, 144.78, 90, footprint='LED_SMD:LED_0603_1608Metric', LCSC='C72043',
         ref_at=(2.54, -1.27), value_at=(2.54, 1.27), justify='right')
 s.wire(s.pin('R8', 2), (256.54, RAIL), s.pin('D5', 2))
 s.wire(s.pin('D5', 1), (256.54, BOTTOM))
 s.power('GND', (256.54, BOTTOM))
+s.text('MMU supply on', (246, 129.5), 1.1)
 s.power('GND', (274.32, BOTTOM))
 s.wire((274.32, BOTTOM), (274.32, 151.13))
 s.power('PWR_FLAG', (274.32, 151.13))
 
-for i, x in enumerate((25.4, 40.64, 55.88, 71.12)):
-    s.place('Mechanical:MountingHole', f'H{i + 1}', 'M3', x, 177.8, footprint='MountingHole:MountingHole_3.2mm_M3')
+# --- Options ------------------------------------------------------------------------------------------------------
+s.box(12.7, 166.37, 170.18, 199.39)
+s.text('5  OPTIONS', (14, 167.8), 1.8, True)
+s.place('74xx:74LS125', 'U1', '74AHCT125', 40.64, 180.34, unit=3, ref_at=(-2.54, -7.62), value_at=(-2.54, -5.334), **AHCT)
+stub('U1', 9, 'LED_3V3', 2.54, True)
+ground('U1', 10)
+resistor('R11', '330R', 57.15, 180.34, 'C23138')
+s.wire(s.pin('U1', 8), s.pin('R11', 1))
+s.place('Connector_Generic:Conn_01x03', 'J6', 'WS2812 LEDs', 78.74, 180.34, footprint='Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',
+        MPN='pin header 1x3 2.54 mm', ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
+s.wire(s.pin('R11', 2), s.pin('J6', 2))
+x, y = s.pin('J6', 1)
+s.wire((x, y), (x - 5.08, y), (x - 5.08, y - 1.27))
+s.power('+5V', (x - 5.08, y - 1.27))
+ground('J6', 3, -5.08, 1.27)
+s.text('Status light, 5 V data from PB5.\n8 LEDs at most, 60 mA each at full white.', (14, 193.04), 1.1)
+s.place('Connector_Generic:Conn_01x02', 'J7', '5 V in', 137.16, 180.34, footprint='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical',
+        MPN='pin header 1x2 2.54 mm', ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
+x, y = s.pin('J7', 1)
+s.wire((x, y), (x - 5.08, y), (x - 5.08, y - 1.27))
+s.power('+5V', (x - 5.08, y - 1.27))
+ground('J7', 2, -5.08, 1.27)
+s.text('Only for the LITE build without U3: 5 V from J9 of the Buddy board.\nNEVER use it when U3 is fitted, two sources would fight.', (99, 193.04), 1.1)
+
+for i in range(4):
+    s.place('Mechanical:MountingHole', f'H{i + 1}', 'M3', 101.6 + 11.43 * (i % 2), 173.99 + 8.89 * (i // 2), footprint='MountingHole:MountingHole_3.2mm_M3')
 
 NETS = {
     '+24V': 'D1.1 D2.1 C1.1 C2.1 U3.1 J5.10 J5.12 J4.1',
-    '+5V': 'L1.2 U3.3 C3.1 C4.1 C5.1 R8.1 U1.14 U1.10 U1.13 C6.1 R7.1 J5.5 J3.1',
+    '+5V': 'L1.2 U3.3 C3.1 C4.1 C5.1 R8.1 U1.14 U1.13 C6.1 R7.1 J5.5 J3.1 J6.1 J7.1',
     '+3V3_BUDDY': 'J1.7 J1.8 R1.1 R2.1 R9.1 U2.5 C7.1',
-    'GND': 'J1.9 J1.10 D4.1 U1.1 U1.4 U1.9 U1.12 U1.7 C6.2 U2.3 C7.2 J5.7 J5.9 J5.11 J3.4 J4.2 J2.2 J2.3 D2.2 C1.2 C2.2 '
+    'GND': 'J1.9 J1.10 D4.1 R10.2 J6.3 J7.2 U1.1 U1.4 U1.10 U1.12 U1.7 C6.2 U2.3 C7.2 J5.7 J5.9 J5.11 J3.4 J4.2 J2.2 J2.3 D2.2 C1.2 C2.2 '
            'U3.4 U3.5 U3.6 U3.7 U3.8 D3.2 C3.2 C4.2 C5.2 D5.1',
-    'RESET_3V3': 'J1.1 R1.2 U1.5', 'TX_3V3': 'J1.3 R2.2 U1.2', 'RX_3V3': 'J1.4 R5.1', 'PB5': 'J1.2 TP1.1',
+    'RESET_3V3': 'J1.1 R1.2 U1.5', 'TX_3V3': 'J1.3 R2.2 U1.2', 'RX_3V3': 'J1.4 R5.1', 'LED_3V3': 'J1.2 R10.1 U1.9', 'led out': 'U1.8 R11.1', 'led data': 'R11.2 J6.2',
     'MMU_RX': 'R3.2 J5.1 J3.2', 'MMU_RESET': 'R4.2 J5.6 J3.5', 'MMU_TX': 'R6.2 R7.2 J5.3 J3.3',
     'tx': 'U1.3 R3.1', 'reset': 'U1.6 R4.1', 'rx in': 'R6.1 U2.2', 'rx out': 'U2.4 R5.2',
     'jack': 'J2.1 F1.1', 'fused': 'F1.2 D1.2', 'switch': 'U3.2 D3.1 L1.1', 'led5': 'R8.2 D5.2', 'led3': 'R9.2 D4.2',
 }
-NOT_CONNECTED = 'J1.5 J1.6 J5.2 J5.4 J5.8 U1.8 U1.11 U2.1'
+NOT_CONNECTED = 'J1.5 J1.6 J5.2 J5.4 J5.8 U1.11 U2.1'
 
 
 def check(schematic):
