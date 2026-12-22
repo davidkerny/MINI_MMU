@@ -76,6 +76,8 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
   silent default: "not set" until the MMU gets switched on for the first time, then ask.
 - The same sensor with the MMU off: standing gears never open, so nobody can load by hand. `extruder_fs_independent = false` (upstream "MMU rework" of the MK4)
   makes them turn during a manual load. After the spool runs out the rest of the filament stays in the tube, push it out slowly.
+- The same for the sensor selftest (`M1981`, `selftest_fsensors.cpp`): it needs `SELFTEST_FSENSOR_EXTRUDER_ASSIST()`, upstream has it for the Nextruder only. Stop the gears once the
+  sensor sees the filament, the upstream loop throws it out after 50 mm of turning, counted also before it was inserted.
 - The MINI reads **blocked light = filament**, the MK3S and MK3.5 the other way round. Mind it when borrowing their mechanics.
 
 - **Never tell the MMU "released" unless the extruder has really turned.** The planner silently drops moves when the hotend is cold (`tooColdToExtrude`) and

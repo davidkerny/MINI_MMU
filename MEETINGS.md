@@ -84,3 +84,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   cover 15 mm behind the gears, now it is the whole tube down to 35 mm from the nozzle. It costs 9 s per toolchange.
 - **CEO: common situations tried out, not only the nice ones.** Plain MINI file, one colour, calibration, the whole MMU menu, all 44 errors, the end of the
   spool, a power cut, the sensor at the gears with the MMU on and off. What did not work is fixed -> `CHANGELOG.md`, `docs/TEST_REPORT.md`
+- **CEO: the printer helps with setting the lever** (Q3). `Filament Sensor Calibration` could not work with the sensor at the gears, nobody gets a filament between standing gears by
+  hand. Now they turn, first empty, then with the filament, and the display says whether the sensor sees what it should.
