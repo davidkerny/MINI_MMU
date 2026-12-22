@@ -1,16 +1,18 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 04:29:46 +0000
-Subject: [PATCH 04/12] wip: flash savings: logs, fonts
+Date: Tue, 22 Dec 2026 10:01:02 +0000
+Subject: [PATCH 9/9] cmake: Allow dropping unused accents and informative logs
 
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
  CMakeLists.txt                          |  4 ++++
- ProjectOptions.cmake                    | 15 +++++++++++++
+ ProjectOptions.cmake                    |  8 +++++++
  src/logging/include/logging/log.hpp     |  2 ++
  src/mmu2/CMakeLists.txt                 |  9 ++++++++
  src/module/gui/font_data/CMakeLists.txt | 12 +++++++++++
  src/module/gui/font_data/font.py        | 28 ++++++++++++++++++-------
- 6 files changed, 62 insertions(+), 8 deletions(-)
+ 6 files changed, 55 insertions(+), 8 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index 7a021072..86527df8 100644
@@ -28,19 +30,13 @@ index 7a021072..86527df8 100644
  #
  # * Otherwise, with optimizations turned on, the firmware crashes on startup.
 diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
-index ce804f69..c2c7188c 100644
+index b334b2d9..646152e7 100644
 --- a/ProjectOptions.cmake
 +++ b/ProjectOptions.cmake
-@@ -955,6 +955,21 @@ foreach(LANG ${LANGUAGES_AVAILABLE})
-   endif()
- endforeach()
- 
-+# Flash savings, the MMU support would not fit into the MINI without them
-+if(PRINTER STREQUAL "MINI" AND HAS_MMU2)
-+  set(FLASH_SAVINGS_DEFAULT YES)
-+else()
-+  set(FLASH_SAVINGS_DEFAULT NO)
-+endif()
+@@ -963,6 +963,14 @@ else()
+ endif()
+ # Error screens and warnings without a QR code, the space is used for saying what has happened and what to do
+ define_boolean_option(HAS_PLAIN_ERROR_SCREENS ${FLASH_SAVINGS_DEFAULT})
 +set(FONTS_ENABLED_LANGUAGES_ONLY
 +    ${FLASH_SAVINGS_DEFAULT}
 +    CACHE BOOL "Drop accented characters of the languages that are not included in the build"
@@ -49,10 +45,9 @@ index ce804f69..c2c7188c 100644
 +    ${FLASH_SAVINGS_DEFAULT}
 +    CACHE BOOL "Drop log messages with severity lower than warning, except for the MMU ones"
 +    )
-+
+ 
  if(${TOUCH_ENABLED} STREQUAL "<default>")
    if(${PRINTER} MATCHES "^(iX)$")
-     set(TOUCH_ENABLED NO)
 diff --git a/src/logging/include/logging/log.hpp b/src/logging/include/logging/log.hpp
 index 47cef3ba..949a832d 100644
 --- a/src/logging/include/logging/log.hpp
@@ -111,7 +106,7 @@ index 87c8198d..be9cffde 100644
    DEPFILE "${FONTS_GEN}.d"
    VERBATIM
 diff --git a/src/module/gui/font_data/font.py b/src/module/gui/font_data/font.py
-index ec1db15f..0f3498d2 100755
+index ec1db15f..ab3d03b6 100755
 --- a/src/module/gui/font_data/font.py
 +++ b/src/module/gui/font_data/font.py
 @@ -38,6 +38,9 @@ COMMON = '?°'
@@ -152,7 +147,7 @@ index ec1db15f..0f3498d2 100755
      sets = {
          'digits': digits_chars(),
 -        'latin_and_accents': latin_and_accents_chars(po_dir),
-+        'latin_and_accents': 
++        'latin_and_accents':
 +        latin_and_accents_chars(po_dir, accented_languages),
          'latin_and_cyrillic': latin_and_cyrillic_chars(po_dir),
          'latin_and_katakana': latin_and_katakana_chars(po_dir),

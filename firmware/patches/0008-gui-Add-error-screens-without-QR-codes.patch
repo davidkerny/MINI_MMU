@@ -1,33 +1,45 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 09:18:55 +0000
-Subject: [PATCH 09/12] wip: plain error screens
+Date: Tue, 22 Dec 2026 10:01:02 +0000
+Subject: [PATCH 8/9] gui: Add error screens without QR codes
 
+The space is used for saying what has happened and what to do.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
- ProjectOptions.cmake                          |  2 +
- lib/AddPrusaErrorCodes.cmake                  | 14 ++--
- .../generate_buddy_headers.py                 | 22 +++++-
- .../yaml/mini-mmu-texts.yaml                  | 70 +++++++++++++++++++
- src/gui/screen_error.cpp                      | 61 +++++++++++++++-
- src/gui/screen_error.hpp                      | 11 +++
- src/gui/standard_frame/frame_qr_prompt.cpp    | 26 +++++--
- src/gui/standard_frame/frame_qr_prompt.hpp    |  4 ++
- 8 files changed, 198 insertions(+), 12 deletions(-)
+ ProjectOptions.cmake                          |   9 ++
+ lib/AddPrusaErrorCodes.cmake                  |  14 ++-
+ .../generate_buddy_headers.py                 |  29 ++++-
+ .../yaml/mini-mmu-texts.yaml                  | 108 ++++++++++++++++++
+ src/gui/screen_error.cpp                      |  67 ++++++++++-
+ src/gui/screen_error.hpp                      |  13 +++
+ src/gui/screen_menu_system.hpp                |   3 +
+ src/gui/standard_frame/frame_qr_prompt.cpp    |  26 ++++-
+ src/gui/standard_frame/frame_qr_prompt.hpp    |   4 +
+ 9 files changed, 259 insertions(+), 14 deletions(-)
  create mode 100644 lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 
 diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
-index c2c7188c..646152e7 100644
+index ce804f69..b334b2d9 100644
 --- a/ProjectOptions.cmake
 +++ b/ProjectOptions.cmake
-@@ -961,6 +961,8 @@ if(PRINTER STREQUAL "MINI" AND HAS_MMU2)
- else()
-   set(FLASH_SAVINGS_DEFAULT NO)
- endif()
+@@ -955,6 +955,15 @@ foreach(LANG ${LANGUAGES_AVAILABLE})
+   endif()
+ endforeach()
+ 
++# Flash savings, the MMU support would not fit into the MINI without them
++if(PRINTER STREQUAL "MINI" AND HAS_MMU2)
++  set(FLASH_SAVINGS_DEFAULT YES)
++else()
++  set(FLASH_SAVINGS_DEFAULT NO)
++endif()
 +# Error screens and warnings without a QR code, the space is used for saying what has happened and what to do
 +define_boolean_option(HAS_PLAIN_ERROR_SCREENS ${FLASH_SAVINGS_DEFAULT})
- set(FONTS_ENABLED_LANGUAGES_ONLY
-     ${FLASH_SAVINGS_DEFAULT}
-     CACHE BOOL "Drop accented characters of the languages that are not included in the build"
++
+ if(${TOUCH_ENABLED} STREQUAL "<default>")
+   if(${PRINTER} MATCHES "^(iX)$")
+     set(TOUCH_ENABLED NO)
 diff --git a/lib/AddPrusaErrorCodes.cmake b/lib/AddPrusaErrorCodes.cmake
 index fca332b4..96f96117 100644
 --- a/lib/AddPrusaErrorCodes.cmake
@@ -65,10 +77,18 @@ index fca332b4..96f96117 100644
      )
  
 diff --git a/lib/Prusa-Error-Codes/generate_buddy_headers.py b/lib/Prusa-Error-Codes/generate_buddy_headers.py
-index 98665568..5d4348ca 100644
+index dc7ea5c8..e98d5bee 100644
 --- a/lib/Prusa-Error-Codes/generate_buddy_headers.py
 +++ b/lib/Prusa-Error-Codes/generate_buddy_headers.py
-@@ -112,10 +112,27 @@ def check_duplicates(err_list):
+@@ -2,6 +2,7 @@ import argparse
+ import inspect
+ import os
+ import sys
++import textwrap
+ import yaml
+ 
+ from pathlib import Path
+@@ -112,10 +113,31 @@ def check_duplicates(err_list):
          seen.add(err_code)
  
  
@@ -86,6 +106,10 @@ index 98665568..5d4348ca 100644
 +        assert item["code"] in errors, f"Text for an unknown error {item['code']}."
 +        errors[item["code"]].update(item)
 +
++        if mmu:
++            lines = sum(max(len(textwrap.wrap(line, 24)), 1) for line in item["text"].split("\n"))
++            assert lines <= 9, f"Text of {item['code']} does not fit the display."
++
 +
 +def generate_header_file(yaml_file_name, header_file_name, printer_id, printer_code, mmu, list, includes, ignore_printer_id, texts_file_name):
      with open(yaml_file_name, "r") as yaml_file:
@@ -97,7 +121,16 @@ index 98665568..5d4348ca 100644
          err_id_cache = set()
          err_list = []
  
-@@ -217,7 +234,7 @@ def main(args):
+@@ -123,7 +145,7 @@ def generate_header_file(yaml_file_name, header_file_name, printer_id, printer_c
+             if ("deprecated" in err) and err["deprecated"] == True:
+                 continue
+ 
+-            if ("printers" in err) and (printer_id not in err["printers"]) and not ignore_printer_id:
++            if ("printers" in err) and set(printer_id.split(",")).isdisjoint(err["printers"]) and not ignore_printer_id:
+                 continue
+ 
+             code = err["code"]
+@@ -217,7 +239,7 @@ def main(args):
                           getattr(args, "output-file"),
                           getattr(args, "printer-id"),
                           getattr(args, "printer-code"),
@@ -106,7 +139,7 @@ index 98665568..5d4348ca 100644
  
  
  if __name__ == '__main__':
-@@ -230,5 +247,6 @@ if __name__ == '__main__':
+@@ -230,5 +252,6 @@ if __name__ == '__main__':
      parser.add_argument('--list', default=False, action='store_true', help='Generate error list, requires translations')
      parser.add_argument('--include', default=[], action='append', help='List of files to include')
      parser.add_argument('--ignore_printer_id', default=False, action='store_true', help='Force generation for all printers, used for translations')
@@ -115,21 +148,32 @@ index 98665568..5d4348ca 100644
      main(args)
 diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 new file mode 100644
-index 00000000..d8b843e7
+index 00000000..1626c03d
 --- /dev/null
 +++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,108 @@
 +# Texts replacing the ones from buddy-error-codes.yaml and mmu-error-codes.yaml in the firmware for the MINI with an MMU.
 +#
 +# A text says what has happened, what to check first and what to do then. No apologies, no "unknown error".
-+# It has to fit the small display: title 20 characters, text of the MMU errors 11 lines of 31 characters.
++# It has to fit the small display: title 20 characters, text of the MMU errors 9 lines of 24 characters.
 +Texts:
 +  - code: "XX538"
 +    title: "FIRMWARE CRASHED"
 +    text: "Restart the printer, the print is lost. Does it happen again? Settings > System > Save Crash Dump, then send the file with a description to github.com/davidkerny/MINI_MMU"
 +
++  - code: "XX116"
++    text: "Several loads in a row have failed. Clean the gears of the extruder and check the PTFE tubes. More at prusa.io/mmu-care"
++
++  - code: "XX506"
++    title: "WI-FI MODULE ERROR"
++    text: "The Wi-Fi module has reported an error. Restart the printer. Printing from USB works without Wi-Fi."
++
++  - code: "XX601"
++    title: "ERROR WITHOUT TEXT"
++    text: "This firmware has no\ntext for this error.\nWrite its number to\ngithub.com/davidkerny/\nMINI_MMU"
++
 +  - code: "04103"
-+    text: "The filament has not reached the filament sensor. Is the PTFE tube free and connected? Does the sensor see a filament put in by hand? If both are fine, raise Front PTFE Length in Settings > Hardware > MMU."
++    text: "The filament has not reached the filament sensor. Is the PTFE tube free and connected? Does the sensor work? If so, raise Front PTFE Length in Settings > Hardware > MMU."
 +
 +  - code: "04104"
 +    text: "The filament is stuck in the extruder or in the filament sensor. Heat the nozzle, pull the filament out by hand and press Retry. Does it happen often? Check Gears-Nozzle in Settings > Hardware > MMU."
@@ -167,6 +211,33 @@ index 00000000..d8b843e7
 +  - code: "04323"
 +    text: "24 V of the MMU dropped while the Idler motor was running. Check the supply, its fuse and the power wires of the MMU."
 +
++  - code: "04302"
++    text: "The driver of the Pulley motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04304"
++    text: "Short circuit on the Pulley motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
++
++  - code: "04305"
++    text: "The driver of the Pulley motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++
++  - code: "04312"
++    text: "The driver of the Selector motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04314"
++    text: "Short circuit on the Selector motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
++
++  - code: "04315"
++    text: "The driver of the Selector motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++
++  - code: "04322"
++    text: "The driver of the Idler motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04324"
++    text: "Short circuit on the Idler motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
++
++  - code: "04325"
++    text: "The driver of the Idler motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++
 +  - code: "04306"
 +    text: "The MMU has a problem with its power. Check 24 V, 5 V and all connectors between the adapter and the MMU."
 +
@@ -174,7 +245,7 @@ index 00000000..d8b843e7
 +    text: "5 V of the MMU is too low. Check the adapter board and the connectors between it and the MMU."
 +
 +  - code: "04401"
-+    text: "No answer from the MMU.\n1. Does any LED on it shine? No: check 24 V and the fuse.\n2. Is the cable in J23 fully in?\n3. TX goes to RX and RX to TX.\nDisable MMU to print without it."
++    text: "1. No LED on the MMU shines? Check 24 V and the fuse.\n2. Is the cable in J23 fully in?\n3. TX goes to RX and RX to TX.\nThe print goes on once the MMU answers."
 +
 +  - code: "04402"
 +    text: "The MMU answers, but it makes no sense. Check the ground wire and the level shifter, keep the cable away from motor wires. The MMU needs firmware 3.0.4."
@@ -190,7 +261,7 @@ index 00000000..d8b843e7
 +    title: "UNEXPECTED MMU ERROR"
 +    text: "The MMU reports an error this firmware does not know, the MMU firmware is probably not 3.0.4. Reset the MMU."
 diff --git a/src/gui/screen_error.cpp b/src/gui/screen_error.cpp
-index 21a63032..eac09000 100644
+index 21a63032..a4de185e 100644
 --- a/src/gui/screen_error.cpp
 +++ b/src/gui/screen_error.cpp
 @@ -9,6 +9,9 @@
@@ -203,7 +274,7 @@ index 21a63032..eac09000 100644
  
  #include <option/has_leds.h>
  #if HAS_LEDS()
-@@ -30,21 +33,32 @@ static const constexpr Rect16 bsod_msg_rect = GuiDefaults::EnableDialogBigLayout
+@@ -30,21 +33,34 @@ static const constexpr Rect16 bsod_msg_rect = GuiDefaults::EnableDialogBigLayout
  
  static constexpr const char *const txt_error = N_("ERROR");
  static constexpr const char *const txt_help = N_("More details at");
@@ -229,7 +300,9 @@ index 21a63032..eac09000 100644
      , txt_scan_me(this, scan_me_rect, is_multiline::no, is_closed_on_click_t::no, _(txt_scanme))
 +#endif
      , txt_debug_info(this, debug_info_rect, is_multiline::no)
++#if !HAS_PLAIN_ERROR_SCREENS()
      , txt_bsod_msg(this, bsod_msg_rect, is_multiline::yes)
++#endif
      , txt_help_link(this, link_rect, ErrCode::ERR_UNDEF)
 +#if !HAS_PLAIN_ERROR_SCREENS()
      , qr(this, QR_rect, ErrCode::ERR_UNDEF)
@@ -237,17 +310,17 @@ index 21a63032..eac09000 100644
      , title_line(this, title_line_rect) {
  
      ClrMenuTimeoutClose();
-@@ -57,7 +71,9 @@ ScreenError::ScreenError()
+@@ -57,20 +73,26 @@ ScreenError::ScreenError()
  
      if constexpr (!GuiDefaults::EnableDialogBigLayout) {
          txt_err_desc.set_font(Font::small);
 +#if !HAS_PLAIN_ERROR_SCREENS()
          txt_scan_me.set_font(Font::small);
-+#endif
          txt_bsod_msg.set_font(Font::small);
++#endif
      }
      txt_fw_version.set_font(Font::small);
-@@ -65,8 +81,10 @@ ScreenError::ScreenError()
+     txt_help_link.set_font(Font::small);
      txt_printer_model.set_font(Font::small);
      txt_helper.set_font(Font::small);
      txt_debug_info.set_font(Font::small);
@@ -258,7 +331,28 @@ index 21a63032..eac09000 100644
      txt_fw_version.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
      txt_printer_model.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
      txt_debug_info.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
-@@ -148,9 +166,15 @@ ScreenError::ScreenError()
++#if !HAS_PLAIN_ERROR_SCREENS()
+     txt_bsod_msg.set_check_overflow(false);
++#endif
+     txt_fw_version.set_check_overflow(false); // versions with git tag will probably fail the asserts
+     txt_fw_version.SetText(string_view_utf8::MakeCPUFLASH(version::project_version_full));
+     txt_printer_model.SetText(string_view_utf8::MakeCPUFLASH(PrinterModelInfo::current().display_str()));
+@@ -118,12 +140,13 @@ ScreenError::ScreenError()
+             StringBuilder sb(debug_info_buff);
+             sb.append_printf("BSOD %s", err_title_buff.data());
+ 
++#if !HAS_PLAIN_ERROR_SCREENS()
+             auto rect = txt_err_desc.GetRect();
+             rect += Rect16::Top_t(bsod_msg_rect.Height());
+             rect -= Rect16::Height_t(bsod_msg_rect.Height());
+             txt_err_desc.SetRect(rect);
+             txt_bsod_msg.SetText(string_view_utf8::MakeRAM(err_msg_buff.data()));
+-
++#endif
+         } break;
+         case MsgType::STACK_OVF: {
+             StringBuilder sb(debug_info_buff);
+@@ -148,9 +171,15 @@ ScreenError::ScreenError()
          txt_debug_info.SetText(string_view_utf8::MakeRAM(debug_info_buff.data()));
      }
  
@@ -274,7 +368,7 @@ index 21a63032..eac09000 100644
      if (msg_type != MsgType::RSOD) {
          // Set up Black error layout
          txt_debug_info.SetTextColor(COLOR_GRAY);
-@@ -160,10 +184,45 @@ ScreenError::ScreenError()
+@@ -160,10 +189,44 @@ ScreenError::ScreenError()
          title_line.SetBackColor(COLOR_BRAND); // Have to be called after setting up layout
      }
  
@@ -310,7 +404,6 @@ index 21a63032..eac09000 100644
 +    txt_err_desc.SetText(string_view_utf8::MakeRAM(crash_buff.data()));
 +
 +    // Everything is in the description, the web page would add nothing
-+    txt_bsod_msg.Hide();
 +    txt_debug_info.Hide();
 +    txt_helper.Hide();
 +    txt_help_link.Hide();
@@ -321,7 +414,7 @@ index 21a63032..eac09000 100644
      switch (event) {
      case GUI_event_t::KNOB:
 diff --git a/src/gui/screen_error.hpp b/src/gui/screen_error.hpp
-index 854d9157..964a7f0f 100644
+index 854d9157..3ecc0e65 100644
 --- a/src/gui/screen_error.hpp
 +++ b/src/gui/screen_error.hpp
 @@ -9,6 +9,7 @@
@@ -345,7 +438,7 @@ index 854d9157..964a7f0f 100644
  
  protected:
      virtual void windowEvent(window_t *sender, GUI_event_t event, void *param) override;
-@@ -29,12 +36,16 @@ protected:
+@@ -29,12 +36,18 @@ protected:
      window_text_t txt_printer_model;
      window_text_t txt_fw_version;
      window_text_t txt_helper;
@@ -353,7 +446,9 @@ index 854d9157..964a7f0f 100644
      window_text_t txt_scan_me;
 +#endif
      window_text_t txt_debug_info;
++#if !HAS_PLAIN_ERROR_SCREENS()
      window_text_t txt_bsod_msg;
++#endif
  
      TextErrorUrlWindow txt_help_link;
 +#if !HAS_PLAIN_ERROR_SCREENS()
@@ -362,6 +457,25 @@ index 854d9157..964a7f0f 100644
  
      BasicWindow title_line;
  };
+diff --git a/src/gui/screen_menu_system.hpp b/src/gui/screen_menu_system.hpp
+index 2b3a7bb0..6762986f 100644
+--- a/src/gui/screen_menu_system.hpp
++++ b/src/gui/screen_menu_system.hpp
+@@ -6,11 +6,14 @@
+ #include <basic_screen_menu.hpp>
+ #include <option/has_e2ee_support.h>
+ #include <option/has_internal_storage_flash.h>
++#include <option/has_plain_error_screens.h>
+ 
+ using ScreenMenuSystemBase = BasicScreenMenu<
+     MI_SAVE_DUMP,
+     MI_LOG_TO_TXT,
++#if !HAS_PLAIN_ERROR_SCREENS()
+     MI_DEVHASH_IN_QR,
++#endif
+     MI_LOAD_SETTINGS,
+ #if HAS_E2EE_SUPPORT()
+     MI_E2EE,
 diff --git a/src/gui/standard_frame/frame_qr_prompt.cpp b/src/gui/standard_frame/frame_qr_prompt.cpp
 index 8d7e5579..d505eaa0 100644
 --- a/src/gui/standard_frame/frame_qr_prompt.cpp

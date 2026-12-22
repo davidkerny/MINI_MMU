@@ -1,0 +1,254 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:01:00 +0000
+Subject: [PATCH 2/9] mmu: Build without tool mapping and spool join
+
+Their screens exist only for the large display.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ ProjectOptions.cmake                                  |  3 ++-
+ lib/AddMarlin.cmake                                   |  8 ++++++--
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp |  7 ++++++-
+ src/common/CMakeLists.txt                             |  2 +-
+ src/common/marlin_print_preview.cpp                   |  7 ++++++-
+ src/common/multi_filament_change.cpp                  |  9 +++++++--
+ src/common/multi_filament_change.hpp                  |  3 +++
+ src/gui/screen/print/CMakeLists.txt                   |  2 +-
+ src/gui/screen_menu_filament_changeall.cpp            |  2 ++
+ src/gui/screen_menu_filament_changeall.hpp            |  3 +++
+ tests/unit/lib/Marlin/MMU2/option/has_spool_join.h    | 11 +++++++++++
+ 11 files changed, 48 insertions(+), 9 deletions(-)
+ create mode 100644 tests/unit/lib/Marlin/MMU2/option/has_spool_join.h
+
+diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
+index d7ef3d66..6ab5bc01 100644
+--- a/ProjectOptions.cmake
++++ b/ProjectOptions.cmake
+@@ -879,7 +879,8 @@ set_feature_for_printers(HAS_GANTRY_SQUARENESS_CHECK "COREONE_INDX" "COREONEL_IN
+ # its ends, then the other. Without it, the empty head bumps into the outermost INDX docks.
+ set_feature_for_printers(HAS_GANTRY_SQUARENESS_FIXTURE "COREONEL_INDX")
+ 
+-if(HAS_TOOLCHANGER OR HAS_MMU2)
++# The mapping and spool join screens exist only for the large display
++if((HAS_TOOLCHANGER OR HAS_MMU2) AND NOT ${PRINTER} IN_LIST PRINTERS_WITH_GUI_W240H320)
+   define_boolean_option(HAS_TOOL_MAPPING yes)
+   define_boolean_option(HAS_SPOOL_JOIN yes)
+ else()
+diff --git a/lib/AddMarlin.cmake b/lib/AddMarlin.cmake
+index 6d9026d0..0b7b862d 100644
+--- a/lib/AddMarlin.cmake
++++ b/lib/AddMarlin.cmake
+@@ -219,10 +219,14 @@ if(BOARD_IS_MASTER_BOARD)
+               Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+               Marlin/Marlin/src/gcode/control/T.cpp
+               Marlin/Marlin/src/gcode/feature/prusa/MMU2/M403.cpp
+-              Marlin/Marlin/src/module/prusa/spool_join.cpp
+-              Marlin/Marlin/src/module/prusa/tool_mapper.cpp
+               Marlin/Marlin/src/module/tool_change.cpp
+       )
++    if(HAS_SPOOL_JOIN)
++      target_sources(Marlin PRIVATE Marlin/Marlin/src/module/prusa/spool_join.cpp)
++    endif()
++    if(HAS_TOOL_MAPPING)
++      target_sources(Marlin PRIVATE Marlin/Marlin/src/module/prusa/tool_mapper.cpp)
++    endif()
+   endif()
+ 
+   if(HAS_PHASE_STEPPING)
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 1ed8a77a..f1daa8a8 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -1,6 +1,7 @@
+ #include "mmu2_mk4.h"
+ 
+ #include <option/has_mmu2.h>
++#include <option/has_spool_join.h>
+ 
+ #ifndef UNITTEST
+     #include "../../Marlin/src/core/macros.h"
+@@ -27,7 +28,9 @@
+ 
+ #ifndef UNITTEST
+     // because it brings in whole Marlin and the unit tests commit suicide ...
+-    #include "../../../module/prusa/spool_join.hpp"
++    #if HAS_SPOOL_JOIN()
++        #include "../../../module/prusa/spool_join.hpp"
++    #endif
+     #include "../../../../../../../src/common/mapi/cold_extrude.hpp"
+     #include <metric.h>
+ #else
+@@ -375,6 +378,7 @@ void MMU2::CheckFINDARunout() {
+     // Check for FINDA filament runout
+     if (!FindaDetectsFilament() && WhereIsFilament() == FilamentState::IN_NOZZLE) { // Check if we have filament runout detected from sensors
+         SERIAL_ECHOLNPGM("FINDA filament runout!");
++#if defined(UNITTEST) || HAS_SPOOL_JOIN()
+         if (spool_join.get_num_joins() != 0) {
+             auto join_settings = spool_join.get_spool_2(get_current_tool());
+             if (get_current_tool() != (uint8_t)FILAMENT_UNKNOWN && join_settings.has_value()) {
+@@ -382,6 +386,7 @@ void MMU2::CheckFINDARunout() {
+                 return;
+             }
+         }
++#endif
+         enqueue_gcode("M600");
+     }
+ }
+diff --git a/src/common/CMakeLists.txt b/src/common/CMakeLists.txt
+index 71653cc2..cbc9400a 100644
+--- a/src/common/CMakeLists.txt
++++ b/src/common/CMakeLists.txt
+@@ -217,7 +217,7 @@ if(HAS_HOTEND_TYPE_SUPPORT)
+   target_sources(firmware PRIVATE hotend_type.cpp)
+ endif()
+ 
+-if(HAS_TOOL_MAPPING)
++if(HAS_TOOL_MAPPING OR HAS_MMU2)
+   target_sources(firmware PRIVATE multi_filament_change.cpp)
+ endif()
+ 
+diff --git a/src/common/marlin_print_preview.cpp b/src/common/marlin_print_preview.cpp
+index cefcd653..1937191a 100644
+--- a/src/common/marlin_print_preview.cpp
++++ b/src/common/marlin_print_preview.cpp
+@@ -712,7 +712,12 @@ PrintPreview::Result PrintPreview::Loop() {
+             // M702 translates given tool index through toolmapping -> need to hack around it (invert it).
+             // The tool_mapper should either return the same index in case of a freshly booted printer (or no mapping changes)
+             // or a valid mapping from the last print (which is also correct in this case).
+-            const uint8_t gcode_slot_index = tool_mapper.to_gcode(physical_slot_index);
++            const uint8_t gcode_slot_index =
++    #if HAS_TOOL_MAPPING()
++                tool_mapper.to_gcode(physical_slot_index);
++    #else
++                physical_slot_index;
++    #endif
+             marlin_server::enqueue_gcode_printf("M702 W0 T%" PRIu8, gcode_slot_index); // unload, no return or cooldown
+         } break;
+ 
+diff --git a/src/common/multi_filament_change.cpp b/src/common/multi_filament_change.cpp
+index 0fad95cf..dce10b75 100644
+--- a/src/common/multi_filament_change.cpp
++++ b/src/common/multi_filament_change.cpp
+@@ -1,8 +1,11 @@
+ #include "multi_filament_change.hpp"
+ 
+ #include <gcode_info.hpp>
+-#include <module/prusa/spool_join.hpp>
+-#include <module/prusa/tool_mapper.hpp>
++#include <option/has_tool_mapping.h>
++#if HAS_TOOL_MAPPING()
++    #include <module/prusa/spool_join.hpp>
++    #include <module/prusa/tool_mapper.hpp>
++#endif
+ #include <base64/base64.hpp>
+ #include <string_builder.hpp>
+ #include <mbedtls/base64.h>
+@@ -23,6 +26,7 @@ namespace {
+     constexpr size_t base64_data_length = base64::encoded_length(sizeof(Config));
+ }
+ 
++#if HAS_TOOL_MAPPING()
+ Config Config::from_current_print_setup() {
+     Config result;
+ 
+@@ -62,6 +66,7 @@ Config Config::from_current_print_setup() {
+ 
+     return result;
+ }
++#endif
+ 
+ std::optional<Config> Config::from_gcode(GCodeBasicParser &parser) {
+     // Bit of a hack - we are encoding the Config as Base64
+diff --git a/src/common/multi_filament_change.hpp b/src/common/multi_filament_change.hpp
+index 6585816e..d95fb9c3 100644
+--- a/src/common/multi_filament_change.hpp
++++ b/src/common/multi_filament_change.hpp
+@@ -10,6 +10,7 @@
+ #include <gcode_basic_parser.hpp>
+ #include <general_response.hpp>
+ #include <feature/compatibility_checks/compatibility_checks_common.hpp>
++#include <option/has_tool_mapping.h>
+ 
+ namespace multi_filament_change {
+ 
+@@ -39,7 +40,9 @@ struct ConfigItem {
+ struct Config {
+     /// Constructs a MultiFilamentChange screen configuration based on current print setup - that is GCodeInfo, ToolMapping and SpoolJoin
+     /// That is, it suggests changing filaments so that they would match the current configuration for the print
++#if HAS_TOOL_MAPPING()
+     static Config from_current_print_setup();
++#endif
+ 
+     /// Constructs a MultiFilamentChange configuration from gcode parameters
+     static std::optional<Config> from_gcode(GCodeBasicParser &parser);
+diff --git a/src/gui/screen/print/CMakeLists.txt b/src/gui/screen/print/CMakeLists.txt
+index 93f1d813..b5f25b13 100644
+--- a/src/gui/screen/print/CMakeLists.txt
++++ b/src/gui/screen/print/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ target_sources(firmware PRIVATE frame_compat_checks.cpp)
+ 
+-if(HAS_MMU2 OR HAS_TOOLCHANGER)
++if(HAS_TOOL_MAPPING)
+   target_sources(firmware PRIVATE frame_tool_mapping.cpp)
+ endif()
+diff --git a/src/gui/screen_menu_filament_changeall.cpp b/src/gui/screen_menu_filament_changeall.cpp
+index b8127371..13b0904c 100644
+--- a/src/gui/screen_menu_filament_changeall.cpp
++++ b/src/gui/screen_menu_filament_changeall.cpp
+@@ -267,11 +267,13 @@ ScreenChangeAllFilaments::ScreenChangeAllFilaments()
+     menu.menu.set_configuration({});
+ }
+ 
++#if HAS_TOOL_MAPPING()
+ ScreenChangeAllFilaments::ScreenChangeAllFilaments(SetupForPrint)
+     : ScreenChangeAllFilaments {} {
+     menu.menu.set_configuration(multi_filament_change::Config::from_current_print_setup());
+     menu.menu.close_screen_on_media_disconnect_ = true;
+ }
++#endif
+ 
+ ScreenChangeAllFilaments::ScreenChangeAllFilaments(SetupUnloadAll)
+     : ScreenChangeAllFilaments {} {
+diff --git a/src/gui/screen_menu_filament_changeall.hpp b/src/gui/screen_menu_filament_changeall.hpp
+index e09d9d39..ea1ac036 100644
+--- a/src/gui/screen_menu_filament_changeall.hpp
++++ b/src/gui/screen_menu_filament_changeall.hpp
+@@ -12,6 +12,7 @@
+ #include <multi_filament_change.hpp>
+ #include <gui/menu_item/menu_item_select_menu.hpp>
+ #include <utils/compact_optional.hpp>
++#include <option/has_tool_mapping.h>
+ 
+ class ScreenChangeAllFilaments;
+ 
+@@ -120,8 +121,10 @@ class ScreenChangeAllFilaments : public ScreenMenuBase<multi_filament_change::Me
+ public:
+     ScreenChangeAllFilaments();
+ 
++#if HAS_TOOL_MAPPING()
+     struct SetupForPrint {};
+     ScreenChangeAllFilaments(SetupForPrint);
++#endif
+ 
+     struct SetupUnloadAll {};
+     ScreenChangeAllFilaments(SetupUnloadAll);
+diff --git a/tests/unit/lib/Marlin/MMU2/option/has_spool_join.h b/tests/unit/lib/Marlin/MMU2/option/has_spool_join.h
+new file mode 100644
+index 00000000..ff67d1ca
+--- /dev/null
++++ b/tests/unit/lib/Marlin/MMU2/option/has_spool_join.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#define HAS_SPOOL_JOIN() 1
++
++#ifdef __cplusplus
++
++namespace option {
++inline constexpr bool has_spool_join = 1;
++}
++
++#endif

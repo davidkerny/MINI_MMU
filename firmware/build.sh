@@ -7,6 +7,7 @@
 #   TOOLCHAIN_FILE=...    another compiler than the official one (cmake/AnyGccArmNoneEabi.cmake = the one in PATH)
 #   ESP_NIC_PREBUILT_DIR  directory with the images for the Wi-Fi module, when dl.espressif.com is not reachable
 #                         (tools/bbf_tool.py takes them out of the official .bbf)
+#   BUILD_ARGS=...        more arguments for utils/build.py
 # The result is <source directory>/build/products/*.bbf
 set -e
 here=$(dirname "$(realpath "$0")")
@@ -29,6 +30,6 @@ fi
 [ -n "$TOOLCHAIN_FILE" ] && args+=(--toolchain "$TOOLCHAIN_FILE")
 
 cd "$src"
-python3 utils/build.py --preset "$preset" --build-type release --bootloader yes --generate-bbf \
-  --version-suffix "$suffix" --version-suffix-short "$suffix" "${args[@]}"
+python3 utils/build.py --preset "$preset" --build-type release --bootloader yes \
+  --version-suffix "$suffix" --version-suffix-short "$suffix" "${args[@]}" $BUILD_ARGS
 ls -l build/products/*.bbf

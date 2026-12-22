@@ -1,0 +1,530 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:01:01 +0000
+Subject: [PATCH 5/9] mmu: Add menu items for tuning
+
+Registers the MMU keeps in its EEPROM and the dimensions of the Bowden tube.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ ProjectOptions.cmake                          |  6 ++
+ .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  |  5 ++
+ .../src/feature/prusa/MMU2/protocol_logic.cpp | 15 +++-
+ .../src/feature/prusa/MMU2/protocol_logic.h   | 23 ++++-
+ src/common/marlin_server.cpp                  |  6 ++
+ src/common/marlin_vars.hpp                    |  7 ++
+ src/gui/MItem_menus.cpp                       |  4 +-
+ src/gui/MItem_mmu.hpp                         |  7 ++
+ .../menu_item/specific/menu_items_hw_mmu.cpp  | 83 ++++++++++++++++++-
+ .../menu_item/specific/menu_items_hw_mmu.hpp  | 42 ++++++++++
+ src/gui/screen/screen_hw_mmu.hpp              | 36 +++++++-
+ src/mmu2/mmu2_tuning.hpp                      | 28 +++++++
+ .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 12 ++-
+ 13 files changed, 258 insertions(+), 16 deletions(-)
+ create mode 100644 src/mmu2/mmu2_tuning.hpp
+
+diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
+index a6f36213..ce804f69 100644
+--- a/ProjectOptions.cmake
++++ b/ProjectOptions.cmake
+@@ -590,6 +590,12 @@ set_feature_for_printers(
+   "COREONEL_INDX"
+   )
+ set_feature_for_printers(HAS_MMU2 "MK4" "MK3.5" "COREONE" "COREONEL")
++if(HAS_MMU2)
++  # Menu items for tuning the MMU to the particular printer
++  set_feature_for_printers(HAS_MMU2_TUNING "MINI")
++else()
++  define_boolean_option(HAS_MMU2_TUNING no)
++endif()
+ set_feature_for_printers(HAS_CONFIG_STORE_WO_BACKEND "XL_DEV_KIT")
+ set_feature_for_printers_master_board(
+   HAS_CHAMBER_API "XL" "COREONE" "COREONE_INDX" "COREONEL" "COREONEL_INDX"
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+index cd49d06c..ac67de2b 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+@@ -263,6 +263,11 @@ public:
+ 
+     inline uint16_t BowdenLength() const { return logic.BowdenLength(); }
+ 
++#if HAS_MMU2_TUNING()
++    /// @returns last known value of a register from @ref tuning_registers, use @ref WriteRegister to change it
++    inline uint8_t TuningRegisterValue(uint8_t index) const { return logic.TuningRegisterValue(index); }
++#endif
++
+     CommandInProgressManager commandInProgressManager;
+ 
+ #ifndef UNITTEST
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+index 8f4b62a5..4e298c4d 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+@@ -33,12 +33,21 @@ namespace MMU2 {
+ /// To save space a "dumb" solution was chosen + a few static_assert checks in errors_list.h preventing the code from compiling when the string doesn't match.
+ static constexpr uint8_t supportedMmuFWVersion[3] PROGMEM = { mmuVersionMajor, mmuVersionMinor, mmuVersionPatch };
+ 
+-const Register ProtocolLogic::regs8Addrs[ProtocolLogic::regs8Count] PROGMEM = {
++const Register ProtocolLogic::regs8Addrs[ProtocolLogic::baseRegs8Count] PROGMEM = {
+     Register::FINDA_State, // FINDA state
+     Register::Set_Get_Selector_Slot, // Selector slot
+     Register::Set_Get_Idler_Slot, // Idler slot
+ };
+ 
++Register ProtocolLogic::regs8Addr(uint8_t index) {
++#if HAS_MMU2_TUNING()
++    if (index >= baseRegs8Count) {
++        return tuning_registers[index - baseRegs8Count].reg;
++    }
++#endif
++    return static_cast<Register>(pgm_read_byte(regs8Addrs + index));
++}
++
+ const Register ProtocolLogic::regs16Addrs[ProtocolLogic::regs16Count] PROGMEM = {
+     Register::MMU_Errors, // MMU errors - aka statistics
+     Register::Get_Pulley_Position, // Pulley position [mm]
+@@ -72,7 +81,7 @@ void ProtocolLogic::SendQuery() {
+ 
+ void ProtocolLogic::StartReading8bitRegisters() {
+     regIndex = 0;
+-    SendReadRegister(pgm_read_byte(regs8Addrs + regIndex), ScopeState::Reading8bitRegisters);
++    SendReadRegister(std::to_underlying(regs8Addr(regIndex)), ScopeState::Reading8bitRegisters);
+ }
+ 
+ void ProtocolLogic::ProcessRead8bitRegister() {
+@@ -82,7 +91,7 @@ void ProtocolLogic::ProcessRead8bitRegister() {
+         // proceed with reading 16bit registers
+         StartReading16bitRegisters();
+     } else {
+-        SendReadRegister(pgm_read_byte(regs8Addrs + regIndex), ScopeState::Reading8bitRegisters);
++        SendReadRegister(std::to_underlying(regs8Addr(regIndex)), ScopeState::Reading8bitRegisters);
+     }
+ }
+ 
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h
+index 14b20a2e..45c66d44 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h
+@@ -41,7 +41,11 @@ public:
+ #endif
+ 
+ #include <option/has_bowden.h>
++#include <option/has_mmu2_tuning.h>
+ #include "mmu2_fsensor.h"
++#if HAS_MMU2_TUNING()
++    #include <mmu2/mmu2_tuning.hpp>
++#endif
+ 
+ #if HAS_MMU2_OVER_UART()
+     #include "mmu2_serial.h"
+@@ -207,6 +211,13 @@ public:
+         return regs8[2];
+     }
+ 
++#if HAS_MMU2_TUNING()
++    /// @returns last known value of a register from @ref tuning_registers
++    inline uint8_t TuningRegisterValue(uint8_t index) const {
++        return regs8[baseRegs8Count + index];
++    }
++#endif
++
+     inline uint16_t FailStatistics() const {
+         return regs16[0];
+     }
+@@ -452,10 +463,16 @@ private:
+ #endif
+ 
+     // 8bit registers
+-    static constexpr uint8_t regs8Count = 3;
++    static constexpr uint8_t baseRegs8Count = 3;
++#if HAS_MMU2_TUNING()
++    static constexpr uint8_t regs8Count = baseRegs8Count + tuning_registers.size();
++#else
++    static constexpr uint8_t regs8Count = baseRegs8Count;
++#endif
+     static_assert(regs8Count > 0); // code is not ready for empty lists of registers
+-    static const Register regs8Addrs[regs8Count] PROGMEM;
+-    uint8_t regs8[regs8Count] = { 0, 0, 0 };
++    static const Register regs8Addrs[baseRegs8Count] PROGMEM;
++    static Register regs8Addr(uint8_t index);
++    uint8_t regs8[regs8Count] = {};
+ 
+     // 16bit registers
+     static constexpr uint8_t regs16Count = 3;
+diff --git a/src/common/marlin_server.cpp b/src/common/marlin_server.cpp
+index 1a439de1..fceff389 100644
+--- a/src/common/marlin_server.cpp
++++ b/src/common/marlin_server.cpp
+@@ -72,6 +72,7 @@
+ #include <common/gcode/gcode_info_scan.hpp>
+ 
+ #include <option/has_mmu2.h>
++#include <option/has_mmu2_tuning.h>
+ #include <option/has_bowden.h>
+ #if HAS_MMU2()
+     #include "../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h"
+@@ -3796,6 +3797,11 @@ static void _server_update_vars() {
+ 
+ #if HAS_MMU2()
+     marlin_vars().mmu2_bowden_length = MMU2::mmu2.BowdenLength();
++    #if HAS_MMU2_TUNING()
++    for (size_t i = 0; i < MMU2::tuning_registers.size(); i++) {
++        marlin_vars().mmu2_tuning_registers[i] = MMU2::mmu2.TuningRegisterValue(i);
++    }
++    #endif
+ #endif
+ 
+ #if ENABLED(PREVENT_COLD_EXTRUSION)
+diff --git a/src/common/marlin_vars.hpp b/src/common/marlin_vars.hpp
+index 62a37ddb..59977903 100644
+--- a/src/common/marlin_vars.hpp
++++ b/src/common/marlin_vars.hpp
+@@ -20,6 +20,10 @@
+ 
+ #include <option/has_cancel_object.h>
+ #include <option/has_mmu2.h>
++#include <option/has_mmu2_tuning.h>
++#if HAS_MMU2_TUNING()
++    #include <mmu2/mmu2_tuning.hpp>
++#endif
+ 
+ #if BOARD_IS_DWARF()
+     #error "You're trying to add marlin_vars to Dwarf. Don't!"
+@@ -358,6 +362,9 @@ public:
+     MarlinVariable<uint16_t> extrude_min_temp; // See marlin's cold extrusion temperature set via M302
+ #if HAS_MMU2()
+     MarlinVariable<uint16_t> mmu2_bowden_length; // MMU's Bowden_Length register, set via M708 [mm]
++    #if HAS_MMU2_TUNING()
++    std::array<MarlinVariable<uint8_t>, MMU2::tuning_registers.size()> mmu2_tuning_registers; // Values of the MMU registers, set via M708
++    #endif
+ #endif
+ 
+     // 1B base types
+diff --git a/src/gui/MItem_menus.cpp b/src/gui/MItem_menus.cpp
+index 97f4824f..f59a001e 100644
+--- a/src/gui/MItem_menus.cpp
++++ b/src/gui/MItem_menus.cpp
+@@ -49,6 +49,7 @@
+ 
+ #include <option/has_esp.h>
+ #include <option/has_mmu2.h>
++#include <option/has_mmu2_tuning.h>
+ #include <option/has_toolchanger.h>
+ #include <option/has_indx.h>
+ 
+@@ -253,7 +254,8 @@ template struct MI_SCREEN_CTOR<ScreenChamberFiltration>;
+     #include <feature/prusa/MMU2/mmu2_mk4.h>
+ 
+ MI_HW_MMU::MI_HW_MMU()
+-    : IWindowMenuItem(string_view_utf8::MakeCPUFLASH("MMU"), nullptr, is_enabled_t::yes, MMU2::mmu2.Enabled() ? is_hidden_t::no : is_hidden_t::yes, expands_t::yes) {
++    // The printer has to be tuned before the MMU can start working
++    : IWindowMenuItem(string_view_utf8::MakeCPUFLASH("MMU"), nullptr, is_enabled_t::yes, (HAS_MMU2_TUNING() || MMU2::mmu2.Enabled()) ? is_hidden_t::no : is_hidden_t::yes, expands_t::yes) {
+ }
+ 
+ void MI_HW_MMU::click(IWindowMenu &) {
+diff --git a/src/gui/MItem_mmu.hpp b/src/gui/MItem_mmu.hpp
+index 080d3b1d..00ec20d3 100644
+--- a/src/gui/MItem_mmu.hpp
++++ b/src/gui/MItem_mmu.hpp
+@@ -142,6 +142,13 @@ public:
+         : MI_MMU_ISSUE_GCODE(N_("SW Reset"), "M709 X0", is_hidden_t::dev) {}
+ };
+ 
++/// Restarts the MMU, which homes its axes - the way to try out the homing sensitivity
++class MI_MMU_RESTART final : public MI_MMU_ISSUE_GCODE {
++public:
++    MI_MMU_RESTART()
++        : MI_MMU_ISSUE_GCODE(N_("Restart and Home MMU"), "M709 X0", is_hidden_t::no) {}
++};
++
+ class MI_MMU_HW_RESET : public MI_MMU_ISSUE_GCODE {
+ 
+ public:
+diff --git a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
+index 5516bce4..4ce67c84 100644
+--- a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
++++ b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
+@@ -2,10 +2,17 @@
+ #include "menu_items_hw_mmu.hpp"
+ 
+ #include <MItem_tools.hpp>
++#include <Marlin/src/feature/prusa/MMU2/registers.h>
+ #include <array>
+ #include <common/marlin_vars.hpp>
+ #include <numeric_input_config.hpp>
++#include <option/has_bowden.h>
+ #include <option/has_mmu2.h>
++#include <option/has_mmu2_tuning.h>
++#if HAS_BOWDEN()
++    #include <Marlin/src/feature/prusa/MMU2/mmu2_config.h>
++    #include <config_store/store_instance.hpp>
++#endif
+ 
+ static_assert(HAS_MMU2());
+ 
+@@ -23,10 +30,78 @@ MI_MMU_FRONT_PTFE_LENGTH::MI_MMU_FRONT_PTFE_LENGTH()
+     } {
+ }
+ 
+-void MI_MMU_FRONT_PTFE_LENGTH::OnClick() {
+-    const auto new_mmu_bowden_length = static_cast<uint16_t>(value());
+-
++static void write_mmu_register(MMU2::Register reg, uint16_t value) {
+     std::array<char, 32> gcode;
+-    snprintf(gcode.data(), gcode.size(), "M708 A0x22 X%u", new_mmu_bowden_length);
++    snprintf(gcode.data(), gcode.size(), "M708 A0x%02x X%u", std::to_underlying(reg), value);
+     gui_try_gcode_with_msg(gcode.data());
+ }
++
++void MI_MMU_FRONT_PTFE_LENGTH::OnClick() {
++    write_mmu_register(MMU2::Register::Bowden_Length, static_cast<uint16_t>(value()));
++}
++
++#if HAS_BOWDEN()
++static constexpr NumericInputConfig fsensor_to_gears_limits {
++    .min_value = 0, // sensor right in the extruder
++    .max_value = 220, // together with the overlap it has to fit into an 8bit register of the MMU
++    .unit = Unit::millimeter,
++};
++
++MI_MMU_FSENSOR_TO_GEARS::MI_MMU_FSENSOR_TO_GEARS()
++    : WiSpin {
++        static_cast<float>(config_store().mmu2_fsensor_to_gears_mm.get()),
++        fsensor_to_gears_limits,
++        _("Sensor-Gears"),
++    } {
++}
++
++void MI_MMU_FSENSOR_TO_GEARS::OnClick() {
++    const auto new_length = static_cast<uint8_t>(value());
++    config_store().mmu2_fsensor_to_gears_mm.set(new_length);
++    write_mmu_register(MMU2::Register::Extra_Load_Distance, new_length + MMU2_GEARS_OVERLAP_LENGTH);
++}
++
++static constexpr NumericInputConfig gears_to_nozzle_limits {
++    .min_value = 150,
++    .max_value = 800,
++    .unit = Unit::millimeter,
++};
++
++MI_MMU_GEARS_TO_NOZZLE::MI_MMU_GEARS_TO_NOZZLE()
++    : WiSpin {
++        static_cast<float>(config_store().mmu2_gears_to_nozzle_mm.get()),
++        gears_to_nozzle_limits,
++        _("Gears-Nozzle"),
++    } {
++}
++
++void MI_MMU_GEARS_TO_NOZZLE::OnClick() {
++    config_store().mmu2_gears_to_nozzle_mm.set(static_cast<uint16_t>(value()));
++}
++#endif
++
++#if HAS_MMU2_TUNING()
++static constexpr auto tuning_limits = []() {
++    std::array<NumericInputConfig, MMU2::tuning_registers.size()> result;
++    for (size_t i = 0; i < result.size(); i++) {
++        result[i] = NumericInputConfig {
++            .min_value = static_cast<float>(MMU2::tuning_registers[i].min),
++            .max_value = static_cast<float>(MMU2::tuning_registers[i].max),
++        };
++    }
++    return result;
++}();
++
++MI_MMU_TUNING_BASE::MI_MMU_TUNING_BASE(uint8_t index)
++    : WiSpin {
++        static_cast<float>(marlin_vars().mmu2_tuning_registers[index].get()),
++        tuning_limits[index],
++        _(MMU2::tuning_registers[index].label),
++    }
++    , index_(index) {
++}
++
++void MI_MMU_TUNING_BASE::OnClick() {
++    write_mmu_register(MMU2::tuning_registers[index_].reg, static_cast<uint16_t>(value()));
++}
++#endif
+diff --git a/src/gui/menu_item/specific/menu_items_hw_mmu.hpp b/src/gui/menu_item/specific/menu_items_hw_mmu.hpp
+index d459b873..86528158 100644
+--- a/src/gui/menu_item/specific/menu_items_hw_mmu.hpp
++++ b/src/gui/menu_item/specific/menu_items_hw_mmu.hpp
+@@ -1,7 +1,10 @@
++/// @file
+ #pragma once
+ 
+ #include <WindowItemFormatableLabel.hpp>
+ #include <WindowMenuSpin.hpp>
++#include <option/has_bowden.h>
++#include <option/has_mmu2_tuning.h>
+ 
+ class MI_MMU_FRONT_PTFE_LENGTH : public WiSpin {
+ public:
+@@ -10,3 +13,42 @@ public:
+ protected:
+     virtual void OnClick() override;
+ };
++
++#if HAS_BOWDEN()
++class MI_MMU_FSENSOR_TO_GEARS final : public WiSpin {
++public:
++    MI_MMU_FSENSOR_TO_GEARS();
++
++protected:
++    void OnClick() override;
++};
++
++class MI_MMU_GEARS_TO_NOZZLE final : public WiSpin {
++public:
++    MI_MMU_GEARS_TO_NOZZLE();
++
++protected:
++    void OnClick() override;
++};
++#endif
++
++#if HAS_MMU2_TUNING()
++class MI_MMU_TUNING_BASE : public WiSpin {
++public:
++    /// @param index in MMU2::tuning_registers
++    explicit MI_MMU_TUNING_BASE(uint8_t index);
++
++protected:
++    void OnClick() final;
++
++private:
++    const uint8_t index_;
++};
++
++template <uint8_t index>
++class MI_MMU_TUNING final : public MI_MMU_TUNING_BASE {
++public:
++    MI_MMU_TUNING()
++        : MI_MMU_TUNING_BASE(index) {}
++};
++#endif
+diff --git a/src/gui/screen/screen_hw_mmu.hpp b/src/gui/screen/screen_hw_mmu.hpp
+index d9fdd0a4..7ed03032 100644
+--- a/src/gui/screen/screen_hw_mmu.hpp
++++ b/src/gui/screen/screen_hw_mmu.hpp
+@@ -1,12 +1,40 @@
+ #pragma once
+ 
++#include <utility>
++
+ #include <gui/menu_item/specific/menu_items_hw_mmu.hpp>
++#include <option/has_bowden.h>
++#include <option/has_mmu2_tuning.h>
+ #include <screen_menu.hpp>
++#if HAS_MMU2_TUNING()
++    #include <MItem_mmu.hpp>
++    #include <mmu2/mmu2_tuning.hpp>
++#endif
++
++template <typename Indices>
++struct ScreenMenuHwMmuTraits;
++
++template <size_t... tuning_i>
++struct ScreenMenuHwMmuTraits<std::index_sequence<tuning_i...>> {
++    using Screen = ScreenMenu<EFooter::Off,
++        MI_RETURN,
++        MI_MMU_FRONT_PTFE_LENGTH
++#if HAS_BOWDEN()
++        ,
++        MI_MMU_FSENSOR_TO_GEARS, MI_MMU_GEARS_TO_NOZZLE
++#endif
++#if HAS_MMU2_TUNING()
++        ,
++        MI_MMU_TUNING<tuning_i>..., MI_MMU_RESTART
++#endif
++        >;
++};
+ 
+-using ScreenMenuHwMmu_ = ScreenMenu<EFooter::Off,
+-    MI_RETURN,
+-    MI_MMU_FRONT_PTFE_LENGTH //
+-    >;
++#if HAS_MMU2_TUNING()
++using ScreenMenuHwMmu_ = ScreenMenuHwMmuTraits<std::make_index_sequence<MMU2::tuning_registers.size()>>::Screen;
++#else
++using ScreenMenuHwMmu_ = ScreenMenuHwMmuTraits<std::index_sequence<>>::Screen;
++#endif
+ 
+ class ScreenMenuHwMmu final : public ScreenMenuHwMmu_ {
+ public:
+diff --git a/src/mmu2/mmu2_tuning.hpp b/src/mmu2/mmu2_tuning.hpp
+new file mode 100644
+index 00000000..b464c622
+--- /dev/null
++++ b/src/mmu2/mmu2_tuning.hpp
+@@ -0,0 +1,28 @@
++/// @file
++/// Registers of the MMU offered in the menu for tuning
++#pragma once
++
++#include <array>
++#include <cstdint>
++
++#include <feature/prusa/MMU2/registers.h>
++#include <i18n.h>
++
++namespace MMU2 {
++
++struct TuningRegister {
++    Register reg;
++    const char *label;
++    uint8_t min;
++    uint8_t max;
++};
++
++/// To offer another register in the menu, just add it to the list.
++/// Only the registers which the MMU keeps in its own EEPROM belong here, it forgets the others on every restart.
++inline constexpr std::array tuning_registers {
++    // Homing sensitivity, the lower number the more sensitive. Takes effect at the next homing.
++    TuningRegister { .reg = Register::Idler_sg_thrs_R, .label = N_("Idler StallGuard"), .min = 0, .max = 20 },
++    TuningRegister { .reg = Register::Selector_sg_thrs_R, .label = N_("Selector StallGuard"), .min = 0, .max = 20 },
++};
++
++} // namespace MMU2
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+index 5bd23326..62c9c1c1 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+@@ -34,7 +34,7 @@
+ #endif
+ 
+ // if anything chokes here, all the unit tests need their MakeRegistersCommand and MakeRegistersQuery updated, otherwise the unit tests may cycle indefinitely
+-static_assert(MMU2::ProtocolLogic::regs8Count == 3);
++static_assert(MMU2::ProtocolLogic::regs8Count == (HAS_MMU2_TUNING() ? 5 : 3));
+ static_assert(MMU2::ProtocolLogic::regs16Count == 3);
+ static_assert(MMU2::ProtocolLogic::initRegs8Count == 2);
+ 
+@@ -187,10 +187,19 @@ constexpr_workaround IOSimRec MakeCommandAccepted(const char *command, IOSimRec:
+ 
+ uint8_t selectorSlot = 5, idlerSlot = 5;
+ 
++#if HAS_MMU2_TUNING()
++    #define MakeTuningRegistersQuery()               \
++        MakeQueryResponseReadRegister(0x19, 6),      \
++            MakeQueryResponseReadRegister(0x18, 3),
++#else
++    #define MakeTuningRegistersQuery()
++#endif
++
+ #define MakeRegistersQuery(finda, selector, idler, errors, pulley, bowden, timeout) \
+     MakeQueryResponseReadRegister(0x08, finda),                                     \
+         MakeQueryResponseReadRegister(0x1b, selector),                              \
+         MakeQueryResponseReadRegister(0x1c, idler),                                 \
++        MakeTuningRegistersQuery()                                                  \
+         MakeQueryResponseReadRegister(0x04, errors),                                \
+         MakeQueryResponseReadRegister(0x1a, pulley),                                \
+         MakeQueryResponseReadRegister(0x22, bowden, timeout)
+@@ -200,6 +209,7 @@ uint8_t selectorSlot = 5, idlerSlot = 5;
+         MakeQueryResponseReadRegister(0x08, finda),                                            \
+         MakeQueryResponseReadRegister(0x1b, selector),                                         \
+         MakeQueryResponseReadRegister(0x1c, idler),                                            \
++        MakeTuningRegistersQuery()                                                             \
+         MakeQueryResponseReadRegister(0x04, errors),                                           \
+         MakeQueryResponseReadRegister(0x1a, pulley),                                           \
+         MakeQueryResponseReadRegister(0x22, bowden, timeout)

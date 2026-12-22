@@ -7,6 +7,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 
 - **Errors say what to do.** No QR codes, no "we are working on it": what happened, what to check, what to press. A crash shows what crashed and where.
 - **`MMU NOT RESPONDING` is really shown.** The original firmware throws it away and waits at 0 % forever. Plug the cable back and the print goes on by itself.
+- `DISABLE MMU` pressed during a print asks for a filament to be loaded by hand and the print goes on. The original firmware waits for the dead MMU forever.
 - Buttons of the MMU errors have whole labels (`DISABLE MMU`, not `DISAB`).
 - Unload works also with the filament still in the nozzle, e.g. a new print over a loaded filament.
 - `Device Hash In QR` left the menu, there is no QR code for it any more.

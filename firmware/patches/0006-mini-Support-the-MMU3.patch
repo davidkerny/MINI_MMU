@@ -1,0 +1,320 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:01:01 +0000
+Subject: [PATCH 6/9] mini: Support the MMU3
+
+Optional, enabled by HAS_MMU2.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ include/common/printer_model_data.hpp         | 10 ++++++++
+ include/guiconfig/GuiDefaults.hpp             |  4 ++--
+ include/marlin/Configuration_MINI.h           |  7 +++++-
+ include/marlin/Configuration_MINI_adv.h       | 10 ++++++++
+ lib/AddPrusaErrorCodes.cmake                  |  9 ++++++-
+ .../yaml/buddy-error-codes.yaml               | 10 ++++----
+ src/gui/res/MINI_MMU_used_imgs.txt            |  2 ++
+ src/gui/screen/screen_filament_change.cpp     | 24 +++++++++++++++----
+ src/resources/QoiGenerator.cmake              |  7 ++++--
+ utils/qoi_packer.py                           | 13 ++++++----
+ 10 files changed, 75 insertions(+), 21 deletions(-)
+ create mode 100644 src/gui/res/MINI_MMU_used_imgs.txt
+
+diff --git a/include/common/printer_model_data.hpp b/include/common/printer_model_data.hpp
+index 28fa6952..2f081fe0 100644
+--- a/include/common/printer_model_data.hpp
++++ b/include/common/printer_model_data.hpp
+@@ -3,6 +3,9 @@
+ #include <utility>
+ #include <array>
+ 
++#include <option/has_mmu2.h>
++#include <printers.h>
++
+ #include "printer_model.hpp"
+ 
+ inline constexpr std::array printer_model_info {
+@@ -174,6 +177,13 @@ inline constexpr std::array printer_model_info {
+ };
+ 
+ inline constexpr std::array printer_model_mmu_variant {
++#if HAS_MMU2() && PRINTER_IS_PRUSA_MINI()
++    PrinterModelMMUVariant {
++        .model = PrinterModel::mini,
++        .gcode_check_code = 30120,
++        .id_str = "MINIMMU3",
++    },
++#endif
+     PrinterModelMMUVariant {
+         .model = PrinterModel::mk3,
+         .gcode_check_code = 20300,
+diff --git a/include/guiconfig/GuiDefaults.hpp b/include/guiconfig/GuiDefaults.hpp
+index 9fa14e47..ebef70b8 100644
+--- a/include/guiconfig/GuiDefaults.hpp
++++ b/include/guiconfig/GuiDefaults.hpp
+@@ -193,8 +193,8 @@ struct GuiDefaults {
+ #if HAS_MINI_DISPLAY() || HAS_MOCK_DISPLAY()
+     static const constexpr Rect16 RedscreenTitleRect = Rect16(10, 24, GuiDefaults::ScreenWidth - 20, 20);
+     static const constexpr Rect16 RedscreenDescriptionRect = Rect16(10, 50, GuiDefaults::ScreenWidth - 20, 130);
+-    static const constexpr Rect16 MMUNoticeTitleRect = Rect16(0, 0, 0, 0); // Not used on MINI
+-    static const constexpr Rect16 MMUNoticeTextRect = Rect16(0, 0, 0, 0); // Not used on MINI
++    static const constexpr Rect16 MMUNoticeTitleRect = Rect16(10, 34, GuiDefaults::ScreenWidth - 20, 20);
++    static const constexpr Rect16 MMUNoticeTextRect = Rect16(10, 60, GuiDefaults::ScreenWidth - 20, 144);
+ 
+     static constexpr Rect16 MsgBoxLayoutRect = { 30, 90, 180, 120 }; // Msgbox rect for drawing icon + text
+     static constexpr Rect16 MessageTextRect = Rect16(GuiDefaults::MsgBoxLayoutRect.Left() + 48 + 15, GuiDefaults::MsgBoxLayoutRect.Top(), 117, 120); // 48px icon + 10px icon-text delimeter
+diff --git a/include/marlin/Configuration_MINI.h b/include/marlin/Configuration_MINI.h
+index ce11bf2c..e986890a 100644
+--- a/include/marlin/Configuration_MINI.h
++++ b/include/marlin/Configuration_MINI.h
+@@ -131,7 +131,12 @@
+ 
+ // This defines the number of extruders
+ // :[1, 2, 3, 4, 5, 6]
+-#define EXTRUDERS 1
++#include <option/has_mmu2.h>
++#if HAS_MMU2()
++    #define EXTRUDERS 6 // 5 + NoTool
++#else
++    #define EXTRUDERS 1
++#endif
+ 
+ // Generally expected filament diameter (1.75, 2.85, 3.0, ...). Used for Volumetric, Filament Width Sensor, etc.
+ #define DEFAULT_NOMINAL_FILAMENT_DIA 1.75f
+diff --git a/include/marlin/Configuration_MINI_adv.h b/include/marlin/Configuration_MINI_adv.h
+index e12ff89b..a2a1b2ef 100644
+--- a/include/marlin/Configuration_MINI_adv.h
++++ b/include/marlin/Configuration_MINI_adv.h
+@@ -590,6 +590,16 @@
+  * Requires an LCD display.
+  */
+ #if HAS_PAUSE()
++    // The same as the standard ramming sequence, the filament ends up in the "parking position" of the slicer.
++    // The way through the Bowden tube is up to the MMU code.
++    #define FILAMENT_MMU2_RAMMING_SEQUENCE \
++        { \
++            { 20, 1500 / 60.F}, \
++            { -50, 2700 / 60.F}, \
++            { -5, 50 / 60.F}, \
++            { -50, 1500 / 60.F}, \
++        }
++
+     #define PARK_PAUSE_PRIME_LENGTH 4 // (mm) Length of a priming "poop".
+ 
+     #define STANDARD_RETRACT_LENGTH 8 // (mm) Initial retract.
+diff --git a/lib/AddPrusaErrorCodes.cmake b/lib/AddPrusaErrorCodes.cmake
+index e731364c..fca332b4 100644
+--- a/lib/AddPrusaErrorCodes.cmake
++++ b/lib/AddPrusaErrorCodes.cmake
+@@ -46,8 +46,15 @@ if(PRINTER STREQUAL "XL_DEV_KIT")
+   set(PRINTER "XL")
+ endif()
+ 
++# Printers that get the MMU only optionally have the MMU related errors marked as "<printer>+MMU"
++if(HAS_MMU2)
++  set(error_codes_printer "${PRINTER},${PRINTER}+MMU")
++else()
++  set(error_codes_printer "${PRINTER}")
++endif()
++
+ add_generated_error_codes_header(
+-  "${error_codes_dir}/yaml/buddy-error-codes.yaml" ${PRINTER_CODE} ${PRINTER} FALSE
++  "${error_codes_dir}/yaml/buddy-error-codes.yaml" ${PRINTER_CODE} ${error_codes_printer} FALSE
+   )
+ 
+ # TODO temporarily build the mmu header, not easy to separate the mmu code, needs refactor
+diff --git a/lib/Prusa-Error-Codes/yaml/buddy-error-codes.yaml b/lib/Prusa-Error-Codes/yaml/buddy-error-codes.yaml
+index 519aadf3..02abed77 100644
+--- a/lib/Prusa-Error-Codes/yaml/buddy-error-codes.yaml
++++ b/lib/Prusa-Error-Codes/yaml/buddy-error-codes.yaml
+@@ -149,7 +149,7 @@ Errors:
+     approved: true
+ 
+   - code: "XX114"
+-    printers: [MK4, MK3.5, COREONE, COREONEL]
++    printers: [MK4, MK3.5, COREONE, COREONEL, MINI+MMU]
+     title: "Fil. Sensor Troubleshooting" # Shortened because "Filament Sensor Troubleshooting" was causing a hash conflict
+     text: "If the filament sensor is unresponsive, clean it from debris."
+     id: "FILAMENT_SENSOR_STUCK_HELP_MMU"
+@@ -184,7 +184,7 @@ Errors:
+ 
+   - code: "XX116"
+     title: "MAINTENANCE FAILURE WARNING"
+-    printers: [MK3.5]
++    printers: [MK3.5, MINI+MMU]
+     text: "Printer has detected multiple consecutive filament loading errors. We recommend checking the extruder. Visit prusa.io/mmu-care."
+     action: [Continue]
+     id: "MAINTENANCE_WARNING_FAILS"
+@@ -204,7 +204,7 @@ Errors:
+ 
+   - code: "XX117"
+     title: "MAINTENANCE WARNING"
+-    printers: [MK3.5]
++    printers: [MK3.5, MINI+MMU]
+     text: "Maintenance Reminder. Filament changes have reached 30k. Inspect and clean the extruder. Visit prusa.io/mmu-care"
+     action: [Continue]
+     id: "MAINTENANCE_WARNING_CHANGES"
+@@ -1680,7 +1680,7 @@ Errors:
+     approved: true
+ 
+   - code: "XX806"
+-    printers: [MK4, COREONE, COREONEL, MK3.5]
++    printers: [MK4, COREONE, COREONEL, MK3.5, MINI+MMU]
+     title: "Warning"
+     text: "Filament detected. Unload filament now? Select NO to start the print with the currently loaded filament."
+     id: "PRINT_PREVIEW_MMU_FILAMENT_INSERTED"
+@@ -1748,7 +1748,7 @@ Errors:
+     approved: true
+ 
+   - code: "XX815"
+-    printers: [MK4, COREONE, COREONEL, MK3.5]
++    printers: [MK4, COREONE, COREONEL, MK3.5, MINI+MMU]
+     title: "MMU Error" # This is a generic error for any MMU error, so we use generic title, until we send mmu errors directly
+     text: "Waiting for user input"
+     id: "MMU_LOAD_UNLOAD_ERROR"
+diff --git a/src/gui/res/MINI_MMU_used_imgs.txt b/src/gui/res/MINI_MMU_used_imgs.txt
+new file mode 100644
+index 00000000..210da92b
+--- /dev/null
++++ b/src/gui/res/MINI_MMU_used_imgs.txt
+@@ -0,0 +1,2 @@
++finda_16x16.png
++spool_white_16x16.png
+diff --git a/src/gui/screen/screen_filament_change.cpp b/src/gui/screen/screen_filament_change.cpp
+index 11e99254..6bfe091a 100644
+--- a/src/gui/screen/screen_filament_change.cpp
++++ b/src/gui/screen/screen_filament_change.cpp
+@@ -104,12 +104,15 @@ static const constexpr int PROGRESS_TOP = GuiDefaults::EnableDialogBigLayout ? 1
+ static const constexpr int LABEL_TOP = GuiDefaults::EnableDialogBigLayout ? 180 : PROGRESS_TOP + PROGRESS_H;
+ static const constexpr int PROGRESS_BAR_X_PAD = GuiDefaults::EnableDialogBigLayout ? 24 : 10;
+ 
+-static constexpr Rect16 notice_title_rect = { 86, 44, 374, 22 };
+-static constexpr Rect16 notice_text_rect = { 86, 72, 244, 140 };
++#if HAS_MINI_DISPLAY()
++// There is no space for the icons and the QR code
++static constexpr Rect16 notice_link_rect = { 10, 208, 220, 16 };
++#else
+ static constexpr Rect16 notice_link_rect = { 86, 218, 244, 32 };
+ static constexpr Rect16 notice_icon_rect = { 370, 180, 59, 72 };
+ static constexpr Rect16 notice_icon_type_rect = { 24, 44, 48, 48 };
+ static constexpr Rect16 notice_qr_rect = { 350, 72, 100, 100 };
++#endif
+ 
+ constexpr size_t color_size { 16 };
+ constexpr size_t text_height { 21 };
+@@ -316,9 +319,11 @@ public:
+         , notice_title(parent, GuiDefaults::MMUNoticeTitleRect, is_multiline::no)
+         , notice_text(parent, GuiDefaults::MMUNoticeTextRect, is_multiline::yes)
+         , notice_link(parent, notice_link_rect, ErrCode::ERR_UNDEF)
++#if !HAS_MINI_DISPLAY()
+         , notice_icon_hand(parent, notice_icon_rect, &img::hand_qr_59x72)
+         , notice_icon_type(parent, notice_icon_type_rect, &img::warning_48x48)
+         , notice_qr(parent, notice_qr_rect, ErrCode::ERR_UNDEF)
++#endif
+         , radio_button(parent, GuiDefaults::GetButtonRect_AvoidFooter(parent->GetRect()), phase) {
+ 
+         notice_title.set_font(GuiDefaults::FontBig);
+@@ -329,7 +334,8 @@ public:
+     }
+ 
+ protected:
+-    void notice_update(uint16_t errCode, const char *errTitle, const char *errDesc, ErrType type) {
++    void notice_update(uint16_t errCode, const char *errTitle, const char *errDesc, [[maybe_unused]] ErrType type) {
++#if !HAS_MINI_DISPLAY()
+         switch (type) {
+         case ErrType::ERROR:
+             notice_icon_type.SetRes(&img::error_48x48);
+@@ -345,20 +351,23 @@ protected:
+             break;
+         }
+ 
++        notice_qr.set_error_code(ErrCode(errCode));
++#endif
++
+         notice_title.SetText(_(errTitle));
+         notice_text.SetText(_(errDesc));
+ 
+         notice_link.set_error_code(ErrCode(errCode));
+-
+-        notice_qr.set_error_code(ErrCode(errCode));
+     }
+ 
+     window_text_t notice_title;
+     window_text_t notice_text;
+     TextErrorUrlWindow notice_link;
++#if !HAS_MINI_DISPLAY()
+     window_icon_t notice_icon_hand;
+     window_icon_t notice_icon_type;
+     QRErrorUrlWindow notice_qr;
++#endif
+     RadioButtonFSM radio_button;
+ };
+ #if HAS_MMU2()
+@@ -382,7 +391,12 @@ private:
+             MMU2::ButtonOperationToResponse(ptr_desc->buttons[2])
+         };
+ 
++#if HAS_MINI_DISPLAY()
++        // "DISABLE MMU" does not fit in a third of the width
++        radio_button.set_fixed_width_buttons_count(0);
++#else
+         radio_button.set_fixed_width_buttons_count(3);
++#endif
+         radio_button.set_fsm_and_phase(Phase::MMU_ERRWaitingForUser, responses);
+         notice_update(std::to_underlying(ptr_desc->err_code), ptr_desc->err_title, ptr_desc->err_text, ptr_desc->type);
+     }
+diff --git a/src/resources/QoiGenerator.cmake b/src/resources/QoiGenerator.cmake
+index dea19044..4169aa4d 100644
+--- a/src/resources/QoiGenerator.cmake
++++ b/src/resources/QoiGenerator.cmake
+@@ -28,12 +28,15 @@ else()
+ endif()
+ 
+ set(qoi_used_files ${CMAKE_SOURCE_DIR}/src/gui/res/${PRINTER}_used_imgs.txt)
++if(HAS_MMU2 AND PRINTER STREQUAL "MINI")
++  list(APPEND qoi_used_files ${CMAKE_SOURCE_DIR}/src/gui/res/MINI_MMU_used_imgs.txt)
++endif()
+ 
+ add_custom_command(
+   OUTPUT "${qoi_data_file}" "${qoi_resources_file}"
+   COMMAND "${Python3_EXECUTABLE}" "${qoi_generator_py}" "${qoi_source_dir}" "${qoi_resources_file}"
+-          "${qoi_data_file}" "${qoi_used_files}"
+-  DEPENDS ${qoi_icon_deps} "${qoi_generator_py}" "${qoi_used_files}"
++          "${qoi_data_file}" ${qoi_used_files}
++  DEPENDS ${qoi_icon_deps} "${qoi_generator_py}" ${qoi_used_files}
+   VERBATIM
+   )
+ 
+diff --git a/utils/qoi_packer.py b/utils/qoi_packer.py
+index 3ca26bd1..544ff0e6 100755
+--- a/utils/qoi_packer.py
++++ b/utils/qoi_packer.py
+@@ -20,9 +20,11 @@ def main():
+                         type=Path,
+                         help='Path to file where to create QOI data file')
+     parser.add_argument(
+-        'input_filter',
++        'input_filters',
+         type=Path,
+-        help='Path to file with list of actually used images in this printer')
++        nargs='+',
++        help='Paths to files with lists of actually used images in this printer'
++    )
+ 
+     args = parser.parse_args()
+ 
+@@ -35,9 +37,10 @@ def main():
+         png_files.append(args.input.resolve())
+ 
+     filtered_pngs = []
+-    with open(args.input_filter.resolve(), 'r') as fd:
+-        for line in fd:
+-            filtered_pngs.append(line.strip())
++    for input_filter in args.input_filters:
++        with open(input_filter.resolve(), 'r') as fd:
++            for line in fd:
++                filtered_pngs.append(line.strip())
+ 
+     offset = 0
+     with open(args.resources_file, 'w') as resources_file, \
