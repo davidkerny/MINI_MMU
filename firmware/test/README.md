@@ -11,7 +11,7 @@ git apply ../mini404/mini404-v0.9.10.patch
 mkdir build && cd build && ../configure --target-list=buddy-softmmu --disable-docs --disable-werror --disable-tools && ninja
 ```
 
-The patch: heaters controlled by the hardware PWM and losing heat, factory calibration of the ADC, answers of the TMC2209 not sooner than the real chip sends them.
+The patch: heaters controlled by the hardware PWM and losing heat, factory calibration of the ADC, answers of the TMC2209 not sooner than the real chip sends them, no bytes lost or doubled between the serial port and the DMA.
 
 **2. MMU**
 

@@ -29,7 +29,9 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 
 - MINI404's own MMU exists only for the MK4 and Core One machines. USART1 of the MINI is the chardev `stm32uart0`.
 - 0.9.10 needs patches for the MINI: ADC factory calibration (division by zero), TMC2209 answering too fast, heaters driven by hardware PWM (they went to
-  full power on any PWM and never switched off -> MAXTEMP).
+  full power on any PWM and never switched off -> MAXTEMP), DMA requests counted instead of levelled (one byte in ~100 doubled or
+  replaced by 0, the MMU link restarted every second and the screen blamed the wiring).
+- Error screen that makes no sense? Break on `ProtocolLogic::SuppressShortDropOuts`, print `r0` (reason) and the DMA buffer. Then fix the layer that lies.
 - Give the USB stick as a real FAT32 image. The virtual one (`fat:rw:dir`) fails to read the ends of some files, the printer then complains about a file that is fine.
 - More than two simulators at once on 4 cores -> false `motor driver communication error`.
 - `twist -1` = next item, `twist 1` = previous one. A screenshot during a redraw is black, take another one.
