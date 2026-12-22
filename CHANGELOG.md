@@ -3,6 +3,14 @@
 Version = Prusa version + build number + our number: `9.2.0+17496.MMU3.<n>`. The printer shows it on the home screen and in `Info`.
 The file and its SHA-256 are in `firmware/release/`, the sources are the patches in `firmware/patches/` of the same commit.
 
+## Next, not released yet
+
+- **Errors say what to do.** No QR codes, no "we are working on it": what happened, what to check, what to press. A crash shows what crashed and where.
+- **`MMU NOT RESPONDING` is really shown.** The original firmware throws it away and waits at 0 % forever. Plug the cable back and the print goes on by itself.
+- Buttons of the MMU errors have whole labels (`DISABLE MMU`, not `DISAB`).
+- Unload works also with the filament still in the nozzle, e.g. a new print over a loaded filament.
+- `Device Hash In QR` left the menu, there is no QR code for it any more.
+
 ## 9.2.0+17496.MMU3.1 (alpha), 2026-12-22
 
 First build. **Runs in the simulator, nobody has seen it on a real printer yet.**
@@ -24,7 +32,5 @@ First build. **Runs in the simulator, nobody has seen it on a real printer yet.*
 **Docs:** I/O bible of the Buddy board, wiring, filament sensor in the extruder.
 
 **Known problems**
-- **Do not flash this one.** It can crash with `INTERNAL ERROR` when a print starts while a filament is still loaded in the extruder.
-- The last filament is not unloaded at the end of a print when its type is not known.
-- A long plain-text G-code shows `Not sliced for Input Shaping` although it is. Only a warning, `PRINT` goes on. Under investigation, maybe the simulator.
+- **Do not flash this one.** A print started over a filament that is still loaded does not unload it properly and ends with MMU errors.
 - Before the first print the printer complains about an unknown filament type until you load filament through the menu.

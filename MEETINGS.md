@@ -64,3 +64,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   SHA-256. The first one is `MMU3.1`, an alpha: simulator only.
 - **SH: no more `.bbf` releases for now, make the firmware really good first.** There is no printer at hand to try it on anyway.
   -> `MMU3.1` stays the only published file. Test builds stay in the workshop, the next release comes when the list in `HANDOFF.md` is done.
+- **SH: errors need no QR codes, but a text that says something.** Never "unknown error", never "we are working on resolving the issue". Our own
+  error codes are allowed. -> all our texts live in one file, `mini-mmu-texts.yaml` in the firmware; a text that does not fit the display breaks the
+  build. The QR codes for Prusa Connect and PrusaLink stay.
+- **SH: exactly one picture in the README, everything short.**

@@ -1,0 +1,178 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 09:39:39 +0000
+Subject: [PATCH 11/11] wip: show MMU NOT RESPONDING, better error texts
+
+---
+ .../generate_buddy_headers.py                 |  5 +++
+ .../yaml/mini-mmu-texts.yaml                  | 44 +++++++++++++++++--
+ src/gui/screen/screen_filament_change.cpp     |  5 +++
+ src/mmu2/mmu2_fsm.cpp                         |  4 --
+ src/mmu2/mmu2_reporting.cpp                   |  5 ++-
+ .../lib/Marlin/MMU2/mmu2-printer_test.cpp     |  4 +-
+ 6 files changed, 56 insertions(+), 11 deletions(-)
+
+diff --git a/lib/Prusa-Error-Codes/generate_buddy_headers.py b/lib/Prusa-Error-Codes/generate_buddy_headers.py
+index 5d4348ca..e98d5bee 100644
+--- a/lib/Prusa-Error-Codes/generate_buddy_headers.py
++++ b/lib/Prusa-Error-Codes/generate_buddy_headers.py
+@@ -2,6 +2,7 @@ import argparse
+ import inspect
+ import os
+ import sys
++import textwrap
+ import yaml
+ 
+ from pathlib import Path
+@@ -125,6 +126,10 @@ def replace_texts(err_list, texts_file_name, mmu):
+         assert item["code"] in errors, f"Text for an unknown error {item['code']}."
+         errors[item["code"]].update(item)
+ 
++        if mmu:
++            lines = sum(max(len(textwrap.wrap(line, 24)), 1) for line in item["text"].split("\n"))
++            assert lines <= 9, f"Text of {item['code']} does not fit the display."
++
+ 
+ def generate_header_file(yaml_file_name, header_file_name, printer_id, printer_code, mmu, list, includes, ignore_printer_id, texts_file_name):
+     with open(yaml_file_name, "r") as yaml_file:
+diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+index d8b843e7..1626c03d 100644
+--- a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
++++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+@@ -1,14 +1,25 @@
+ # Texts replacing the ones from buddy-error-codes.yaml and mmu-error-codes.yaml in the firmware for the MINI with an MMU.
+ #
+ # A text says what has happened, what to check first and what to do then. No apologies, no "unknown error".
+-# It has to fit the small display: title 20 characters, text of the MMU errors 11 lines of 31 characters.
++# It has to fit the small display: title 20 characters, text of the MMU errors 9 lines of 24 characters.
+ Texts:
+   - code: "XX538"
+     title: "FIRMWARE CRASHED"
+     text: "Restart the printer, the print is lost. Does it happen again? Settings > System > Save Crash Dump, then send the file with a description to github.com/davidkerny/MINI_MMU"
+ 
++  - code: "XX116"
++    text: "Several loads in a row have failed. Clean the gears of the extruder and check the PTFE tubes. More at prusa.io/mmu-care"
++
++  - code: "XX506"
++    title: "WI-FI MODULE ERROR"
++    text: "The Wi-Fi module has reported an error. Restart the printer. Printing from USB works without Wi-Fi."
++
++  - code: "XX601"
++    title: "ERROR WITHOUT TEXT"
++    text: "This firmware has no\ntext for this error.\nWrite its number to\ngithub.com/davidkerny/\nMINI_MMU"
++
+   - code: "04103"
+-    text: "The filament has not reached the filament sensor. Is the PTFE tube free and connected? Does the sensor see a filament put in by hand? If both are fine, raise Front PTFE Length in Settings > Hardware > MMU."
++    text: "The filament has not reached the filament sensor. Is the PTFE tube free and connected? Does the sensor work? If so, raise Front PTFE Length in Settings > Hardware > MMU."
+ 
+   - code: "04104"
+     text: "The filament is stuck in the extruder or in the filament sensor. Heat the nozzle, pull the filament out by hand and press Retry. Does it happen often? Check Gears-Nozzle in Settings > Hardware > MMU."
+@@ -46,6 +57,33 @@ Texts:
+   - code: "04323"
+     text: "24 V of the MMU dropped while the Idler motor was running. Check the supply, its fuse and the power wires of the MMU."
+ 
++  - code: "04302"
++    text: "The driver of the Pulley motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04304"
++    text: "Short circuit on the Pulley motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
++
++  - code: "04305"
++    text: "The driver of the Pulley motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++
++  - code: "04312"
++    text: "The driver of the Selector motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04314"
++    text: "Short circuit on the Selector motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
++
++  - code: "04315"
++    text: "The driver of the Selector motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++
++  - code: "04322"
++    text: "The driver of the Idler motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04324"
++    text: "Short circuit on the Idler motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
++
++  - code: "04325"
++    text: "The driver of the Idler motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++
+   - code: "04306"
+     text: "The MMU has a problem with its power. Check 24 V, 5 V and all connectors between the adapter and the MMU."
+ 
+@@ -53,7 +91,7 @@ Texts:
+     text: "5 V of the MMU is too low. Check the adapter board and the connectors between it and the MMU."
+ 
+   - code: "04401"
+-    text: "No answer from the MMU.\n1. Does any LED on it shine? No: check 24 V and the fuse.\n2. Is the cable in J23 fully in?\n3. TX goes to RX and RX to TX.\nDisable MMU to print without it."
++    text: "1. No LED on the MMU shines? Check 24 V and the fuse.\n2. Is the cable in J23 fully in?\n3. TX goes to RX and RX to TX.\nThe print goes on once the MMU answers."
+ 
+   - code: "04402"
+     text: "The MMU answers, but it makes no sense. Check the ground wire and the level shifter, keep the cable away from motor wires. The MMU needs firmware 3.0.4."
+diff --git a/src/gui/screen/screen_filament_change.cpp b/src/gui/screen/screen_filament_change.cpp
+index 923a7bd4..6bfe091a 100644
+--- a/src/gui/screen/screen_filament_change.cpp
++++ b/src/gui/screen/screen_filament_change.cpp
+@@ -391,7 +391,12 @@ private:
+             MMU2::ButtonOperationToResponse(ptr_desc->buttons[2])
+         };
+ 
++#if HAS_MINI_DISPLAY()
++        // "DISABLE MMU" does not fit in a third of the width
++        radio_button.set_fixed_width_buttons_count(0);
++#else
+         radio_button.set_fixed_width_buttons_count(3);
++#endif
+         radio_button.set_fsm_and_phase(Phase::MMU_ERRWaitingForUser, responses);
+         notice_update(std::to_underlying(ptr_desc->err_code), ptr_desc->err_title, ptr_desc->err_text, ptr_desc->type);
+     }
+diff --git a/src/mmu2/mmu2_fsm.cpp b/src/mmu2/mmu2_fsm.cpp
+index a5039e55..64615699 100644
+--- a/src/mmu2/mmu2_fsm.cpp
++++ b/src/mmu2/mmu2_fsm.cpp
+@@ -150,10 +150,6 @@ void Fsm::Loop() {
+             marlin_server::fsm_change(ProgressCodeToPhasesLoadUnload(progressManager.GetProgressCode()), fsm::serialize_data(data));
+ 
+         } else if constexpr (std::is_same_v<T, ErrorData>) {
+-            if (r.errorCode == ErrorCode::MMU_NOT_RESPONDING) {
+-                return;
+-            }
+-
+             log_debug(MMU2, "Report error =%u", static_cast<unsigned>(r.errorCode));
+             marlin_server::fsm_change(
+                 PhasesLoadUnload::MMU_ERRWaitingForUser,
+diff --git a/src/mmu2/mmu2_reporting.cpp b/src/mmu2/mmu2_reporting.cpp
+index 5b1c2217..caa89c43 100644
+--- a/src/mmu2/mmu2_reporting.cpp
++++ b/src/mmu2/mmu2_reporting.cpp
+@@ -53,11 +53,12 @@ void ReportErrorHook(ErrorData d) {
+     // Its content is given by the error code translated into Prusa-Error-Codes MMU
+     // That needs to be coded into the context data passed to the screen
+     // - in this case the raw pointer to error description
+-    if (d.errorCode != ErrorCode::MMU_NOT_RESPONDING) {
++    // A silent MMU bothers nobody until something is wanted from it, e.g. it is just starting
++    if (d.errorCode != ErrorCode::MMU_NOT_RESPONDING || mmu2.commandInProgressManager.isCommandInProgress()) {
+         log_debug(MMU2, "Error report: CIP=%" PRIu8 " ec=%u es=%u", d.rawCommandInProgress, static_cast<unsigned>(d.errorCode), static_cast<unsigned>(d.errorSource));
+         Fsm::Instance().reporter.SetReport(d);
+     } else {
+-        log_error(MMU2, "Error report: CIP=%" PRIu8 " ec=%u es=%u - cannot be done, fsm closed", static_cast<unsigned>(d.rawCommandInProgress), static_cast<unsigned>(d.errorCode), static_cast<unsigned>(d.errorSource));
++        log_error(MMU2, "Error report: CIP=%" PRIu8 " ec=%u es=%u - no command in progress", static_cast<unsigned>(d.rawCommandInProgress), static_cast<unsigned>(d.errorCode), static_cast<unsigned>(d.errorSource));
+     }
+ }
+ 
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+index 486d90ee..62c9c1c1 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+@@ -467,8 +467,8 @@ TEST_CASE("Marlin::MMU2::MMU2 eject", "[Marlin][MMU2]") {
+ // The filament moves by the length the extruder turns since it passed the filament sensor.
+ static constexpr float bowden_load_length = 440 - 75;
+ 
+-// Retract the filament (including the safety margin) out of the gears
+-static constexpr float bowden_unload_length = 340 - 85 + 30;
++// Retract the filament (including the safety margin) out of the gears, its tip can be as far as in the nozzle
++static constexpr float bowden_unload_length = 340 + 30;
+ 
+ static void bowden_toolchange(const char *cmd, uint8_t slot, std::initializer_list<IOSimRec> sim) {
+     mockLog.Clear();

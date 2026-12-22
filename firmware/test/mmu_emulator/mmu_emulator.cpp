@@ -127,6 +127,8 @@ Socket uart, script;
 /// Both directions keep the pace of the real line. The simulator itself passes any amount of data immediately.
 constexpr double uart_byte_s = 10.0 / 115200;
 std::string uart_tx, uart_rx;
+int uart_muted = 0; ///< The cable is disconnected
+int uart_noise = 0; ///< Every n-th byte for the printer is broken
 double uart_tx_s = 0, uart_rx_s = 0;
 
 void uart_step() {
@@ -375,6 +377,8 @@ void control_step() {
             if (sscanf(line.c_str(), "tip %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
                 tip[slot] = value;
             } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
+            } else if (sscanf(line.c_str(), "mute %d", &uart_muted) == 1) {
+            } else if (sscanf(line.c_str(), "noise %d", &uart_noise) == 1) {
             } else if (sscanf(line.c_str(), "button %d", &slot) == 1) {
                 button_adc = slot * 85 + 5;
                 button_release_s = now_s() + 0.3;
@@ -492,7 +496,13 @@ namespace modules {
 
 namespace serial {
     bool WriteToUSART(const uint8_t *src, uint8_t len) {
-        uart_tx.append(reinterpret_cast<const char *>(src), len);
+        if (uart_muted) {
+            return true;
+        }
+        static int sent = 0;
+        for (uint8_t i = 0; i < len; ++i) {
+            uart_tx += char(uart_noise && ++sent % uart_noise == 0 ? src[i] ^ 0x15 : src[i]);
+        }
         log_uart('<', reinterpret_cast<const char *>(src), len);
         return true;
     }
