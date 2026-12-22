@@ -239,7 +239,7 @@ index df9a26b..cc7ebe3 100644
      /* Indicates whether the USART is currently receiving a byte. */
      bool receiving;
 diff --git a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
-index 40e21f1..a7cf45a 100644
+index 40e21f1..778adc7 100644
 --- a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 +++ b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 @@ -164,6 +164,8 @@ f2xx_tim_ccmr1(void *arg)
@@ -264,9 +264,9 @@ index 40e21f1..a7cf45a 100644
 +    if (remaining <= 0) {
 +        remaining += period;
 +    }
-+    // The virtual time does not advance as smoothly as the real one: do not wait for the whole next period
-+    // when the code was only a bit late with setting the compare register
-+    if (period > 1000 && remaining > period - period / 100) {
++    // The virtual time does not advance as smoothly as the real one, sometimes it jumps by milliseconds between two instructions.
++    // Do not wait for the whole next period when the code was only late with setting the compare register.
++    if (period > 1000 && remaining > period - period / 4) {
 +        remaining = 1;
 +    }
 +	timer_mod(s->ccrtimer[n-1],  current_time + f2xx_tim_period(s,remaining));

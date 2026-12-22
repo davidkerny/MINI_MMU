@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 11:06:35 +0000
-Subject: [PATCH 14/14] mmu: Release the filament before the toolchange starts
+Subject: [PATCH 14/16] mmu: Release the filament before the toolchange starts
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
@@ -102,10 +102,10 @@ index dfba4ddc..0d1371fa 100644
      /// @returns false if the gears may still hold the filament (cold hotend, aborted print)
      [[nodiscard]] bool BowdenRelease();
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
-index d8767843..061af610 100644
+index 6e47a597..aca23322 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
-@@ -96,6 +96,10 @@ struct FakeMMU {
+@@ -102,6 +102,10 @@ struct FakeMMU {
                  return std::format("{} P{:x}", command, static_cast<uint8_t>(step.code));
              }
          default: // commands

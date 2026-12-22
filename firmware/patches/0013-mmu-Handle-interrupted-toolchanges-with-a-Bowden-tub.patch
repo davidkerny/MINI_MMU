@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:29:29 +0000
-Subject: [PATCH 13/14] mmu: Handle interrupted toolchanges with a Bowden tube
+Subject: [PATCH 13/16] mmu: Handle interrupted toolchanges with a Bowden tube
 
 Nobody but the printer knows whether the extruder still holds the filament.
 
@@ -13,13 +13,13 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 104 +++++-
  .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  |   8 +
  tests/unit/lib/Marlin/MMU2/CMakeLists.txt     |   1 +
- .../lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp    | 324 ++++++++++++++++++
+ .../lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp    | 330 ++++++++++++++++++
  .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    |  12 +-
  .../lib/Marlin/MMU2/stubs/mmu2_reporting.cpp  |   5 +
  .../lib/Marlin/MMU2/stubs/mmu2_serial.cpp     |   9 +
  tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp |   6 +
  .../lib/Marlin/MMU2/stubs/stub_interfaces.h   |   8 +
- 11 files changed, 475 insertions(+), 12 deletions(-)
+ 11 files changed, 481 insertions(+), 12 deletions(-)
  create mode 100644 tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
@@ -332,10 +332,10 @@ index fd17725d..f75213e3 100644
      ${CMAKE_CURRENT_SOURCE_DIR}/stubs/mmu2_reporting.cpp
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 new file mode 100644
-index 00000000..d8767843
+index 00000000..6e47a597
 --- /dev/null
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
-@@ -0,0 +1,324 @@
+@@ -0,0 +1,330 @@
 +/// @file
 +/// Tests of the printer's side against a simple model of the MMU, which reacts to whatever the printer sends.
 +#include <catch2/catch_test_macros.hpp>
@@ -383,6 +383,12 @@ index 00000000..d8767843
 +            }
 +            move += distance;
 +        };
++    }
++
++    ~FakeMMU() {
++        mmu2SerialSim.responder = nullptr;
++        MMU2::on_extruder_move = nullptr;
++        MMU2::on_error = nullptr;
 +    }
 +
 +    void flush_move() {

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:00:59 +0000
-Subject: [PATCH 01/14] buddy: Support other toolchains and prebuilt ESP images
+Subject: [PATCH 01/16] buddy: Support other toolchains and prebuilt ESP images
 
 The declaration makes the syscalls visible to compilers with a newer newlib.
 ESP_NIC_PREBUILT_DIR allows building the firmware without the ESP SDK.

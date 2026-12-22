@@ -223,6 +223,7 @@ double extruded_mm = 0; ///< total length of filament that went through the nozz
 double conflict_mm = 0; ///< how much both motors disagreed while both were holding the filament
 bool finda_state = false, fsensor_state = false;
 int finda_override = -1; ///< for simulating errors: -1 = real, 0/1 = stuck
+int bad_gears = 0; ///< for simulating errors: 1 = the extruder does not catch the filament, 2 = does not let go of it
 
 void move_tip(int slot, double delta) {
     double &t = tip[slot];
@@ -270,6 +271,9 @@ void pulley_moved(double delta) {
 void extruder_moved(double delta) {
     const int slot = slot_in_extruder();
     if (slot < 0) {
+        return;
+    }
+    if ((bad_gears == 1 && delta > 0 && tip[slot] < gears_x + 1) || (bad_gears == 2 && delta < 0)) {
         return;
     }
     bool fully = false;
@@ -377,6 +381,7 @@ void control_step() {
             if (sscanf(line.c_str(), "tip %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
                 tip[slot] = value;
             } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
+            } else if (sscanf(line.c_str(), "gears %d", &bad_gears) == 1) {
             } else if (sscanf(line.c_str(), "mute %d", &uart_muted) == 1) {
             } else if (sscanf(line.c_str(), "noise %d", &uart_noise) == 1) {
             } else if (sscanf(line.c_str(), "button %d", &slot) == 1) {

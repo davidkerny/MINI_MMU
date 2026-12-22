@@ -27,4 +27,5 @@ SIM=mini404/build/qemu-system-buddy MMU_EMULATOR=$PWD/mmu_emulator.elf mmu_emula
 ```
 
 `run/usb/` is the USB stick. `mmu_emulator/simctl.py run/ push "wait 5" "shot menu.png"` turns the knob, pulls the filament (`mmu tip 0 20`),
-disconnects the cable (`mmu mute 1`) and takes screenshots.
+disconnects the cable (`mmu mute 1`), makes the extruder gears miss the filament (`mmu gears 1`) or hold it forever (`mmu gears 2`), repairs them
+(`mmu gears 0`) and takes screenshots. `--sensor-to-gears 0` at the end of the `simrun.sh` line puts the filament sensor right to the gears.

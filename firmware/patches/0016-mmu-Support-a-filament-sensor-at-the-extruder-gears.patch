@@ -1,0 +1,405 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 14:35:01 +0000
+Subject: [PATCH 16/16] mmu: Support a filament sensor at the extruder gears
+
+A sensor watching the gears themselves (its distance from the gears is
+set to 0) tells whether they hold the filament, like the one on the
+MK3.5. Use it on printers with a Bowden tube too:
+- verify every load by pulling the filament back a bit
+- always report the real state of the sensor to the MMU
+- do not make a pause between the moves while the MMU keeps pushing the
+  filament into the gears
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../src/feature/prusa/MMU2/mmu2_config.h      |  7 +-
+ .../src/feature/prusa/MMU2/mmu2_marlin.h      |  6 +-
+ .../src/feature/prusa/MMU2/mmu2_marlin2.cpp   |  4 +
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 15 ++-
+ .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  |  2 +
+ .../src/feature/prusa/MMU2/protocol_logic.cpp |  5 +-
+ .../src/feature/prusa/MMU2/protocol_logic.h   |  1 +
+ .../lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp    | 94 +++++++++++++++++++
+ .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    | 16 +++-
+ tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp |  3 +
+ .../lib/Marlin/MMU2/stubs/stub_interfaces.h   |  5 +
+ 11 files changed, 149 insertions(+), 9 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+index e0226624..e2545f0d 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+@@ -10,8 +10,8 @@
+ #endif
+ 
+ #if HAS_BOWDEN()
+-// The filament sensor sits in front of the extruder, it cannot tell whether the filament got through the extruder gears.
+-// Therefore there is nothing to verify a load with.
++// A filament sensor in front of the extruder cannot tell whether the filament got through the extruder gears.
++// Only a sensor watching the gears themselves can verify a load, see fsensor_to_extruder_gears().
+ #elif HAS_LOADCELL()
+ // we may want to return to try-load sequences on MK4 if E-motor stall turns out to be unreliable
+ // #define USE_TRY_LOAD
+@@ -61,6 +61,9 @@ static constexpr float MMU2_TOOL_CHANGE_TIP_POSITION = 75.F; // mm
+ static constexpr uint8_t MMU2_GEARS_OVERLAP_LENGTH = 20; // mm
+ /// Extra retraction to be sure that the filament (including a potential string) is out of the extruder gears
+ static constexpr float MMU2_BOWDEN_UNLOAD_MARGIN = 30.F; // mm
++/// How far behind the extruder gears the filament tip has to stay when verifying a load
++static constexpr float MMU2_BOWDEN_TRY_LOAD_MARGIN = 7.F; // mm
++static constexpr float MMU2_VERIFY_LOAD_TO_NOZZLE_FEED_RATE = 50.F; // mm/s
+ 
+ static constexpr float MMU2_BOWDEN_UNLOAD_FEED_RATE = 80.F; // mm/s
+ static constexpr float MMU2_BOWDEN_LOAD_FEED_RATE = 60.F; // mm/s
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
+index 14c08a5f..46d95e0b 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
+@@ -96,9 +96,13 @@ void marlin_resetE();
+ /// @returns length of the filament path from the extruder gears to the nozzle [mm]
+ float extruder_gears_to_nozzle();
+ 
+-/// @returns length of the filament path from the filament sensor to the extruder gears [mm]
++/// @returns length of the filament path from the filament sensor to the extruder gears [mm],
++///   0 = the sensor watches the gears themselves, i.e. it tells whether they hold the filament
+ uint8_t fsensor_to_extruder_gears();
+ 
++/// Starts the planned moves immediately, normally the planner waits a while for more of them
++void planner_start_moving();
++
+ /// @returns true if the planner drops all moves of the extruder, because the hotend is cold
+ bool extruder_too_cold();
+ #endif
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+index 68be8a18..55d3677e 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+@@ -235,6 +235,10 @@ uint8_t fsensor_to_extruder_gears() {
+     return config_store().mmu2_fsensor_to_gears_mm.get();
+ }
+ 
++void planner_start_moving() {
++    planner.start_moving();
++}
++
+ bool extruder_too_cold() {
+     return match(
+         PhysicalToolIndex::currently_selected(),
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 450833f0..cebbe38f 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -435,11 +435,15 @@ bool MMU2::CheckFailLoadToExtr(bool b) {
+     return b;
+ }
+ 
+-#ifdef USE_TRY_LOAD
++#if defined(USE_TRY_LOAD) || HAS_BOWDEN()
+ bool MMU2::TryLoad() {
+     // MMU has finished its load, push the filament further by some defined constant length
+     // If the filament sensor reads 0 at any moment, then report FAILURE
++    #if HAS_BOWDEN()
++    const float tryload_length = std::min(MMU2_BOWDEN_TRY_LOAD_MARGIN - logic.ExtraLoadDistance() - MMU2_EXTRA_EXTRUDER_TURN, 0.F);
++    #else
+     const float tryload_length = MMU2_CHECK_FILAMENT_PRESENCE_EXTRUSION_LENGTH - logic.ExtraLoadDistance();
++    #endif
+     TryLoadUnloadReporter tlur(tryload_length);
+ 
+     /* The position is a triangle wave
+@@ -482,7 +486,7 @@ bool MMU2::TryLoad() {
+     tlur.DumpToSerial();
+     return CheckFailLoadToExtr(filament_inserted);
+ }
+-#elif !HAS_BOWDEN() // not USE_TRY_LOAD
++#else // not USE_TRY_LOAD
+ bool MMU2::MeasureEStallAtDifferentSpeeds() {
+     #ifndef UNITTEST
+     auto loadcellPrecisionEnabler = Loadcell::HighPrecisionEnabler(loadcell, /*enable*/ true);
+@@ -595,6 +599,9 @@ bool MMU2::VerifyFilamentEnteredPTFE() {
+ 
+ #if HAS_BOWDEN()
+     bool filament_inserted = CheckFailLoadToExtr(extruderFed);
++    if (filament_inserted && fsensor_to_extruder_gears() == 0) {
++        filament_inserted = TryLoad();
++    }
+ #elif defined(USE_TRY_LOAD)
+     bool filament_inserted = TryLoad();
+ #else
+@@ -1674,6 +1681,7 @@ bool MMU2::OnMMUProgressMsgChanged(ProgressCode pc) {
+             extruderFed = true;
+             marlin_resetE();
+             extruder_move(logic.ExtraLoadDistance() + MMU2_EXTRA_EXTRUDER_TURN, logic.PulleySlowFeedRate());
++            planner_start_moving();
+         }
+         break;
+ #endif
+@@ -1748,6 +1756,9 @@ bool MMU2::OnMMUProgressMsgSame(ProgressCode pc) {
+                     static constexpr float loadingSpeedCompensation = 0.F;
+ #endif
+                     extruder_move(logic.ExtraLoadDistance() + MMU2_EXTRA_EXTRUDER_TURN - loadingSpeedCompensation, logic.PulleySlowFeedRate());
++#if HAS_BOWDEN()
++                    planner_start_moving(); // the MMU keeps pushing the filament into the gears
++#endif
+                 }
+                 return allowPrematureFinish; // let the ExtraLoadDistance move finish and then bail out prematurely
+                 break;
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+index 0d1371fa..67381b37 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+@@ -372,6 +372,8 @@ private:
+     /// the printer will push the filament by a constant distance. If the Fsensor untriggers
+     /// at any moment the test fails. Else the test passes, and the E-motor retracts the
+     /// filament back to its original position.
++    /// Printers with a Bowden tube do it the other way round: the gears pull the filament back at first
++    /// and lose it unless they have a firm grip.
+     /// @returns false if test fails, true otherwise
+     bool TryLoad();
+     /// MK4 doesn't need to perform a try-load - it can leverage the LoadCell to detect vibrations of the E-motor in case the filament gets stuck.
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+index 97c969cb..62ce902a 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+@@ -1,6 +1,7 @@
+ #include "protocol_logic.h"
+ #include "mmu2_log.h"
+ #include "mmu2_fsensor.h"
++#include "mmu2_marlin.h"
+ 
+ #ifdef __AVR__
+     // #error dead code found by automatic analyses (see BFW-5461)
+@@ -128,8 +129,8 @@ bool __attribute__((noinline)) ProtocolLogic::ProcessWritingInitRegister() {
+ 
+ #if HAS_BOWDEN()
+ void ProtocolLogic::FilamentReleased() {
+-    if (filamentReleased) {
+-        return;
++    if (filamentReleased || fsensor_to_extruder_gears() == 0) {
++        return; // a sensor watching the gears knows better
+     }
+     filamentReleased = true;
+     releasedPulleyPosition = PulleyPosition();
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h
+index 45c66d44..dd78dcc4 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.h
+@@ -175,6 +175,7 @@ public:
+     /// but it takes the MMU to pull it out of the sensor.
+     /// Call this once the extruder gears have released the filament: the sensor gets reported as off
+     /// until the filament really leaves it or until the MMU pulls in vain for too long.
++    /// Does nothing if the sensor watches the gears themselves, see fsensor_to_extruder_gears().
+     void FilamentReleased();
+ 
+     /// The filament is on its way back to the extruder, report the sensor as it is
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+index aca23322..ffeb26c5 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+@@ -98,6 +98,12 @@ struct FakeMMU {
+             } else {
+                 const Step step = steps.front();
+                 steps.pop_front();
++#if HAS_BOWDEN()
++                if (step.code == DisengagingIdler) {
++                    // Standing gears would be in the way of the filament
++                    CHECK_FALSE(MMU2::extruder_waiting);
++                }
++#endif
+                 step.action();
+                 return std::format("{} P{:x}", command, static_cast<uint8_t>(step.code));
+             }
+@@ -306,6 +312,94 @@ TEST_CASE("Marlin::MMU2::FakeMMU Bowden toolchange", "[Marlin][MMU2]") {
+     }
+ }
+ 
++TEST_CASE("Marlin::MMU2::FakeMMU Bowden sensor watching the gears", "[Marlin][MMU2]") {
++    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
++    SetMarlinIsPrinting(true);
++    MMU2::sensor_to_gears = 0;
++    MMU2::report_moves = true;
++    FakeMMU mmu;
++
++    enum class Gears {
++        ok,
++        slipping, ///< the filament does not get further than between the gears
++        jammed, ///< the filament does not get out
++    };
++    Gears gears = Gears::ok;
++    float tip = 0; ///< position of the filament behind the gears
++    MMU2::on_extruder_move = [&, record = MMU2::on_extruder_move](float distance) {
++        record(distance);
++        if (MMU2::fs == MMU2::FilamentState::NOT_PRESENT || gears == Gears::jammed) {
++            return;
++        }
++        tip = (gears == Gears::slipping) ? std::min(distance, 0.F) : tip + distance;
++        if (tip < 0) {
++            tip = 0;
++            mmu.sensor_off();
++        }
++    };
++
++    mmu.start();
++    mmu.program = { { "T0", mmu.loading } };
++    MMU2::mmu2.tool_change(0);
++    CHECK(MMU2::mmu2.get_current_tool() == 0);
++    // Pulls the filament back a bit to be sure that the gears hold it
++    CHECK(mmu.finish() == Events { "T0", "E22", "f1", "E-15", "E258" });
++    CHECK(tip == 340 - 75);
++    mmu.clear();
++
++    SECTION("next slot") {
++        mmu.program = { { "T1", mmu.toolchange } };
++        MMU2::mmu2.tool_change(1);
++        CHECK(MMU2::mmu2.get_current_tool() == 1);
++        CHECK(mmu.finish() == Events { "E-370", "T1", "f0", "E22", "f1", "E-15", "E258" });
++        CHECK(tip == 340 - 75);
++    }
++
++    SECTION("the gears do not catch the filament") {
++        auto unloading = mmu.unloading;
++        unloading.front().action = [&] { gears = Gears::ok; };
++        auto toolchange = mmu.toolchange;
++        toolchange.front().action = [&] { gears = Gears::slipping; };
++        mmu.program = { { "T1", toolchange }, { "U0", unloading }, { "T1", mmu.loading } };
++        MMU2::mmu2.tool_change(1);
++        CHECK(MMU2::mmu2.get_current_tool() == 1);
++        CHECK(mmu.program.empty());
++        CHECK(tip == 340 - 75);
++    }
++
++    SECTION("the gears do not let go of the filament") {
++        const std::string command = GENERATE("T1", "U0");
++        gears = Gears::jammed;
++        FakeMMU::Steps steps { { UnloadingToFinda, [&] {
++                                    CHECK(mmu.fsensor); // the MMU has to know
++                                    mmu.error = ErrorCode::FSENSOR_DIDNT_SWITCH_OFF;
++                                } } };
++        const auto &rest = (command == "T1") ? mmu.toolchange : mmu.unloading;
++        steps.insert(steps.end(), rest.begin(), rest.end());
++        mmu.program = { { command, steps } };
++        MMU2::on_error = [&] {
++            gears = Gears::ok;
++            MMU2::mmu2.lastButton = MMU2::Buttons::Middle; // Retry
++        };
++        if (command == "T1") {
++            MMU2::mmu2.tool_change(1);
++            CHECK(MMU2::mmu2.get_current_tool() == 1);
++        } else {
++            MMU2::mmu2.unload();
++            CHECK(MMU2::mmu2.get_current_tool() == MMU2::FILAMENT_UNKNOWN);
++        }
++        const auto &events = mmu.finish();
++        const auto retry = std::ranges::find(events, "B1");
++        REQUIRE(retry != events.end());
++        // The extruder has to let go of the filament before the MMU tries again
++        const Events before(events.begin(), retry);
++        REQUIRE(before.size() >= 3);
++        CHECK(Events(before.end() - 2, before.end()) == Events { command, "E-370" });
++        CHECK(std::ranges::count(before, "f0") == 0);
++        CHECK(mmu.fsensor == (command == "T1"));
++    }
++}
++
+ TEST_CASE("Marlin::MMU2::FakeMMU Bowden lost progress", "[Marlin][MMU2]") {
+     InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
+     SetMarlinIsPrinting(true);
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+index d14e3b5a..35c922fe 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+@@ -2,6 +2,8 @@
+ #include <mmu2_mk4.h>
+ #include "stub_interfaces.h"
+ 
++#include <utility>
++
+ static bool printingIsActive = false;
+ void SetMarlinIsPrinting(bool p) {
+     printingIsActive = p;
+@@ -31,6 +33,9 @@ std::function<void(float)> on_extruder_move;
+ bool draining = false;
+ bool too_cold = false;
+ bool extruder_moving = false;
++bool extruder_waiting = false;
++bool report_moves = false;
++uint8_t sensor_to_gears = default_sensor_to_gears;
+ 
+ void extruder_move(float distance, float feed_rate) {
+     //    mockLog_RecordFn();
+@@ -40,6 +45,7 @@ void extruder_move(float distance, float feed_rate) {
+     extruder_position += distance;
+     last_extruder_move = distance;
+     extruder_moving = true;
++    extruder_waiting = true;
+ }
+ 
+ #if HAS_BOWDEN()
+@@ -48,7 +54,11 @@ float extruder_gears_to_nozzle() {
+ }
+ 
+ uint8_t fsensor_to_extruder_gears() {
+-    return 100;
++    return sensor_to_gears;
++}
++
++void planner_start_moving() {
++    extruder_waiting = false;
+ }
+ 
+ bool extruder_too_cold() {
+@@ -69,6 +79,7 @@ float move_raise_z(float delta) {
+ void planner_synchronize() {
+     //    mockLog_RecordFn();
+     extruder_moving = false;
++    extruder_waiting = false;
+ }
+ 
+ float stepper_get_machine_position_E_mm() {
+@@ -84,7 +95,7 @@ void planner_synchronize_hook([[maybe_unused]] UnloadDistanceDetector &udd) {
+ 
+ bool planner_any_moves() {
+     mockLog_RecordFn();
+-    return false;
++    return report_moves && std::exchange(extruder_moving, false);
+ }
+ 
+ uint8_t planner_moves_planned_count() {
+@@ -97,6 +108,7 @@ bool planner_draining() {
+ 
+ void planner_abort_queued_moves() {
+     extruder_moving = false;
++    extruder_waiting = false;
+     extruder_position -= last_extruder_move;
+     last_extruder_move = 0;
+ }
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
+index 3558dd23..a8215805 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
+@@ -60,6 +60,9 @@ void InitEnvironment(MMU2::FilamentState fsensor) {
+     MMU2::draining = false;
+     MMU2::too_cold = false;
+     MMU2::extruder_moving = false;
++    MMU2::extruder_waiting = false;
++    MMU2::report_moves = false;
++    MMU2::sensor_to_gears = MMU2::default_sensor_to_gears;
+     MMU2::on_extruder_move = nullptr;
+     MMU2::on_error = nullptr;
+     SetMarlinIsPrinting(false);
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
+index f1895f98..0a1e3b35 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
++++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
+@@ -118,6 +118,11 @@ extern float extruder_position; ///< sum of all moves of the extruder
+ extern bool draining; ///< the print has been aborted, the planner throws everything away
+ extern bool too_cold; ///< cold extrusion prevention is active
+ extern bool extruder_moving; ///< a move has been planned and nobody has waited for its end
++extern bool extruder_waiting; ///< a move has been planned, but the planner still waits for more of them
++extern bool report_moves; ///< every move gets seen by planner_any_moves() once
++
++inline constexpr uint8_t default_sensor_to_gears = 100;
++extern uint8_t sensor_to_gears; ///< distance of the filament sensor from the extruder gears
+ }
+ 
+ // stubbed external C-interfaces to play with
