@@ -69,6 +69,12 @@ A plain microswitch works as well: switch between signal and GND, **closed witho
 **With 0 the printer proves every load:** it pulls the filament 15 mm back and returns it. When the gears have missed it, the sensor lets go, the printer
 unloads and tries again by itself. When the gears do not let go during unloading, the MMU does not pull.
 
+**0 with the MMU off**, plain printing from one spool:
+
+- Loading by hand: the gears turn slowly and grab the filament by themselves, nobody would open them otherwise.
+- End of the spool: the sensor sees it when there is nothing left to hold, 36 cm of filament stay in the tube. The new filament pushes them out through the
+  nozzle, slowly, it takes 2 minutes. The original firmware would shoot the new one into the full tube at 80 mm/s.
+
 How to measure number 1: switch the motors off, push the filament in by hand until the sensor in the `Info` menu changes, mark it at the edge of the extruder, push on until it
 stops at the gears. The difference is your number.
 

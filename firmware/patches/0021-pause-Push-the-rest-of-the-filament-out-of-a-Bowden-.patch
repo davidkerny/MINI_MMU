@@ -1,0 +1,120 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:56:58 +0000
+Subject: [PATCH 21/21] pause: Push the rest of the filament out of a Bowden
+ tube
+
+A sensor close to the gears reports the end of the spool when there is
+nothing left to hold and the rest stays in the tube. Do not ask whether
+it got unloaded and push it out with the new filament at the speed of
+purging, the usual 80 mm/s would only grind it.
+
+The filament which was really unloaded has to get back to the sensor, no
+matter where the sensor is.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/marlin_stubs/include/pause_stubbed.hpp |  6 ++++
+ src/marlin_stubs/pause/pause.cpp           | 38 +++++++++++++++++++++-
+ 2 files changed, 43 insertions(+), 1 deletion(-)
+
+diff --git a/src/marlin_stubs/include/pause_stubbed.hpp b/src/marlin_stubs/include/pause_stubbed.hpp
+index 93185ea0..d87d08a0 100644
+--- a/src/marlin_stubs/include/pause_stubbed.hpp
++++ b/src/marlin_stubs/include/pause_stubbed.hpp
+@@ -16,6 +16,7 @@
+ #include <array>
+ #include <fsm/filament_change_phases.hpp>
+ 
++#include <option/has_bowden.h>
+ #include <option/has_human_interactions.h>
+ #include <option/has_mmu2.h>
+ #include <option/has_nozzle_cleaner.h>
+@@ -140,6 +141,11 @@ class Pause : public PausePrivatePhase {
+     /// How much filament was retracted thanks to ramming
+     float ram_retracted_distance = 0;
+ 
++#if HAS_MMU2() && HAS_BOWDEN()
++    /// The end of the filament is behind the extruder gears, the new filament has to push the rest out of the tube
++    bool rest_in_tube = false;
++#endif
++
+ #if HAS_NOZZLE_CLEANER()
+     uint8_t failed_purge_attempts = 0;
+ #endif
+diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
+index 6b8f0551..ad90493f 100644
+--- a/src/marlin_stubs/pause/pause.cpp
++++ b/src/marlin_stubs/pause/pause.cpp
+@@ -687,6 +687,14 @@ void Pause::assist_insertion_process([[maybe_unused]] Response response) {
+ }
+ 
+ void Pause::load_to_gears_process([[maybe_unused]] Response response) { // slow load
++#if HAS_MMU2() && HAS_BOWDEN()
++    if (rest_in_tube) {
++        // Every move pushes plastic out of the nozzle, wait for the temperature first
++        set(LoadState::move_to_purge);
++        return;
++    }
++#endif
++
+     setPhase(is_unstoppable() ? PhasesLoadUnload::LoadingToGears_unstoppable : PhasesLoadUnload::LoadingToGears_stoppable);
+ 
+     const auto result = do_e_move_notify_progress_coldextrude(
+@@ -769,8 +777,16 @@ void Pause::long_load_process([[maybe_unused]] Response response) {
+         planner.apply_settings(s);
+     }
+ 
++#if HAS_MMU2() && HAS_BOWDEN()
++    const float load_length = settings.fast_load_length + (rest_in_tube ? settings.slow_load_length : 0);
++    const auto load_feedrate = rest_in_tube ? standard_feedrates::Extruder::advanced_pause_purge : standard_feedrates::Extruder::filament_fast_load;
++#else
++    const float load_length = settings.fast_load_length;
++    const auto load_feedrate = standard_feedrates::Extruder::filament_fast_load;
++#endif
++
+     auto move_e_progress = do_e_move_notify_progress_hotextrude(
+-        settings.fast_load_length, standard_feedrates::extruder(standard_feedrates::Extruder::filament_fast_load, filament::get_type_to_load()), StopConditions::All);
++        load_length, standard_feedrates::extruder(load_feedrate, filament::get_type_to_load()), StopConditions::All);
+ 
+     {
+         auto s = planner.user_settings;
+@@ -797,6 +813,10 @@ void Pause::purge_process([[maybe_unused]] Response response) {
+     // mark_filament_as_loaded must be idempotent
+     mark_filament_as_loaded();
+ 
++#if HAS_MMU2() && HAS_BOWDEN()
++    rest_in_tube = false;
++#endif
++
+ #if HAS_NOZZLE_CLEANER()
+     const bool purge_ok = nozzle_cleaner_purge_sequence();
+ #else
+@@ -1278,10 +1298,26 @@ void Pause::unload_process([[maybe_unused]] Response response) {
+     needs_cleaning = !auto_retract().can_cold_unload(settings.physical_tool()); // If we are retracted, we don't need to clean the nozzle
+     #endif
+ #endif
++
++#if HAS_MMU2() && HAS_BOWDEN()
++    const auto filament_not_seen = [] { return FSensors_instance().no_filament_surely(LogicalFilamentSensor::extruder); };
++    rest_in_tube = load_type == LoadType::filament_change && filament_not_seen();
++#endif
++
+     unload_filament();
+ 
+     config_store().set_filament_type(settings.virtual_tool(), FilamentType::none);
+ 
++#if HAS_MMU2() && HAS_BOWDEN()
++    // A sensor close to the gears reports the end of the spool when there is nothing left to hold.
++    // The filament does not get back to the sensor then.
++    rest_in_tube = rest_in_tube && filament_not_seen();
++    if (rest_in_tube) {
++        set(LoadState::unload_finish_or_change);
++        return;
++    }
++#endif
++
+     switch (load_type) {
+     case LoadType::unload:
+ #if HAS_SPOOL_JOIN() && HAS_TOOLCHANGER()

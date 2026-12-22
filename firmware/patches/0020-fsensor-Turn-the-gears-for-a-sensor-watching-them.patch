@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:56:58 +0000
+Subject: [PATCH 20/21] fsensor: Turn the gears for a sensor watching them
+
+A sensor right at the gears of the extruder sees the filament when it
+opens them, so somebody has to turn them during a manual load. The MK4
+with the MMU rework does the same.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/feature/filament_sensor/filament_sensors_handler.cpp | 7 +++++--
+ src/gui/menu_item/specific/menu_items_hw_mmu.cpp         | 2 ++
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/src/feature/filament_sensor/filament_sensors_handler.cpp b/src/feature/filament_sensor/filament_sensors_handler.cpp
+index 7ae33d77..927100f9 100644
+--- a/src/feature/filament_sensor/filament_sensors_handler.cpp
++++ b/src/feature/filament_sensor/filament_sensors_handler.cpp
+@@ -189,7 +189,10 @@ void FilamentSensors::reconfigure_sensors_if_needed(bool force) {
+ #if PRINTER_IS_PRUSA_iX()
+         // iX always has the "MMU rework"
+         false;
+-#elif HAS_MMU2() && !HAS_BOWDEN()
++#elif HAS_MMU2() && HAS_BOWDEN()
++        // A sensor right at the gears watches them open, the same as with the "MMU rework"
++        config_store().mmu2_fsensor_to_gears_mm.get() > 0;
++#elif HAS_MMU2()
+         !config_store().is_mmu_rework.get();
+ #else
+             true;
+@@ -240,7 +243,7 @@ GCodeLiteral FilamentSensors::autoload_gcode() {
+                 // On the MMU rework, the "FS autoload" configuration item is hidden (BFW-4290)
+                 // So there's no way to enable it when it has been disabled in prior.
+                 // Keep the option enabled for power users, in the spirit of the OG task assignment
+-                && (config_store().fs_autoload_enabled.get() || !extruder_fs_independent))
++                && (config_store().fs_autoload_enabled.get() || (!(HAS_MMU2() && HAS_BOWDEN()) && !extruder_fs_independent)))
+ 
+             // Trigger autoload from side FS only if there is no filament in the extruder
+             || (is_insert_event(LogicalFilamentSensor::side) && !has_filament_surely(LogicalFilamentSensor::extruder) && config_store().fs_autoload_enabled.get())
+diff --git a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
+index f875aa9e..6ca43816 100644
+--- a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
++++ b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
+@@ -13,6 +13,7 @@
+ #if HAS_BOWDEN()
+     #include <Marlin/src/feature/prusa/MMU2/mmu2_config.h>
+     #include <config_store/store_instance.hpp>
++    #include <feature/filament_sensor/filament_sensors_handler.hpp>
+ #endif
+ 
+ static_assert(HAS_MMU2());
+@@ -60,6 +61,7 @@ MI_MMU_FSENSOR_TO_GEARS::MI_MMU_FSENSOR_TO_GEARS()
+ void MI_MMU_FSENSOR_TO_GEARS::OnClick() {
+     const auto new_length = static_cast<uint8_t>(value());
+     config_store().mmu2_fsensor_to_gears_mm.set(new_length);
++    FSensors_instance().request_enable_state_update(); // zero changes the behavior of the sensor
+     write_mmu_register(MMU2::Register::Extra_Load_Distance, new_length + MMU2_GEARS_OVERLAP_LENGTH);
+ }
+ 

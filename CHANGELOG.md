@@ -16,6 +16,8 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - A command sent to a busy MMU waits for its turn, errors of the running one are shown. The original firmware repeats it in a loop.
 - The MMU gets the command after the extruder lets go of the filament, not during the last move. No more race with its 4 s limit.
 - **Filament sensor right at the extruder gears** (`Sensor-Gears` = 0): every load is proved by a short pull back, a missed one is repeated.
+- **The same sensor with the MMU off**: the gears turn during a manual load and grab the filament. After the end of the spool the new filament pushes the
+  rest out of the tube at 3 mm/s, not at 80.
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
 - A plain MINI file printed with the MMU on, right after the power-on: the filament stopped 75 mm in front of the nozzle, the print would start with nothing.
 - After such a print the filament goes back to the MMU by itself. The printer used to ask for a temperature and wait.

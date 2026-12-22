@@ -28,6 +28,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 5c | The same, the gears missed the filament | found out by the pull back, unloaded and loaded again, no error screen |
 | 5d | The same, the gears did not let go of the filament | the MMU did not pull, the printer tried again by itself and went on |
 | 5e | The spool ran out in the middle of a print | stopped at once, the rest of the filament went out, a new one loaded, colour confirmed, the print went on from the same spot |
+| 5f | MMU **off**, sensor at the gears (0 mm): manual load, print, the spool ran out, new filament | the gears grab the filament, the 36 cm left in the tube go out at 3 mm/s, the print goes on |
+| 5g | The same with the sensor at its original place | the same screens as in the original firmware |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
 | 7b | All 44 errors of the MMU, one after another | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
