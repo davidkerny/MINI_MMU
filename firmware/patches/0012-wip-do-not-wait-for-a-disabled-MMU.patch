@@ -1,0 +1,175 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 09:51:24 +0000
+Subject: [PATCH 12/12] wip: do not wait for a disabled MMU
+
+---
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 17 +++++++++++++++--
+ src/gui/screen_error.cpp                      | 10 +++++++---
+ src/gui/screen_error.hpp                      |  2 ++
+ .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 19 +++++++++++++++++++
+ .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    |  1 +
+ 5 files changed, 44 insertions(+), 5 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 39e873d5..dde6557a 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -673,8 +673,8 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+ #endif // HAS_BOWDEN()
+             if (manage_response(true, true)) {
+                 allowPrematureFinish = false;
+-                if (planner_draining()) {
+-                    // Power panic. Give up fast.
++                if (planner_draining() || State() == xState::Stopped) {
++                    // Power panic or the MMU has just been disabled. Give up fast.
+                     return false;
+                 } else {
+                     break;
+@@ -721,6 +721,13 @@ void MMU2::ToolChangeCommon(uint8_t slot, [[maybe_unused]] ToolChangeTarget targ
+         if (planner_draining()) {
+             return; // power panic happening, pretend the G-code finished ok
+         }
++        if (State() == xState::Stopped) {
++            // The user has disabled the MMU on the error screen and has to load the filament by hand
++            if (marlin_printingIsActive()) {
++                enqueue_gcode("M600");
++            }
++            return;
++        }
+         // failed autoretry, report an error by forcing a "printer" error into the MMU infrastructure - it is a hack to leverage existing code
+         // @@TODO theoretically logic layer may not need to be spoiled with the printer error - may be just the manage_response needs it...
+         logic.SetPrinterError(ErrorCode::LOAD_TO_EXTRUDER_FAILED);
+@@ -1281,6 +1288,12 @@ bool MMU2::manage_response(const bool move_axes, const bool turn_off_nozzle) {
+         if (planner_draining()) {
+             return true; // power panic happening, pretend we finished OK (and hope for the best).
+         }
++        if (State() == xState::Stopped) {
++            // The MMU has been disabled on the error screen, nobody is going to answer
++            ResumeHotendTemp();
++            ResumeUnpark();
++            return true;
++        }
+ 
+         // @@TODO Ugly hack to prevent starting the cooling timer after being stopped
+         bool recoveringError = false;
+diff --git a/src/gui/screen_error.cpp b/src/gui/screen_error.cpp
+index eac09000..a4de185e 100644
+--- a/src/gui/screen_error.cpp
++++ b/src/gui/screen_error.cpp
+@@ -54,7 +54,9 @@ ScreenError::ScreenError()
+     , txt_scan_me(this, scan_me_rect, is_multiline::no, is_closed_on_click_t::no, _(txt_scanme))
+ #endif
+     , txt_debug_info(this, debug_info_rect, is_multiline::no)
++#if !HAS_PLAIN_ERROR_SCREENS()
+     , txt_bsod_msg(this, bsod_msg_rect, is_multiline::yes)
++#endif
+     , txt_help_link(this, link_rect, ErrCode::ERR_UNDEF)
+ #if !HAS_PLAIN_ERROR_SCREENS()
+     , qr(this, QR_rect, ErrCode::ERR_UNDEF)
+@@ -73,8 +75,8 @@ ScreenError::ScreenError()
+         txt_err_desc.set_font(Font::small);
+ #if !HAS_PLAIN_ERROR_SCREENS()
+         txt_scan_me.set_font(Font::small);
+-#endif
+         txt_bsod_msg.set_font(Font::small);
++#endif
+     }
+     txt_fw_version.set_font(Font::small);
+     txt_help_link.set_font(Font::small);
+@@ -88,7 +90,9 @@ ScreenError::ScreenError()
+     txt_fw_version.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
+     txt_printer_model.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
+     txt_debug_info.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
++#if !HAS_PLAIN_ERROR_SCREENS()
+     txt_bsod_msg.set_check_overflow(false);
++#endif
+     txt_fw_version.set_check_overflow(false); // versions with git tag will probably fail the asserts
+     txt_fw_version.SetText(string_view_utf8::MakeCPUFLASH(version::project_version_full));
+     txt_printer_model.SetText(string_view_utf8::MakeCPUFLASH(PrinterModelInfo::current().display_str()));
+@@ -136,12 +140,13 @@ ScreenError::ScreenError()
+             StringBuilder sb(debug_info_buff);
+             sb.append_printf("BSOD %s", err_title_buff.data());
+ 
++#if !HAS_PLAIN_ERROR_SCREENS()
+             auto rect = txt_err_desc.GetRect();
+             rect += Rect16::Top_t(bsod_msg_rect.Height());
+             rect -= Rect16::Height_t(bsod_msg_rect.Height());
+             txt_err_desc.SetRect(rect);
+             txt_bsod_msg.SetText(string_view_utf8::MakeRAM(err_msg_buff.data()));
+-
++#endif
+         } break;
+         case MsgType::STACK_OVF: {
+             StringBuilder sb(debug_info_buff);
+@@ -216,7 +221,6 @@ void ScreenError::describe_crash(MsgType msg_type, const char *advice) {
+     txt_err_desc.SetText(string_view_utf8::MakeRAM(crash_buff.data()));
+ 
+     // Everything is in the description, the web page would add nothing
+-    txt_bsod_msg.Hide();
+     txt_debug_info.Hide();
+     txt_helper.Hide();
+     txt_help_link.Hide();
+diff --git a/src/gui/screen_error.hpp b/src/gui/screen_error.hpp
+index 964a7f0f..3ecc0e65 100644
+--- a/src/gui/screen_error.hpp
++++ b/src/gui/screen_error.hpp
+@@ -40,7 +40,9 @@ protected:
+     window_text_t txt_scan_me;
+ #endif
+     window_text_t txt_debug_info;
++#if !HAS_PLAIN_ERROR_SCREENS()
+     window_text_t txt_bsod_msg;
++#endif
+ 
+     TextErrorUrlWindow txt_help_link;
+ #if !HAS_PLAIN_ERROR_SCREENS()
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+index 62c9c1c1..8a518100 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <mmu2_mk4.h>
+ #include <inttypes.h>
++#include <algorithm>
+ #include "mmu2_supported_version.h"
+ #include "stubs/stub_interfaces.h"
+ 
+@@ -568,6 +569,24 @@ TEST_CASE("Marlin::MMU2::MMU2 toolchange", "[Marlin][MMU2]") {
+ }
+ #endif
+ 
++TEST_CASE("Marlin::MMU2::MMU2 disabled during toolchange", "[Marlin][MMU2]") {
++    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
++    SimulateCommStart(MMU2::mmu2);
++    SetMarlinIsPrinting(true);
++
++    static constexpr char cmd[] = "T0";
++    IOSimStart({
++        MakeInitialQuery(1),
++        MakeCommandAccepted(cmd),
++        // The user has pressed "Disable MMU" on the error screen
++        MakeQueryResponseProgress(cmd, ProgressCode::FeedingToFinda, []() { MMU2::mmu2.Stop(); }),
++    });
++    MMU2::mmu2.tool_change(0); // must not wait for the MMU forever
++    CHECK(MMU2::mmu2.State() == MMU2::xState::Stopped);
++    CHECK(MMU2::mmu2.get_current_tool() == MMU2::FILAMENT_UNKNOWN);
++    CHECK(std::ranges::count(mockLog.log, "enqueue_gcode(M600)") == 1); // load the filament by hand
++}
++
+ TEST_CASE("Marlin::MMU2::MMU2 unload with preheat", "[Marlin][MMU2]") {
+     InitEnvironment(MMU2::FilamentState::AT_FSENSOR);
+     SimulateCommStart(MMU2::mmu2);
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+index 429145d5..0c658207 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+@@ -155,6 +155,7 @@ void gcode_reset_stepper_timeout() {
+ }
+ 
+ void enqueue_gcode(const char *gcode) {
++    mockLog.Record(std::string("enqueue_gcode(") + gcode + ")");
+ }
+ 
+ bool marlin_is_retracted() {

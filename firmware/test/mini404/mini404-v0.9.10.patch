@@ -1,3 +1,28 @@
+diff --git a/hw/arm/prusa/parts/heater.c b/hw/arm/prusa/parts/heater.c
+index ea871c0..3a68761 100644
+--- a/hw/arm/prusa/parts/heater.c
++++ b/hw/arm/prusa/parts/heater.c
+@@ -113,6 +113,8 @@ static void heater_temp_tick_expire(void *opaque)
+ 
+     qemu_set_irq(s->pwm_out, usedpwmval);
+     uint64_t tNow = qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL);
++    // Heat gets lost all the time, there would be no steady state otherwise
++    s->currentTemp -= (s->currentTemp - s->ambientTemp)*0.005f*updaterate;
+     if (usedpwmval || s->lastpwm>0)
+     {
+         float pwmval = (usedpwmval>s->lastpwm)? usedpwmval : s->lastpwm;
+@@ -122,10 +124,7 @@ static void heater_temp_tick_expire(void *opaque)
+         s->tick_overrun = 4;
+         s->lastpwm = usedpwmval;
+         s->last_tick = tNow;
+-     } else {// Cooling - do a little exponential decay
+-        float dT = (s->currentTemp - s->ambientTemp)*pow(2.7183,-0.005*updaterate);
+-        s->currentTemp -= s->currentTemp - (s->ambientTemp + dT);
+-    }
++     }
+ 
+     if (usedpwmval || s->currentTemp>s->ambientTemp+0.3)
+ 	{
 diff --git a/hw/arm/prusa/parts/tmc2209.c b/hw/arm/prusa/parts/tmc2209.c
 index 4d0ac03..593461e 100644
 --- a/hw/arm/prusa/parts/tmc2209.c
@@ -50,7 +75,7 @@ index 4d0ac03..593461e 100644
          timer_new_ms(QEMU_CLOCK_VIRTUAL,
              (QEMUTimerCB *)tmc2209_standstill_timer, s);
 diff --git a/hw/arm/prusa/prusa-mini.c b/hw/arm/prusa/prusa-mini.c
-index b023544..c1738ad 100644
+index b023544..6102f7c 100644
 --- a/hw/arm/prusa/prusa-mini.c
 +++ b/hw/arm/prusa/prusa-mini.c
 @@ -71,6 +71,24 @@ static void prusa_mini_100_init(MachineState *machine)
@@ -102,6 +127,28 @@ index b023544..c1738ad 100644
      int kernel_len = strlen(machine->kernel_filename);
      if (kernel_len >3)
      {
+@@ -302,7 +324,7 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+     qdev_prop_set_uint8(dev, "thermal_mass_x10",30);
+     qdev_prop_set_uint8(dev,"label", 'E');
+     sysbus_realize(SYS_BUS_DEVICE(dev), &error_fatal);
+-    qdev_connect_gpio_out_named(stm32_soc_get_periph(dev_soc, STM32_P_TIM3),"pwm_ratio_changed",3,qdev_get_gpio_in_named(dev, "pwm_in",0));
++    qdev_connect_gpio_out_named(stm32_soc_get_periph(dev_soc, STM32_P_TIM3),"pwm_ratio_changed",3,qdev_get_gpio_in_named(dev, "raw-pwm-in",0)); // hardware PWM, 0 to 255
+     qdev_connect_gpio_out_named(dev, "temp_out",0, qdev_get_gpio_in_named(hotend, "thermistor_set_temperature",0));
+     qdev_connect_gpio_out_named(dev, "pwm-out", 0, qdev_get_gpio_in_named(db2,"therm-pwm",0));
+ #ifdef BUDDY_HAS_GL
+@@ -314,10 +336,10 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+ 
+     // Bed.
+     dev = qdev_new("heater");
+-    qdev_prop_set_uint8(dev, "thermal_mass_x10",3);
++    qdev_prop_set_uint8(dev, "thermal_mass_x10",6);
+     qdev_prop_set_uint8(dev,"label", 'B');
+     sysbus_realize(SYS_BUS_DEVICE(dev), &error_fatal);
+-    qdev_connect_gpio_out_named(stm32_soc_get_periph(dev_soc, STM32_P_TIM3),"pwm_ratio_changed",2,qdev_get_gpio_in_named(dev, "pwm_in",0));
++    qdev_connect_gpio_out_named(stm32_soc_get_periph(dev_soc, STM32_P_TIM3),"pwm_ratio_changed",2,qdev_get_gpio_in_named(dev, "raw-pwm-in",0)); // hardware PWM, 0 to 255
+     qdev_connect_gpio_out_named(dev, "temp_out",0, qdev_get_gpio_in_named(bed, "thermistor_set_temperature",0));
+     qdev_connect_gpio_out_named(dev, "pwm-out", 0, qdev_get_gpio_in_named(db2,"therm-pwm",1));
+ #ifdef BUDDY_HAS_GL
 diff --git a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 index 40e21f1..3213167 100644
 --- a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
