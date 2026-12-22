@@ -23,7 +23,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
 | 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
 | 3d | First layer calibration, MMU **on**, nothing loaded | loads slot 1, prints the pattern, finished. The heater test before it was skipped, the simulated bed heats too slowly |
-| 3e | `MMU Unit` switched on for the first time | asks for the place of the sensor, `YES` = 0, `NO` = 165 mm. Switched off and on again, it does not ask any more |
+| 3e | `MMU Unit` switched on for the first time | asks for the place of the sensor, `YES` = 0, `NO` = 165 mm. Switched off and on again, it does not ask any more. Already on before the update: 165 mm stays |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor at the gears (0 mm) | finished, no error, every load proved by a trip through the tube and back |
 | 5 | The same with the sensor on the tube (165 mm) and in the extruder (10 mm) | finished, no error. Nothing gets proved here, the sensor can't see it |
 | 5b | Sensor at the gears, the filament got **stuck in the middle of the tube**, the gears were grinding it | found out, unloaded and loaded three times, then `LOAD TO EXTR. FAILED` with what to do. Tube freed, `CONTINUE` pressed, the print went on |

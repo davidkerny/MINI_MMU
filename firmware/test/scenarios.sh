@@ -81,10 +81,22 @@ begin() {
 # by_hand: load a filament as with no MMU. Only a sensor at the gears sees them catch it, otherwise the hand has to press the button.
 by_hand() { ctl "mmu tip 0 $(($(place gears) + 2))" "expect correct|CONTINUE"; shot by-hand; [ $sensor = 0 ] || ctl push "expect correct"; ctl push; }
 
+# reserve: bytes of the stacks nobody has used so far
+reserve() {
+  local address size; read -r address size _ <<< "$(arm-none-eabi-nm -S "$FW/firmware" | grep 10task_stack)"
+  debug -ex "ptype /o task_stack" -ex "dump binary memory $D/stacks.bin 0x$address 0x$address+0x$size" > "$D/gdb.log"
+  python3 - "$D" <<'PY'
+import re, sys
+data = open(sys.argv[1] + '/stacks.bin', 'rb').read()
+parts = re.findall(r'(\d+) +\| +(\d+) \*/ +.* (\w+)\[\d+\];', open(sys.argv[1] + '/gdb.log').read())
+print('unused stack:', ', '.join(f'{name} {len(s) - len(s.lstrip(bytes([0xa5])))} of {size}' for offset, size, name in parts for s in [data[int(offset):int(offset) + int(size)]]))
+PY
+}
+
 # finish: wait for the end of the print
 finish() {
   local i; for i in $(seq 5000); do python3 "$E/simctl.py" "$D" "expect_now FINISHED" 2> /dev/null && break; sleep 3; done
-  shot end; say "errors of the MMU: $(grep "progress 12 error 0x8" "$D/mmu.log" | grep -vc 0x800c)"; python3 "$E/tips.py" "$D"
+  shot end; say "errors of the MMU: $(grep "progress 12 error 0x8" "$D/mmu.log" | grep -vc 0x800c)"; reserve; python3 "$E/tips.py" "$D"
 }
 
 main() {
