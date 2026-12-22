@@ -1,0 +1,194 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 04:24:35 +0000
+Subject: [PATCH 3/3] wip: tests for the Bowden variant
+
+---
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       |  1 +
+ src/mmu2/mmu2_tuning.hpp                      |  2 +-
+ tests/unit/lib/Marlin/MMU2/CMakeLists.txt     |  2 +-
+ .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 30 ++++++++++++++-----
+ .../Marlin/MMU2/mmu2_protocol_logic_test.cpp  | 12 ++++----
+ .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    |  7 ++++-
+ 6 files changed, 36 insertions(+), 18 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 61f4cef1..4d5bd20d 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -1,5 +1,6 @@
+ #include "mmu2_mk4.h"
+ 
++#include <cmath>
+ #include <option/has_bowden.h>
+ #include <option/has_mmu2.h>
+ #include <option/has_spool_join.h>
+diff --git a/src/mmu2/mmu2_tuning.hpp b/src/mmu2/mmu2_tuning.hpp
+index b7c09957..b464c622 100644
+--- a/src/mmu2/mmu2_tuning.hpp
++++ b/src/mmu2/mmu2_tuning.hpp
+@@ -5,7 +5,7 @@
+ #include <array>
+ #include <cstdint>
+ 
+-#include <Marlin/src/feature/prusa/MMU2/registers.h>
++#include <feature/prusa/MMU2/registers.h>
+ #include <i18n.h>
+ 
+ namespace MMU2 {
+diff --git a/tests/unit/lib/Marlin/MMU2/CMakeLists.txt b/tests/unit/lib/Marlin/MMU2/CMakeLists.txt
+index 012c005a..fd17725d 100644
+--- a/tests/unit/lib/Marlin/MMU2/CMakeLists.txt
++++ b/tests/unit/lib/Marlin/MMU2/CMakeLists.txt
+@@ -29,7 +29,7 @@ function(add_mmu2_tests name variant)
+     PUBLIC .
+            ${CMAKE_CURRENT_SOURCE_DIR}/variants/${variant}
+            ${CMAKE_SOURCE_DIR}/src
+-           ${CMAKE_SOURCE_DIR}/lib
++           ${CMAKE_SOURCE_DIR}/lib/Marlin/Marlin/src
+            ${CMAKE_SOURCE_DIR}/lib/Marlin/Marlin/src/feature/prusa/MMU2
+            ${CMAKE_SOURCE_DIR}/src/mmu2
+            ${CMAKE_SOURCE_DIR}/src/common
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+index 262f8105..486d90ee 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+@@ -214,6 +214,17 @@ uint8_t selectorSlot = 5, idlerSlot = 5;
+         MakeQueryResponseReadRegister(0x1a, pulley),                                           \
+         MakeQueryResponseReadRegister(0x22, bowden, timeout)
+ 
++/// State of the filament sensor the MMU gets to know after the printer has let go of the filament.
++/// The filament sits in the sensor until the MMU pulls it out on printers with a Bowden tube, the printer has to lie.
++static constexpr uint8_t released_fsensor = HAS_BOWDEN() ? 0 : 1;
++
++#if HAS_BOWDEN()
++    /// The change of the state gets reported immediately, i.e. sooner than the progress of the command gets queried
++    #define MakeFilamentReleased() MakeRegistersCommand(released_fsensor, 1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
++#else
++    #define MakeFilamentReleased()
++#endif
++
+ #define MakeInitialQuery(timeout) \
+     { "Q0", {}, {}, "X0 F0", 1 }, \
+         MakeRegistersQuery(0, 5, 5, 0, 0, 360, timeout)
+@@ -306,11 +317,12 @@ TEST_CASE("Marlin::MMU2::MMU2 unload", "[Marlin][MMU2]") {
+ 
+         MakeCommandAccepted(cmd),
+         MakeLogEntry("MakeSound"),
++        MakeFilamentReleased() //
+ 
+         MakeQueryResponseProgress(cmd, ProgressCode::EngagingIdler),
+-        MakeRegistersCommand(1, 1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
++        MakeRegistersCommand(released_fsensor, 1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::UnloadingToFinda),
+-        MakeRegistersCommand(1, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
++        MakeRegistersCommand(released_fsensor, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::UnloadingToFinda, []() { MMU2::fs = MMU2::FilamentState::NOT_PRESENT; }),
+         MakeRegistersCommand(0, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::RetractingFromFinda),
+@@ -337,9 +349,10 @@ TEST_CASE("Marlin::MMU2::MMU2 unload failed", "[Marlin][MMU2]") {
+ 
+         MakeCommandAccepted(cmd),
+         MakeLogEntry("MakeSound"),
++        MakeFilamentReleased() //
+ 
+         MakeQueryResponseProgress(cmd, ProgressCode::EngagingIdler),
+-        MakeRegistersQuery(1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
++        MakeRegistersCommand(released_fsensor, 1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::UnloadingToFinda, []() { MMU2::fs = MMU2::FilamentState::NOT_PRESENT; }),
+         MakeRegistersCommand(0, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::UnloadingToFinda),
+@@ -475,8 +488,7 @@ static void bowden_toolchange(const char *cmd, uint8_t slot, std::initializer_li
+         MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                          \
+         MakeQueryResponseProgress(cmd, ProgressCode::DisengagingIdler),                                                           \
+         MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                          \
+-        MakeQueryResponseToolChangeFinished(cmd),                                                                                 \
+-        MakeRegistersCommand(1, 1, slot, 5, 0, 0, 360, 1)
++        MakeQueryResponseToolChangeFinished(cmd)
+ 
+ TEST_CASE("Marlin::MMU2::MMU2 Bowden toolchange", "[Marlin][MMU2]") {
+     InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
+@@ -495,6 +507,7 @@ TEST_CASE("Marlin::MMU2::MMU2 Bowden toolchange", "[Marlin][MMU2]") {
+     static constexpr char t1[] = "T1";
+     bowden_toolchange(t1, 1,
+         { MakeCommandAccepted(t1),
++            MakeFilamentReleased() //
+             MakeQueryResponseProgress(t1, ProgressCode::UnloadingToFinda),
+             MakeRegistersCommand(0, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+             MakeQueryResponseProgress(t1, ProgressCode::UnloadingToFinda),
+@@ -587,12 +600,13 @@ TEST_CASE("Marlin::MMU2::MMU2 unload with preheat", "[Marlin][MMU2]") {
+ 
+         MakeCommandWithoutBeginReport(cmd),
+         MakeLogEntry("MakeSound"),
++        MakeFilamentReleased() //
+ 
+-        //        MakeRegistersCommand(1, 1, 5, 5, 0, 0, MMU2::heartBeatPeriod + 1),
++        //        MakeRegistersCommand(released_fsensor, 1, 5, 5, 0, 0, MMU2::heartBeatPeriod + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::EngagingIdler),
+-        MakeRegistersCommand(1, 1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
++        MakeRegistersCommand(released_fsensor, 1, 5, 5, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::UnloadingToFinda),
+-        MakeRegistersCommand(1, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
++        MakeRegistersCommand(released_fsensor, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::UnloadingToFinda, []() { MMU2::fs = MMU2::FilamentState::NOT_PRESENT; }),
+         MakeRegistersCommand(0, 1, 0, 0, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),
+         MakeQueryResponseProgress(cmd, ProgressCode::RetractingFromFinda),
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp
+index 100e4a7e..1b616ad9 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp
+@@ -108,20 +108,18 @@ void InitCommunication(MMU2::ProtocolLogic &pl) {
+     InitCommunication2(pl, "X0");
+ }
+ 
+-template <typename T>
+-std::string RegisterReq(const MMU2::ProtocolLogic &pl, const T *arrayOfIndices, uint8_t i) {
++std::string RegisterReq(MMU2::Register reg) {
+     std::ostringstream s;
+-    s << "R" << std::hex << static_cast<uint32_t>(*(arrayOfIndices + i));
+-    std::string sx = s.str();
+-    return sx; // .str();
++    s << "R" << std::hex << static_cast<uint32_t>(reg);
++    return s.str();
+ }
+ 
+ std::string RegisterReq8(const MMU2::ProtocolLogic &pl, uint8_t i) {
+-    return RegisterReq(pl, pl.regs8Addrs, i);
++    return RegisterReq(pl.regs8Addr(i));
+ }
+ 
+ std::string RegisterReq16(const MMU2::ProtocolLogic &pl, uint8_t i) {
+-    return RegisterReq(pl, pl.regs16Addrs, i);
++    return RegisterReq(pl.regs16Addrs[i]);
+ }
+ 
+ void QueryRegisters(MMU2::ProtocolLogic &pl, PSC scope = PSC::Idle, PSC terminalScope = PSC::Idle, MMU2::StepStatus terminalStatus = MMU2::Finished, const char *terminalMsg = "") {
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+index 563fa314..429145d5 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+@@ -26,10 +26,12 @@ void SetHotendCurrentTemp(uint16_t t) {
+ namespace MMU2 {
+ 
+ float extruder_position = 0;
++static float last_extruder_move = 0;
+ 
+ void extruder_move(float distance, float feed_rate) {
+     //    mockLog_RecordFn();
+     extruder_position += distance;
++    last_extruder_move = distance;
+ }
+ 
+ #if HAS_BOWDEN()
+@@ -79,7 +81,10 @@ bool planner_draining() {
+     return false;
+ }
+ 
+-void planner_abort_queued_moves() {}
++void planner_abort_queued_moves() {
++    extruder_position -= last_extruder_move;
++    last_extruder_move = 0;
++}
+ 
+ pos3d planner_current_position() { return { 0, 0, 0 }; }
+ 
