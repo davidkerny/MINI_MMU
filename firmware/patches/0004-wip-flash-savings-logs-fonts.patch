@@ -1,0 +1,195 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 04:29:46 +0000
+Subject: [PATCH 4/4] wip: flash savings: logs, fonts
+
+---
+ CMakeLists.txt                          |  4 ++++
+ ProjectOptions.cmake                    | 15 +++++++++++++
+ src/logging/include/logging/log.hpp     |  2 ++
+ src/mmu2/CMakeLists.txt                 |  9 ++++++++
+ src/module/gui/font_data/CMakeLists.txt | 12 +++++++++++
+ src/module/gui/font_data/font.py        | 28 ++++++++++++++++++-------
+ 6 files changed, 62 insertions(+), 8 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7a021072..86527df8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -340,6 +340,10 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+   add_compile_definitions(_DEBUG)
+ endif()
+ 
++if(LOG_WARNINGS_ONLY)
++  add_compile_definitions(LOG_WARNINGS_ONLY)
++endif()
++
+ # disable unaligned access
+ #
+ # * Otherwise, with optimizations turned on, the firmware crashes on startup.
+diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
+index ce804f69..c2c7188c 100644
+--- a/ProjectOptions.cmake
++++ b/ProjectOptions.cmake
+@@ -955,6 +955,21 @@ foreach(LANG ${LANGUAGES_AVAILABLE})
+   endif()
+ endforeach()
+ 
++# Flash savings, the MMU support would not fit into the MINI without them
++if(PRINTER STREQUAL "MINI" AND HAS_MMU2)
++  set(FLASH_SAVINGS_DEFAULT YES)
++else()
++  set(FLASH_SAVINGS_DEFAULT NO)
++endif()
++set(FONTS_ENABLED_LANGUAGES_ONLY
++    ${FLASH_SAVINGS_DEFAULT}
++    CACHE BOOL "Drop accented characters of the languages that are not included in the build"
++    )
++set(LOG_WARNINGS_ONLY
++    ${FLASH_SAVINGS_DEFAULT}
++    CACHE BOOL "Drop log messages with severity lower than warning, except for the MMU ones"
++    )
++
+ if(${TOUCH_ENABLED} STREQUAL "<default>")
+   if(${PRINTER} MATCHES "^(iX)$")
+     set(TOUCH_ENABLED NO)
+diff --git a/src/logging/include/logging/log.hpp b/src/logging/include/logging/log.hpp
+index 47cef3ba..949a832d 100644
+--- a/src/logging/include/logging/log.hpp
++++ b/src/logging/include/logging/log.hpp
+@@ -111,6 +111,8 @@ void log_destination_unregister(Destination *destination);
+     /// compile time (saving memory and cpu time at runtime).
+     #ifdef _DEBUG
+         #define LOG_LOWEST_SEVERITY 1 // DEBUG
++    #elif defined(LOG_WARNINGS_ONLY)
++        #define LOG_LOWEST_SEVERITY 3 // WARNING
+     #else
+         #define LOG_LOWEST_SEVERITY 2 // INFO
+     #endif
+diff --git a/src/mmu2/CMakeLists.txt b/src/mmu2/CMakeLists.txt
+index 145ac5b6..357f6eec 100644
+--- a/src/mmu2/CMakeLists.txt
++++ b/src/mmu2/CMakeLists.txt
+@@ -18,3 +18,12 @@ target_sources(
+           tmp_error_converter.cpp
+           tmp_progress_converter.cpp
+   )
++
++if(LOG_WARNINGS_ONLY)
++  # Keep the messages necessary for solving issues with the MMU
++  set_source_files_properties(
++    mmu2_bootloader.cpp mmu2_fsm.cpp mmu2_reporter.cpp mmu2_reporting.cpp
++    TARGET_DIRECTORY firmware
++    PROPERTIES COMPILE_DEFINITIONS LOG_LOWEST_SEVERITY=2
++    )
++endif()
+diff --git a/src/module/gui/font_data/CMakeLists.txt b/src/module/gui/font_data/CMakeLists.txt
+index 87c8198d..be9cffde 100644
+--- a/src/module/gui/font_data/CMakeLists.txt
++++ b/src/module/gui/font_data/CMakeLists.txt
+@@ -6,10 +6,22 @@ target_link_libraries(font_data PRIVATE bsod)
+ target_include_directories(font_data PUBLIC include)
+ target_include_directories(font_data PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+ 
++set(accented_languages_args "")
++if(FONTS_ENABLED_LANGUAGES_ONLY)
++  set(accented_languages_args "--accented-languages")
++  foreach(lang CS DE ES FR IT PL)
++    if(ENABLE_TRANSLATION_${lang})
++      string(TOLOWER ${lang} lang)
++      list(APPEND accented_languages_args ${lang})
++    endif()
++  endforeach()
++endif()
++
+ add_custom_command(
+   OUTPUT "${FONTS_GEN}"
+   COMMAND "${Python3_EXECUTABLE}" "${FONT_PY}" --po-dir "${PROJECT_ROOT_DIR}/src/lang/po" --png-dir
+           "${CMAKE_CURRENT_SOURCE_DIR}/png" --output "${FONTS_GEN}" --depfile "${FONTS_GEN}.d"
++          ${accented_languages_args}
+   DEPENDS "${FONT_PY}"
+   DEPFILE "${FONTS_GEN}.d"
+   VERBATIM
+diff --git a/src/module/gui/font_data/font.py b/src/module/gui/font_data/font.py
+index ec1db15f..0f3498d2 100755
+--- a/src/module/gui/font_data/font.py
++++ b/src/module/gui/font_data/font.py
+@@ -38,6 +38,9 @@ COMMON = '?°'
+ # and uk - they have a font of their own.
+ ACCENTED_LANGUAGES = ['cs', 'de', 'es', 'fr', 'it', 'pl']
+ 
++# Names of the languages that hold accented characters
++ACCENTED_LANGUAGE_NAMES = {'cs': 'Čeština', 'es': 'Español', 'fr': 'Français'}
++
+ # Every language the character sets are built out of
+ LANGUAGES = ACCENTED_LANGUAGES + ['ja', 'uk']
+ 
+@@ -67,14 +70,14 @@ def digits_chars():
+     return set("0123456789.%? -,")
+ 
+ 
+-def latin_and_accents_chars(po_dir: Path):
++def latin_and_accents_chars(po_dir: Path, languages: list):
+     chars = set()
+-    for langcode in ACCENTED_LANGUAGES:
++    for langcode in languages:
+         chars.update(translated_chars(load_translation(po_dir, langcode)))
+ 
+     chars.update(COMMON)
+     # The language names are not translated, so they are in no .po file
+-    chars.update('Čeština Español Français')
++    chars.update(''.join(ACCENTED_LANGUAGE_NAMES.get(lang, '') for lang in languages))
+ 
+     chars.update(chr(ch) for ch in LATIN)
+     return chars
+@@ -106,11 +109,12 @@ def latin_and_cyrillic_chars(po_dir: Path):
+     return chars
+ 
+ 
+-def character_sets(po_dir: Path):
++def character_sets(po_dir: Path, accented_languages: list):
+     """The character sets, each sorted the way it is laid out in a font bitmap."""
+     sets = {
+         'digits': digits_chars(),
+-        'latin_and_accents': latin_and_accents_chars(po_dir),
++        'latin_and_accents': 
++        latin_and_accents_chars(po_dir, accented_languages),
+         'latin_and_cyrillic': latin_and_cyrillic_chars(po_dir),
+         'latin_and_katakana': latin_and_katakana_chars(po_dir),
+     }
+@@ -295,9 +299,10 @@ def emit_font(out, font: Font, bitmap: bytes):
+               f' {{ {font.charset}_set, {font.name}_bitmap }};\n\n')
+ 
+ 
+-def generate(out, po_dir: Path, png_dir: Path, sources: list):
++def generate(out, po_dir: Path, png_dir: Path, accented_languages: list,
++             sources: list):
+     """Write the font data, collecting what it was built out of into sources."""
+-    sets = character_sets(po_dir)
++    sets = character_sets(po_dir, accented_languages)
+     sources.extend(po_path(po_dir, lang) for lang in LANGUAGES)
+ 
+     out.write('namespace {\n\n')
+@@ -340,6 +345,12 @@ def main():
+                         type=Path,
+                         required=True,
+                         help='directory holding the source pngs')
++    parser.add_argument(
++        '--accented-languages',
++        nargs='*',
++        choices=ACCENTED_LANGUAGES,
++        default=ACCENTED_LANGUAGES,
++        help='languages whose accented characters the fonts hold')
+     parser.add_argument('--output', type=Path, required=True)
+     parser.add_argument('--depfile',
+                         type=Path,
+@@ -349,7 +360,8 @@ def main():
+     sources = []
+     try:
+         with open(args.output, 'w', encoding='utf-8') as out:
+-            generate(out, args.po_dir, args.png_dir, sources)
++            generate(out, args.po_dir, args.png_dir, args.accented_languages,
++                     sources)
+     except RuntimeError as error:
+         args.output.unlink(missing_ok=True)
+         sys.exit(str(error))

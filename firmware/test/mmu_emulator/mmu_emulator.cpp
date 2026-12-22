@@ -1,0 +1,608 @@
+/// @file
+/// The genuine MMU3 firmware running on a PC, wired to a simulated MINI.
+///
+/// All the logic (protocol, motion planner, homing, tool changes, FINDA debouncing, ...) is the code from
+/// Prusa-Firmware-MMU. This file replaces only the hardware: ATmega32U4 peripherals, the motors with their end stops
+/// and the filaments. The filament model ties both machines together: it reads the position of the extruder
+/// out of the simulator and drives its filament sensor.
+#include <cmath>
+#include <cstdarg>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <fcntl.h>
+#include <string>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "application.h"
+#include "config/config.h"
+#include "hal/adc.h"
+#include "hal/cpu.h"
+#include "hal/eeprom.h"
+#include "hal/shr16.h"
+#include "hal/tmc2130.h"
+#include "logic/start_up.h"
+#include "modules/buttons.h"
+#include "modules/finda.h"
+#include "modules/fsensor.h"
+#include "modules/globals.h"
+#include "modules/idler.h"
+#include "modules/leds.h"
+#include "modules/motion.h"
+#include "modules/pulley.h"
+#include "modules/selector.h"
+#include "modules/serial.h"
+#include "modules/timebase.h"
+#include "modules/user_input.h"
+#include "panic.h"
+#include "pins.h"
+
+namespace {
+
+// ---- Arguments ------------------------------------------------------------------------------------------------------
+const char *uart_path = nullptr; ///< UART of the printer
+const char *script_path = nullptr; ///< script console of the simulator
+const char *eeprom_path = nullptr;
+const char *trace_path = nullptr;
+char **global_argv;
+
+// ---- Geometry of the filament path [mm], 0 = gears of the MMU -----------------------------------------------------
+constexpr double finda_x = 33.0 + 22.85;
+double fsensor_x = finda_x + 420;
+double gears_x = 0; ///< extruder gears
+double nozzle_x = 0;
+
+double now_s() {
+    timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec + t.tv_nsec * 1e-9;
+}
+double start_s;
+
+void event(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void event(const char *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    printf("%9.3f ", now_s() - start_s);
+    vprintf(fmt, args);
+    printf("\n");
+    fflush(stdout);
+    va_end(args);
+}
+
+// ---- Sockets --------------------------------------------------------------------------------------------------------
+class Socket {
+public:
+    void connect(const char *path) {
+        for (int i = 0; i < 300; i++) {
+            fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
+            sockaddr_un addr {};
+            addr.sun_family = AF_UNIX;
+            strncpy(addr.sun_path, path, sizeof(addr.sun_path) - 1);
+            if (::connect(fd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == 0) {
+                fcntl(fd, F_SETFL, O_NONBLOCK);
+                return;
+            }
+            ::close(fd);
+            usleep(100'000);
+        }
+        fprintf(stderr, "Cannot connect to %s\n", path);
+        exit(1);
+    }
+
+    void poll() {
+        if (fd < 0) {
+            return;
+        }
+        char buf[256];
+        ssize_t n = ::read(fd, buf, sizeof(buf));
+        if (n > 0) {
+            rx.append(buf, n);
+        } else if (n == 0) {
+            event("simulator closed the connection");
+            exit(0);
+        }
+    }
+
+    void write(const char *data, size_t len) {
+        if (fd >= 0 && ::write(fd, data, len) != ssize_t(len)) {
+            event("write failed");
+        }
+    }
+
+    std::string rx;
+    int fd = -1;
+};
+
+Socket uart, script;
+
+// ---- Motors ---------------------------------------------------------------------------------------------------------
+struct Motor {
+    int32_t steps; ///< physical position
+    int32_t min, max; ///< mechanical end stops
+    bool stalled = false;
+};
+constexpr double pulley_steps_per_mm = config::pulley.stepsPerUnit;
+constexpr double selector_steps_per_mm = config::selector.stepsPerUnit;
+constexpr double idler_steps_per_deg = config::idler.stepsPerUnit;
+
+Motor motors[3] = {
+    { 0, INT32_MIN, INT32_MAX }, // pulley
+    { int32_t(30 * selector_steps_per_mm), 0, int32_t(75.5 * selector_steps_per_mm) },
+    { int32_t(18 * idler_steps_per_deg), 0, int32_t(225 * idler_steps_per_deg) },
+};
+bool motor_dir[3];
+
+double idler_deg() { return motors[config::Idler].steps / idler_steps_per_deg; }
+double selector_mm() { return motors[config::Selector].steps / selector_steps_per_mm; }
+
+/// @returns the slot the idler pushes on, -1 if none
+int idler_slot(bool &fully) {
+    for (int i = 0; i < config::toolCount; i++) {
+        const double d = std::abs(idler_deg() - config::idlerSlotPositions[i].v);
+        if (d < 12) {
+            fully = d < 6;
+            return i;
+        }
+    }
+    return -1;
+}
+
+int selector_slot() {
+    for (int i = 0; i < config::toolCount; i++) {
+        if (std::abs(selector_mm() - config::selectorSlotPositions[i].v) < 2) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// ---- Filaments ------------------------------------------------------------------------------------------------------
+double tip[config::toolCount]; ///< position of the end of the filament
+double extruder_mm = 0; ///< position of the extruder motor in the simulator
+double extruded_mm = 0; ///< total length of filament that went through the nozzle
+double conflict_mm = 0; ///< how much both motors disagreed while both were holding the filament
+bool finda_state = false, fsensor_state = false;
+int finda_override = -1; ///< for simulating errors: -1 = real, 0/1 = stuck
+
+void move_tip(int slot, double delta) {
+    double &t = tip[slot];
+    t += delta;
+    if (t > nozzle_x) {
+        extruded_mm += t - nozzle_x;
+        t = nozzle_x;
+    }
+}
+
+/// @returns slot of the filament which is held by the extruder, -1 if none
+int slot_in_extruder() {
+    for (int i = 0; i < config::toolCount; i++) {
+        if (tip[i] > gears_x) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void pulley_moved(double delta) {
+    bool fully = false;
+    const int slot = idler_slot(fully);
+    if (slot < 0) {
+        return;
+    }
+    if (tip[slot] > gears_x) {
+        // The extruder holds the filament, the pulley slips
+        if (fully) {
+            conflict_mm += delta;
+        }
+        return;
+    }
+    if (tip[slot] < 0 && delta > 0 && !fully) {
+        return;
+    }
+    if (selector_slot() != slot && tip[slot] + delta > 33) {
+        event("ERROR slot %d: filament hits a wrongly positioned selector", slot);
+        return;
+    }
+    // Standing gears are an obstacle, the filament bends a little in the PTFE tube
+    tip[slot] = std::min(tip[slot] + delta, gears_x + 0.5);
+}
+
+void extruder_moved(double delta) {
+    const int slot = slot_in_extruder();
+    if (slot < 0) {
+        return;
+    }
+    bool fully = false;
+    if (idler_slot(fully) == slot && fully) {
+        conflict_mm -= delta;
+    }
+    move_tip(slot, delta);
+    if (tip[slot] <= gears_x) {
+        event("slot %d: filament left the extruder gears", slot);
+        tip[slot] = gears_x - 0.01;
+    }
+}
+
+void update_sensors() {
+    const int slot = selector_slot();
+    bool finda = false;
+    for (int i = 0; i < config::toolCount; i++) {
+        finda |= (i == slot || slot < 0) && tip[i] >= finda_x;
+    }
+    if (finda_override >= 0) {
+        finda = finda_override;
+    }
+    if (finda != finda_state) {
+        finda_state = finda;
+        event("FINDA %d", finda);
+    }
+    hal::gpio::WritePin(FINDA_PIN, finda ? hal::gpio::Level::high : hal::gpio::Level::low);
+
+    bool fsensor = false;
+    for (double t : tip) {
+        fsensor |= t >= fsensor_x;
+    }
+    if (fsensor != fsensor_state) {
+        fsensor_state = fsensor;
+        event("fsensor %d", fsensor);
+    }
+}
+
+// ---- Script console of the simulator --------------------------------------------------------------------------------
+bool script_busy = true; ///< waiting for the prompt
+bool script_fsensor = false;
+bool script_position_known = false;
+
+void script_step() {
+    script.poll();
+    const size_t prompt = script.rx.rfind("p404> ");
+    if (script_busy && prompt != std::string::npos && prompt + 6 == script.rx.size()) {
+        // The answer is on its own line: "123.456"
+        const std::string &s = script.rx;
+        size_t line = 0;
+        while (line < s.size()) {
+            size_t end = s.find('\n', line);
+            if (end == std::string::npos) {
+                break;
+            }
+            char *rest;
+            const double v = strtod(s.c_str() + line, &rest);
+            if (rest != s.c_str() + line && (*rest == '\r' || *rest == '\n')) {
+                if (script_position_known) {
+                    extruder_moved(v - extruder_mm);
+                }
+                extruder_mm = v;
+                script_position_known = true;
+            }
+            line = end + 1;
+        }
+        script.rx.clear();
+        script_busy = false;
+    }
+    if (!script_busy) {
+        script_busy = true;
+        char buf[64];
+        if (script_fsensor != fsensor_state) {
+            script_fsensor = fsensor_state;
+            snprintf(buf, sizeof(buf), "ir-sensor::Set(%s)\n", fsensor_state ? "true" : "false");
+        } else {
+            snprintf(buf, sizeof(buf), "E::GetPosFloat()\n");
+        }
+        script.write(buf, strlen(buf));
+    }
+}
+
+// ---- Commands on the standard input ---------------------------------------------------------------------------------
+uint16_t button_adc = 1023;
+double button_release_s = 0;
+
+void stdin_step() {
+    static std::string line;
+    char c;
+    while (::read(0, &c, 1) == 1) {
+        if (c != '\n') {
+            line += c;
+            continue;
+        }
+        int slot;
+        double value;
+        if (sscanf(line.c_str(), "tip %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
+            tip[slot] = value;
+        } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
+        } else if (sscanf(line.c_str(), "button %d", &slot) == 1) {
+            button_adc = slot * 85 + 5;
+            button_release_s = now_s() + 0.3;
+        } else {
+            event("unknown command: %s", line.c_str());
+        }
+        event("command: %s", line.c_str());
+        line.clear();
+    }
+}
+
+uint8_t eeprom_data[1024];
+
+void eeprom_save() {
+    if (eeprom_path) {
+        if (FILE *f = fopen(eeprom_path, "wb")) {
+            fwrite(eeprom_data, 1, sizeof(eeprom_data), f);
+            fclose(f);
+        }
+    }
+}
+
+} // namespace
+
+// ---- HAL ------------------------------------------------------------------------------------------------------------
+namespace hal {
+
+namespace cpu {
+    void Reset() {
+        event("MMU reset");
+        // The filaments survive a reset
+        std::string tips;
+        for (double t : tip) {
+            tips += std::to_string(t) + " ";
+        }
+        setenv("MMU_TIPS", tips.c_str(), 1);
+        close(uart.fd);
+        close(script.fd);
+        execv("/proc/self/exe", global_argv);
+    }
+} // namespace cpu
+
+namespace eeprom {
+    EEPROM eeprom;
+    void EEPROM::WriteByte(addr_t offset, uint8_t value) {
+        if (eeprom_data[offset] != value) {
+            eeprom_data[offset] = value;
+            eeprom_save();
+        }
+    }
+    void EEPROM::UpdateByte(addr_t offset, uint8_t value) { WriteByte(offset, value); }
+    uint8_t EEPROM::ReadByte(addr_t offset) { return eeprom_data[offset]; }
+    uint8_t EEPROM::ReadByte(addr_t offset, uint8_t default_value) {
+        return eeprom_data[offset] == 0xff ? default_value : eeprom_data[offset];
+    }
+    void EEPROM::WriteWord(addr_t offset, uint16_t value) {
+        WriteByte(offset, value & 0xff);
+        WriteByte(offset + 1, value >> 8);
+    }
+    void EEPROM::UpdateWord(addr_t offset, uint16_t value) { WriteWord(offset, value); }
+    uint16_t EEPROM::ReadWord(addr_t offset) { return eeprom_data[offset] | (eeprom_data[offset + 1] << 8); }
+} // namespace eeprom
+
+namespace adc {
+    uint16_t ReadADC(uint8_t channel) {
+        return channel == config::buttonsADCIndex ? button_adc : 200;
+    }
+} // namespace adc
+
+namespace shr16 {
+    SHR16 shr16;
+    void SHR16::Init() {}
+    void SHR16::SetLED(uint16_t) {}
+    void SHR16::SetTMCEnabled(uint8_t, bool) {}
+    void SHR16::SetTMCDir(uint8_t index, bool dir) { motor_dir[index] = dir; }
+    void SHR16::Write(uint16_t) {}
+} // namespace shr16
+
+namespace tmc2130 {
+    void TMC2130::SetMode(const MotorParams &, MotorMode) {}
+    bool TMC2130::Init(const MotorParams &, const MotorCurrents &, MotorMode) {
+        sg_filter_threshold = 4;
+        ClearStallguard();
+        return true;
+    }
+    void TMC2130::SetEnabled(const MotorParams &, bool enabled) { this->enabled = enabled; }
+    void TMC2130::SetCurrents(const MotorParams &, const MotorCurrents &) {}
+    void TMC2130::SetSGTHRS(const MotorParams &) {}
+    bool TMC2130::CheckForErrors(const MotorParams &) { return false; }
+
+    /// Gets called after each step
+    void TMC2130::Isr(const MotorParams &params) {
+        Motor &m = motors[params.idx];
+        const bool forward = motor_dir[params.idx] ^ params.dirOn;
+        const int32_t delta = forward ? 1 : -1;
+        if (m.steps + delta < m.min || m.steps + delta > m.max) {
+            if (sg_filter_counter) {
+                --sg_filter_counter;
+            }
+            return;
+        }
+        m.steps += delta;
+        if (params.idx == config::Pulley) {
+            pulley_moved(delta / pulley_steps_per_mm);
+        }
+    }
+} // namespace tmc2130
+
+} // namespace hal
+
+hal::gpio::GPIO_TypeDef _GPIOA, _GPIOB, _GPIOC, _GPIOD, _GPIOE, _GPIOF, _GPIOG, _GPIOH, _GPIOJ, _GPIOK, _GPIOL;
+
+namespace modules {
+
+namespace serial {
+    bool WriteToUSART(const uint8_t *src, uint8_t len) {
+        uart.write(reinterpret_cast<const char *>(src), len);
+        return true;
+    }
+    bool Available() { return !uart.rx.empty(); }
+    uint8_t ConsumeByte() {
+        const uint8_t rv = uart.rx.front();
+        uart.rx.erase(0, 1);
+        return rv;
+    }
+} // namespace serial
+
+namespace time {
+    Timebase timebase;
+    void Timebase::Init() {}
+    void Timebase::Isr() {}
+    uint16_t Timebase::Millis() const { return uint16_t(uint64_t((now_s() - start_s) * 1000)); }
+    bool Timebase::Elapsed(uint16_t start, uint16_t timeout) const { return uint16_t(Millis() - start) > timeout; }
+} // namespace time
+
+} // namespace modules
+
+void Panic(ErrorCode ec) {
+    application.Panic(ec);
+}
+
+namespace {
+
+void trace_step() {
+    static FILE *f = trace_path ? fopen(trace_path, "w") : nullptr;
+    static double next = 0;
+    const double t = now_s() - start_s;
+    if (!f || t < next) {
+        return;
+    }
+    static bool header = (fprintf(f, "t,tip0,tip1,tip2,tip3,tip4,finda,fsensor,idler,selector,pulley,extruder,extruded,conflict\n"), true);
+    (void)header;
+    next = t + 0.05;
+    fprintf(f, "%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d,%.1f,%.1f,%.2f,%.2f,%.2f,%.2f\n", t, tip[0], tip[1], tip[2], tip[3], tip[4],
+        finda_state, fsensor_state, idler_deg(), selector_mm(), motors[0].steps / pulley_steps_per_mm, extruder_mm, extruded_mm, conflict_mm);
+    fflush(f);
+}
+
+/// Report what the filaments are doing in a readable form
+void report_step() {
+    static uint8_t last_command = 0xff;
+    static uint8_t last_progress = 0xff;
+    static uint16_t last_error = 0xffff;
+    static int last_idler = -2;
+    static bool last_fully = false;
+    auto *cmd = application.currentCommand;
+    const uint8_t progress = uint8_t(cmd->State());
+    const uint16_t error = uint16_t(cmd->Error());
+    bool fully = false;
+    const int idler = idler_slot(fully);
+    if (progress != last_progress || error != last_error) {
+        event("progress %u error 0x%04x | tips %.1f %.1f %.1f %.1f %.1f", progress, error, tip[0], tip[1], tip[2], tip[3], tip[4]);
+        last_progress = progress;
+        last_error = error;
+    }
+    (void)last_command;
+    if (!mm::motion.QueueEmpty(mm::Idler)) {
+        return; // passing by the other slots
+    }
+    if (idler != last_idler || (idler >= 0 && fully != last_fully)) {
+        event("idler %s slot %d | conflict %.1f mm", idler < 0 ? "released" : fully ? "engaged"
+                                                                                      : "half engaged",
+            idler, conflict_mm);
+        last_idler = idler;
+        last_fully = fully;
+        conflict_mm = 0;
+    }
+}
+
+} // namespace
+
+int main(int argc, char **argv) {
+    global_argv = argv;
+    double sensor_to_gears = 165, gears_to_nozzle = 340, ptfe = 420;
+    for (int i = 1; i + 1 < argc; i += 2) {
+        const std::string a = argv[i];
+        const char *v = argv[i + 1];
+        if (a == "--uart") {
+            uart_path = v;
+        } else if (a == "--script") {
+            script_path = v;
+        } else if (a == "--eeprom") {
+            eeprom_path = v;
+        } else if (a == "--trace") {
+            trace_path = v;
+        } else if (a == "--ptfe") {
+            ptfe = atof(v);
+        } else if (a == "--sensor-to-gears") {
+            sensor_to_gears = atof(v);
+        } else if (a == "--gears-to-nozzle") {
+            gears_to_nozzle = atof(v);
+        } else {
+            fprintf(stderr, "unknown argument %s\n", argv[i]);
+            return 1;
+        }
+    }
+    fsensor_x = finda_x + ptfe;
+    gears_x = fsensor_x + sensor_to_gears;
+    nozzle_x = gears_x + gears_to_nozzle;
+    start_s = now_s();
+    fcntl(0, F_SETFL, O_NONBLOCK);
+
+    // Filaments are ready in all slots, 13 mm in front of the cutting edge like after preloading
+    for (double &t : tip) {
+        t = 20;
+    }
+    if (const char *tips = getenv("MMU_TIPS")) {
+        sscanf(tips, "%lf %lf %lf %lf %lf", &tip[0], &tip[1], &tip[2], &tip[3], &tip[4]);
+    }
+    memset(eeprom_data, 0xff, sizeof(eeprom_data));
+    if (eeprom_path) {
+        if (FILE *f = fopen(eeprom_path, "rb")) {
+            (void)!fread(eeprom_data, 1, sizeof(eeprom_data), f);
+            fclose(f);
+        }
+    }
+
+    if (uart_path) {
+        uart.connect(uart_path);
+    }
+    if (script_path) {
+        script.connect(script_path);
+    }
+    event("connected, filament sensor at %.1f, extruder gears at %.1f, nozzle at %.1f mm", fsensor_x, gears_x, nozzle_x);
+
+    // The same order as in main.cpp of the MMU firmware
+    mg::globals.Init();
+    mm::Init();
+    update_sensors();
+    for (double t = now_s(); now_s() < t + 0.2;) {
+        mf::finda.Step();
+    }
+    logic::startUp.Reset(0);
+    mi::idler.Init();
+    ms::selector.Init();
+    uart.rx.clear();
+
+    constexpr double timer_s = 1.0 / (F_CPU / config::stepTimerFrequencyDivider);
+    double motion_s = now_s();
+    for (;;) {
+        // stepper interrupt
+        for (const double now = now_s(); motion_s < now;) {
+            const auto next = mm::motion.Step();
+            motion_s = next ? motion_s + next * timer_s : std::max(motion_s + 128e-6, now);
+        }
+
+        uart.poll();
+        if (script_path) {
+            script_step();
+        }
+        stdin_step();
+        if (now_s() > button_release_s) {
+            button_adc = 1023;
+        }
+        update_sensors();
+
+        mb::buttons.Step();
+        ml::leds.Step();
+        mf::finda.Step();
+        mfs::fsensor.Step();
+        mi::idler.Step();
+        ms::selector.Step();
+        mpu::pulley.Step();
+        mui::userInput.Step();
+        application.Step();
+
+        report_step();
+        trace_step();
+        usleep(200);
+    }
+}
