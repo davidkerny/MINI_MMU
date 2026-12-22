@@ -1,0 +1,204 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:34:47 +0000
+Subject: [PATCH 17/17] connect: Refuse a tool mapping that can't be applied
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/connect/command.cpp                          | 16 ++++++++++++++++
+ tests/unit/connect/CMakeLists.txt                |  1 +
+ tests/unit/connect/command.cpp                   | 13 +++++++++++++
+ .../mmu_no_tool_mapping/inc/MarlinConfigPre.h    |  6 ++++++
+ .../config/mmu_no_tool_mapping/option/has_mmu2.h | 11 +++++++++++
+ .../mmu_no_tool_mapping/option/has_spool_join.h  | 11 +++++++++++
+ .../option/has_tool_mapping.h                    | 11 +++++++++++
+ .../mmu_no_tool_mapping/option/has_toolchanger.h | 11 +++++++++++
+ tests/unit/connect/render.cpp                    |  6 +++---
+ 9 files changed, 83 insertions(+), 3 deletions(-)
+ create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/inc/MarlinConfigPre.h
+ create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_mmu2.h
+ create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_spool_join.h
+ create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_tool_mapping.h
+ create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_toolchanger.h
+
+diff --git a/src/connect/command.cpp b/src/connect/command.cpp
+index 89dd325e..73ef8b0e 100644
+--- a/src/connect/command.cpp
++++ b/src/connect/command.cpp
+@@ -12,6 +12,7 @@
+ #include <utils/string_builder.hpp>
+ #include <logging/log.hpp>
+ 
++#include <option/has_mmu2.h>
+ #include <option/has_tool_mapping.h>
+ #if HAS_TOOL_MAPPING()
+     #include <module/prusa/tool_mapper.hpp>
+@@ -145,6 +146,9 @@ Command Command::parse_json_command(CommandId id, char *body, size_t body_size,
+     bool in_tool_mapping = false;
+     uint32_t tool_mapping_index_outer = 0;
+     uint32_t tool_mapping_index_inner = 0;
++#elif HAS_MMU2()
++    bool in_tool_mapping = false;
++    std::optional<string_view> mapped_tool;
+ #endif
+ 
+     // Error from jsmn_parse will lead to -1 -> converted to 0, refused by json::search as Broken.
+@@ -337,6 +341,18 @@ Command Command::parse_json_command(CommandId id, char *body, size_t body_size,
+                     data = BrokenCommand { "Tool index out of range" };
+                 }
+             }
++#elif HAS_MMU2()
++        } else if (is_arg("tool_mapping", Type::Object)) {
++            in_tool_mapping = true;
++        } else if (in_tool_mapping && event.type == Type::Pop && event.depth == 2) {
++            in_tool_mapping = false;
++        } else if (in_tool_mapping && event.type == Type::Array && event.depth == 3) {
++            mapped_tool = event.key;
++        } else if (in_tool_mapping && event.type == Type::Primitive && event.depth == 4) {
++            // Nothing can apply the mapping, ignoring it would print with a wrong filament
++            if (event.value != mapped_tool) {
++                data = BrokenCommand { "Tool mapping not supported" };
++            }
+ #endif
+         } else if (is_arg("token", Type::String)) {
+             if (auto *cmd = get_if<SetToken>(&data); cmd != nullptr && buffer_available) {
+diff --git a/tests/unit/connect/CMakeLists.txt b/tests/unit/connect/CMakeLists.txt
+index 84419e77..efec9366 100644
+--- a/tests/unit/connect/CMakeLists.txt
++++ b/tests/unit/connect/CMakeLists.txt
+@@ -178,6 +178,7 @@ function(add_connect_tests target config)
+ endfunction()
+ 
+ add_connect_tests(connect_tests mmu)
++add_connect_tests(connect_tests_mmu_no_tool_mapping mmu_no_tool_mapping)
+ add_connect_tests(connect_tests_toolchanger toolchanger)
+ add_connect_tests(connect_tests_single single)
+ 
+diff --git a/tests/unit/connect/command.cpp b/tests/unit/connect/command.cpp
+index 52520908..8966cfd2 100644
+--- a/tests/unit/connect/command.cpp
++++ b/tests/unit/connect/command.cpp
+@@ -1,5 +1,6 @@
+ #include <command.hpp>
+ 
++#include <option/has_mmu2.h>
+ #include <option/has_tool_mapping.h>
+ #if HAS_TOOL_MAPPING()
+     #include <module/prusa/tool_mapper.hpp>
+@@ -152,6 +153,18 @@ TEST_CASE("connect::Start print - nested arrays after tool mapping", "[connect]"
+     REQUIRE(cmd.tool_mapping.has_value());
+     REQUIRE(cmd.tool_mapping.value()[0][0] == 1);
+ }
++#elif HAS_MMU2()
++TEST_CASE("connect::Start print - tool mapping not supported", "[connect]") {
++    const auto start_print = [](const char *mapping) {
++        return std::format("{{\"command\": \"START_PRINT\", \"kwargs\": {{\"path\": \"/usb/x.gcode\", \"tool_mapping\": {}}}}}", mapping);
++    };
++    for (const char *mapping : { "{}", "{\"1\": [1]}", "{\"1\": [1], \"3\": [3], \"5\": [5]}" }) {
++        REQUIRE(strcmp(command_test<StartPrint>(start_print(mapping).c_str()).path.path(), "/usb/x.gcode") == 0);
++    }
++    for (const char *mapping : { "{\"1\": [2]}", "{\"1\": [1, 2]}", "{\"1\": [1], \"2\": [3]}", "{\"1\": [11]}" }) {
++        REQUIRE(string_view(command_test<BrokenCommand>(start_print(mapping).c_str()).reason) == "Tool mapping not supported");
++    }
++}
+ #endif
+ 
+ TEST_CASE("connect::Start print - SFN", "[connect]") {
+diff --git a/tests/unit/connect/config/mmu_no_tool_mapping/inc/MarlinConfigPre.h b/tests/unit/connect/config/mmu_no_tool_mapping/inc/MarlinConfigPre.h
+new file mode 100644
+index 00000000..a7207a11
+--- /dev/null
++++ b/tests/unit/connect/config/mmu_no_tool_mapping/inc/MarlinConfigPre.h
+@@ -0,0 +1,6 @@
++#pragma once
++
++#include <inc/macros.h>
++
++#define HOTENDS   1
++#define EXTRUDERS 6
+diff --git a/tests/unit/connect/config/mmu_no_tool_mapping/option/has_mmu2.h b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_mmu2.h
+new file mode 100644
+index 00000000..cb52fae8
+--- /dev/null
++++ b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_mmu2.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#define HAS_MMU2() 1
++
++#ifdef __cplusplus
++
++namespace option {
++inline constexpr bool has_mmu2 = 1;
++}
++
++#endif
+diff --git a/tests/unit/connect/config/mmu_no_tool_mapping/option/has_spool_join.h b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_spool_join.h
+new file mode 100644
+index 00000000..b5e3f92f
+--- /dev/null
++++ b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_spool_join.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#define HAS_SPOOL_JOIN() 0
++
++#ifdef __cplusplus
++
++namespace option {
++inline constexpr bool has_spool_join = 0;
++}
++
++#endif
+diff --git a/tests/unit/connect/config/mmu_no_tool_mapping/option/has_tool_mapping.h b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_tool_mapping.h
+new file mode 100644
+index 00000000..7af09e3c
+--- /dev/null
++++ b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_tool_mapping.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#define HAS_TOOL_MAPPING() 0
++
++#ifdef __cplusplus
++
++namespace option {
++inline constexpr bool has_tool_mapping = 0;
++}
++
++#endif
+diff --git a/tests/unit/connect/config/mmu_no_tool_mapping/option/has_toolchanger.h b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_toolchanger.h
+new file mode 100644
+index 00000000..7928cde9
+--- /dev/null
++++ b/tests/unit/connect/config/mmu_no_tool_mapping/option/has_toolchanger.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#define HAS_TOOLCHANGER() 0
++
++#ifdef __cplusplus
++
++namespace option {
++inline constexpr bool has_toolchanger = 0;
++}
++
++#endif
+diff --git a/tests/unit/connect/render.cpp b/tests/unit/connect/render.cpp
+index ea3a92de..54366c47 100644
+--- a/tests/unit/connect/render.cpp
++++ b/tests/unit/connect/render.cpp
+@@ -42,9 +42,9 @@ static_assert(PhysicalToolIndex::count == 1 && VirtualToolIndex::count == 5);
+ #else
+ static_assert(PhysicalToolIndex::count == 1 && VirtualToolIndex::count == 1);
+ #endif
+-// Same derivation as the firmware's build options
+-static_assert(HAS_TOOL_MAPPING() == (HAS_MMU2() || HAS_TOOLCHANGER()));
+-static_assert(HAS_SPOOL_JOIN() == (HAS_MMU2() || HAS_TOOLCHANGER()));
++// Same derivation as the firmware's build options, the MINI with an MMU goes without both
++static_assert(!HAS_TOOL_MAPPING() || HAS_MMU2() || HAS_TOOLCHANGER());
++static_assert(HAS_SPOOL_JOIN() == HAS_TOOL_MAPPING());
+ 
+ // The mock printer enables only the first head, the rest render as null
+ string other_heads() {

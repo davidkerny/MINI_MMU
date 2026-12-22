@@ -16,18 +16,23 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 
 | # | Test | Result |
 |---|---|---|
-| 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 39 passed |
+| 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 40 passed, also in 325 random orders |
+| 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed |
 | 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 27 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
 | 5 | The same with the sensor in the extruder (10 mm) set in the menu | all three loads and both unloads without an error |
+| 5b | Sensor right at the gears (0 mm) | loads T0 → T1 → T4 without an error, every load proved by a pull back |
+| 5c | The same, the gears missed the filament | found out by the pull back, unloaded and loaded again, no error screen |
+| 5d | The same, the gears did not let go of the filament | the MMU did not pull, the printer tried again by itself and went on |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours | **finished, 100 %**, 21 unloads and 22 loads, not a single MMU error, everything back in the MMU at the end |
-| 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `NO` | unloads from the nozzle, loads again, prints |
+| 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
+| 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
 | 13 | The same, `DISABLE MMU` pressed | the printer asks for a filament to be loaded by hand and the print goes on |
@@ -35,10 +40,13 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 15 | Crashes and red screens, provoked on purpose | each says what has happened and what to do |
 | 16 | 25× homing in a row, MMU off | finished |
 | 17 | Toolchange aborted, stuck, cold nozzle, lost messages, printer restarted with a filament inside | passed, unit tests against a model of the MMU |
+| 18 | **PrusaLink** over Ethernet | page, login, status, upload, download, delete work |
+| 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there |
+| 20 | Memory after all that, MMU + Connect + PrusaLink | at least 3.0 KB of the stack of the print task and 20 KB of the heap never used |
 
 **How hard do the MMU and the extruder pull against each other?** While both hold the filament, their positions differed by -4.1 to 11.5 mm at the moment the idler
 let go. Nothing failed in the simulator, but a simulated filament does not grind. **Watch this first on the real thing.**
 
 ## Not tested
 
-Real MMU, real printer, adapter board, Wi-Fi, Ethernet, PrusaLink and Connect with this build, print longer than a few minutes, power loss during a toolchange.
+Real MMU, real printer, adapter board, Wi-Fi, the real server of Prusa Connect, power loss during a toolchange.
