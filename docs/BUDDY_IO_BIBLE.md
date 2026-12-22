@@ -187,6 +187,20 @@ chips. During reset and until the firmware starts, all four pins are **floating 
 | 3.3 V, pins 7 and 8 together | plan 50 mA or less, reasoning in [section 5](#5-power) |
 | At reset and in stock 9.2.0 | pins 1 to 4 float. Anything that must be in a known state needs its own pull resistor |
 
+**What was J23 for?** The board was called A3IDES before it was called Buddy, and the first public firmware (December 2019, commit `b57b2abc3`) still knew the
+answer, or most of it:
+
+| Trace | What it did | When it disappeared |
+|---|---|---|
+| tester command `?uart` (`src/common/putslave.c`) | sends one character out of USART1 and expects it back. It passes only when **TX and RX are joined: J23.3 to J23.4** | v4.4.0-beta2, "Remove PUT from FW" |
+| tester command `?gpup`, `?gpio` | reads any pin, with a pull-up if wanted: good for J23.1 and J23.2 | the same |
+| tester command `!i2c` | writes to a device at the strange address 0x02 on I2C1. Not our EEPROM, so probably something in the test jig on J23.5 and .6 | the same |
+| names `WP1`, `WP2` for PE0 and PB5 | nothing. Nobody ever used them and nobody wrote down what WP means | still there |
+| G-code `R1 <command>` (`R.cpp`) | passed G-code to a **second printer** over USART1. Never switched on for the MINI | v6.1.0 |
+
+So: a test connector for the production line, one plug with a loop between TX and RX and something on I2C. The code never says "J23", that part is our deduction. It also explains
+the strange R83, 1k between TX and RX: the same loop without a plug. The tester itself talked over the ESP socket (USART6), not over J23.
+
 ### 3.2 All other connectors
 
 #### J1, BOOT0 jumper
@@ -712,7 +726,7 @@ The config store holds calibration and, in plain form, the **Wi-Fi password, the
 | Wish | Reality in 9.2.0 on the MINI |
 |---|---|
 | Read the chip with a phone | yes, once you fit a coil on J11. Without a coil there is nothing to talk to |
-| Phone opens a web page when it touches the printer | yes: write a normal NDEF URL record into area 1 with the phone. A factory reset erases it (it fills all 8192 B with 0xFF) |
+| Phone opens a web page when it touches the printer | yes: write a normal NDEF URL record into area 1 with the phone. A **factory reset erases it**: it fills the whole chip, all 8192 B, with 0xFF. Firmware 4.4.1 erased only the first 2 KB |
 | Send Wi-Fi credentials over NFC | **no.** The code exists (`nfc.cpp`) but `HAS_NFC` is off for the MINI, it is on only for MK3.5, MK4 and Core One |
 | Energy harvesting | not without soldering to pin 1 of a 0.65 mm pitch chip. Expect milliamps: ST measured about 3 V at 0.7 to 2.7 mA [D] |
 | Own firmware reads what the phone wrote | easy: `st25dv64k_user_read_bytes(0, ...)` |
@@ -778,6 +792,8 @@ Two signals run through it and end on GND: **BOOT0** (inner layer 2, net tie NT3
 
 Breaking it is irreversible. Prusa describes the procedure in the article linked from the firmware `README.md`; whether it
 affects your warranty is a question for Prusa, not for this file.
+
+In theory, firmware can also be loaded with the appendix intact, by introducing an electromagnetic pulse at the right moment.
 
 **SWD, J21** (silk `CLK GND DIO RST SWO`): there is **no supply pin**. Take the 3.3 V reference for the probe from J1 pin 1.
 Power the board from its own 24 V. JTAG is not available, its pins serve the extruder and the filament sensor.
@@ -863,6 +879,7 @@ everything with a coil, and a fuse on everything that takes 24 V. It costs less 
 
 ### Sources
 
+- History: tags v4.0.x to v6.3.0 and the initial commit `b57b2abc3` of Prusa-Firmware-Buddy
 - Board: [Buddy-board-MINI-PCB](https://github.com/prusa3d/Buddy-board-MINI-PCB), rev.1.0.0, CC BY-SA 4.0. Firmware: [Prusa-Firmware-Buddy](https://github.com/prusa3d/Prusa-Firmware-Buddy), tag v9.2.0
 - J23: [Molex 55932-1010](https://www.molex.com/en-us/products/part-detail/559321010), [MicroClasp datasheet](https://www.molex.com/content/dam/molex/molex-dot-com/en_us/pdf/datasheets/987651-6111.pdf). SL header: [Molex 70543-0003](https://www.molex.com/en-us/products/part-detail/705430003)
 - FT pins of the STM32F407: [ST community, maximum voltage](https://community.st.com/stm32-mcus-products-25/stm32f407-mcu-maximum-voltage-input-135643), [positive injection](https://community.st.com/stm32-mcus-products-25/positive-injection-on-ft-pin-of-unpowered-device-35935), [datasheet](https://www.cse.chalmers.se/edu/resources/mop/documents/STM32F407-Datasheet.pdf)
