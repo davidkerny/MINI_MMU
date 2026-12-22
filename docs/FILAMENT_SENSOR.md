@@ -75,6 +75,8 @@ it all the way back to the gears. A bad tip or a string that got stuck, gears th
 and the sensor lets go. The printer unloads and tries again, three times, with the cutter on the MMU cuts the tip before the last one. Then it asks for help.
 It takes 9 s in every toolchange. When the gears do not let go during unloading, the MMU does not pull.
 
+What it can't see, the same as on the MK3S: gears that have ground such a hole that they do not move the filament even backwards, and a filament that gets stuck later, during printing.
+
 **0 with the MMU off**, plain printing from one spool:
 
 - Loading by hand: the gears turn slowly and grab the filament by themselves, nobody would open them otherwise.
