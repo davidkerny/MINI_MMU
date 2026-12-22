@@ -30,8 +30,8 @@ back. No worker edits a file somebody else owns; no worker pushes.
 
 | Work | Who | State |
 |---|---|---|
-| Firmware port, StallGuard menu, flash diet | CEO | running |
+| Firmware port, StallGuard menu | CEO | alpha `MMU3.1` released |
 | Buddy I/O bible | Archivist | written, checked by the CEO |
-| Adapter schematic + BOM | CEO | queued |
-| Independent firmware review | Inspector | waits for the port |
-| Independent schematic review | Inspector | waits for the schematic |
+| Adapter schematic + BOM | CEO | revision A done |
+| Independent firmware review | Inspector | next |
+| Independent schematic review | Inspector | next |

@@ -1,15 +1,29 @@
 # MINI_MMU
 
 **Five filaments on a Prusa MINI+.** An MMU3 hangs off the one connector on the Buddy board that
-nobody ever used, and the printer still prints single-material as if nothing happened.
+nobody ever used, and with the MMU switched off the printer prints single-material as before.
 
-> Work in progress, night shift running. First firmware lands here soon. Do not flash anything yet.
+> **Alpha.** The firmware changes filaments in a simulator. It has **not** been on a real printer yet.
+> Flash it only if you know how to get back to the official firmware.
 
 | Piece | State |
 |---|---|
-| Firmware (Prusa 9.2.0 + MMU3 for MINI) | in progress |
-| Adapter board (level shifter + 5 V supply) | in progress |
-| Buddy board I/O documentation | in progress |
-| PrusaSlicer profile | in progress |
+| [Firmware 9.2.0 + MMU3](firmware/release/) | first build `MMU3.1`, works in the simulator, 12 KB of flash to spare |
+| [Adapter board](hardware/) | schematic and parts list done, not routed, not built |
+| [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
+| [Wiring guide](docs/WIRING.md) | done |
+| [Filament sensor in the extruder](docs/FILAMENT_SENSOR.md) | firmware ready, printed part to be chosen |
+| [Buddy board I/O bible](docs/BUDDY_IO_BIBLE.md) | done, every pin of the board |
+
+**What was really tested:** [test report](docs/TEST_REPORT.md). **What changed:** [changelog](CHANGELOG.md).
+**Where it goes next:** [handoff](HANDOFF.md). **Who decided what:** [meetings](MEETINGS.md).
+
+## Try it
+
+1. Build the wiring: [docs/WIRING.md](docs/WIRING.md).
+2. The firmware is unsigned, so the board needs its appendix broken off. **There is no way back and it is bad for the warranty.**
+3. Copy the `.bbf` from [firmware/release/](firmware/release/) to a USB stick, plug it in, restart the printer.
+4. `Settings > MMU Unit > On`, then `Settings > Hardware > MMU` for the distances.
+5. Load the [slicer bundle](slicer/).
 
 Unofficial community project, not affiliated with Prusa Research. Your printer, your fingers, your risk.

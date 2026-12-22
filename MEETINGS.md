@@ -51,3 +51,14 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   The release keeps a flash reserve for them. During the tests any MMU register can be changed without
   a new firmware by `M708 A<register> X<value>`; the MMU itself remembers only 0x17 to 0x19 and 0x22,
   the rest is gone after its restart.
+- **SH: the filament sensor has to sit in the extruder** (a chimney), not somewhere on the tube. "Vichtik jak cyp."
+  -> [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md). The firmware takes the distance from the menu, 0 to 220 mm.
+- **SH: a simple board for experiments**: UART level shifter, 24 V by a Y cable with fastons, GND from a screw of the
+  Buddy board, 5 V from the filament sensor connector. An older MMU without the power board has to work too.
+  -> the LITE build of the same schematic, [docs/WIRING.md](docs/WIRING.md) section 4. One PCB, two ways to fit it.
+- **SH: could addressable LEDs live next to the MMU?** Yes. Data on PB5, the hardware output is in the schematic (J6). The LED
+  code of the MK3.5 takes about 3 KB and 12 KB are free. **CEO: not in the first release**, the flash goes to MMU tuning first.
+- **SH: reading spools with OpenPrintTag?** The NFC chip of the board is a tag, not a reader. A reader on the micro-USB can set
+  the filament of a slot with `M865`, without touching the firmware -> I/O bible, section 8.
+- **SH: "push the progress to the repo, version it, write it down."** -> `CHANGELOG.md`, `docs/TEST_REPORT.md`, `firmware/release/` with the `.bbf` and its
+  SHA-256, git tag `fw-9.2.0-MMU3.<n>` for every release. The first one is `MMU3.1`, an alpha: simulator only.
