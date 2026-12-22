@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 04:29:46 +0000
-Subject: [PATCH 4/6] wip: flash savings: logs, fonts
+Subject: [PATCH 4/7] wip: flash savings: logs, fonts
 
 ---
  CMakeLists.txt                          |  4 ++++

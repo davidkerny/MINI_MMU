@@ -1,0 +1,66 @@
+# Filament sensor in the extruder
+
+**TL;DR:** the sensor on the PTFE tube, with which Prusa blessed the MINI, says "there is filament somewhere in a hose". The MMU needs to know
+"there is filament **in the extruder**". Put the sensor into the extruder, connect it to the same three wires, set one number in the menu. Done.
+
+> State: the firmware is ready for it and tested in the simulator. The printed part has to be picked and tried on a real extruder.
+
+## Why it matters for the MMU
+
+| | Sensor on the tube (stock MINI+) | Sensor in the extruder |
+|---|---|---|
+| Says that | filament passed a point far in front of the gears | filament is at the gears |
+| Blind path before the gears | about 165 mm, the MMU pushes by guess | 0 to 20 mm |
+| Filament did not reach the gears | found out when the print is in the air | found out at once, the MMU stops and shouts |
+| Filament broken inside the tube after unloading | sensor lies "all clear" or "still there" by luck | says what is in the extruder |
+| Tube to the extruder replaced by a longer one | measure and set again | only the length MMU to extruder changes |
+
+## Two ways to build it
+
+| | A: chimney | B: idler lever |
+|---|---|---|
+| How | a short printed tower on the filament inlet. Filament pushes a ball or a lever, the lever moves in front of the IR sensor, like on the MK3S | the sensor watches the idler: filament between the gears moves it by a fraction of a millimetre |
+| Proves | filament is 5 to 20 mm above the gears | filament **is between the gears** |
+| Difficulty | easy, tolerant | needs a precise lever, ratio about 1:5 |
+| `Sensor-Gears` in the menu | measured distance, 5 to 20 mm | 0 |
+| Verdict | **start here** | when A works and you want more |
+
+Somebody already fought this battle. Candidates to print and measure first, before drawing our own:
+
+- [Prusa MINI/+ Extruder Filament Sensor](https://www.printables.com/model/1294791-prusa-mini-extruder-filament-sensor)
+- [Prusa Mini rear extruder part with filament sensor](https://printables.com/model/154526-prusa-mini-rear-extruder-part-with-filament-sensor/files): the stock sensor inside the
+  rear part of the extruder
+- [Internal Filament Sensor (IFS)](https://stlfinder.com/model/prusa-mini-internal-filament-sensor-ifs-kFkO3jwc/6363695): a variant with an IR lever. **The author warns that the
+  outer two wires have to be swapped or the sensor dies.** Believe the table below, not the plug.
+
+I know them only from the search results, I have not seen the parts. What to check: PTFE coupling for the MMU tube on top, no gap where a filament tip
+can catch, lever returns by itself, works with soft and transparent filament.
+
+## Wiring
+
+Connector **J9** on the Buddy board (silk `FILAMENT SENSOR`), the same as now:
+
+| J9 | Signal | Sensor |
+|---|---|---|
+| 1 | +5 V | supply |
+| 2 | signal, PB4 | open collector with a 10k pull-up to 5 V in the sensor |
+| 3 | GND | GND |
+
+| Signal | The printer reads |
+|---|---|
+| pulled to GND, light passes | no filament |
+| about 5 V, light blocked | **filament** |
+| nothing connected | sensor not connected, the firmware finds out by itself |
+
+A plain microswitch works as well: switch between signal and GND, **closed without filament**, plus 10k from the signal to +5 V.
+
+## Firmware
+
+1. `Settings > Hardware > MMU > Sensor-Gears`: distance from the point where the sensor switches to the middle of the gears. 0 to 220 mm, factory 165.
+2. `Front PTFE Length`: length of the tube from the MMU to the **sensor**.
+3. `Gears-Nozzle` stays as it is, the tube to the hotend has not moved.
+
+How to measure number 1: switch the motors off, push the filament in by hand until the sensor in the `Info` menu changes, mark it at the edge of the extruder, push on until it
+stops at the gears. The difference is your number.
+
+A sensor **behind** the gears is not supported.

@@ -43,7 +43,7 @@ Nothing in this document was tested on real hardware.
 | A protected analog input | J7 pin 1 (PA6) | pull-up, filter and clamp are fitted, the ADC samples it all day and nobody looks |
 | 1280 bytes of phone-writable NFC memory | U11, antenna on J11 | the firmware opens this area for NFC at every boot and never uses it; you only add a coil |
 
-Small change: PB3 on J21 pin 5 is a free GPIO as well.
+Need one more pin? **PB3** is a free GPIO too. It hides on the debug connector: J21 pin 5, silk `SWO`.
 
 **What kills the board**
 
@@ -144,12 +144,24 @@ label and the plastic peg are at the pin 10 end.
 
 | Function | Pin 1, PE0 | Pin 2, PB5 | Pin 3, PB6 | Pin 4, PB7 |
 |---|---|---|---|---|
-| GPIO, open drain, interrupt | EXTI0, own vector, line free | EXTI5, line free | EXTI6, line free | EXTI7, line free |
+| GPIO, in and out | yes | yes | yes | yes |
+| Interrupt | EXTI0, own vector, line free | EXTI5, line free | EXTI6, line free | EXTI7, line free |
 | UART | none | none | USART1_TX (AF7) | USART1_RX (AF7) |
 | PWM | none (TIM4_ETR input only [M]) | TIM3_CH2 (AF2) | TIM4_CH1 (AF2) | TIM4_CH2 (AF2) |
 | SPI | none | SPI1_MOSI (AF5), SPI3_MOSI (AF6) | none | none |
 | CAN | none | CAN2_RX (AF9) | CAN2_TX (AF9) | none |
 | I2C | none | none | I2C1_SCL (AF4), see below | I2C1_SDA (AF4), see below |
+
+**What a GPIO can be set to** (true for every GPIO of the MCU, so it is not in the table). Two different things, easy to mix up
+after the third beer:
+
+| Pin is an | You choose | Meaning |
+|---|---|---|
+| **input** | floating, pull-up or pull-down | who decides when nobody drives the wire: nobody / it goes to 3.3 V / it goes to GND. The internal resistor is about 40k [M] |
+| **output** | push-pull or **open drain** | push-pull drives both 3.3 V and GND. Open drain only pulls to GND and otherwise lets go, somebody else has to pull the wire up |
+
+So "does it float, or go up, or down" is the *pull* setting of an input. Open drain is a type of *output*, good for wires shared by more
+chips. During reset and until the firmware starts, all four pins are **floating inputs**.
 
 - **TIM3** also runs the heaters at 20 Hz. PB5 can have its own duty cycle, never its own frequency.
 - **TIM4** is idle on the MINI (`hw_tim4_init()` is called only with `HAS_PUPPIES`): any frequency you like on
@@ -429,111 +441,133 @@ U10, STM32F407VGT6, all 100 pins. "Not configured" means that no 9.2.0 source fi
 | Group | Pins |
 |---|---|
 | Unused and on a connector | PE0, PB5, PB6, PB7 (J23.1 to J23.4), PA6 (J7.1, analog), PB3 (J21.5), PA10 (J2.4, through 1k) |
-| Unused and **not routed anywhere** | PC14, PC15, PE7. No copper at all, forget them |
+| Unused and **not routed anywhere** | PC14, PC15, PE7. No copper, only a leg of the chip: [battlefield pins](#battlefield-pins) |
 | Wired to something, ignored by the firmware | PE4, PE8, PB2, PD6, PA9, PA3 |
+
+"Reachable at" is `connector.pin (what is printed next to it)`. J2, J10, J20 and J23 and the chips have only their number on the board, there the
+bracket says what it is. Most of the names are printed on the **back** of the board; `RESET`, `HEATER`, `HEAT BED`, `USB OVER.` and the pin names
+of J21 are on the front.
 
 | # | Pin | Net | Firmware 9.2.0 | Reachable at | Free? |
 |---|---|---|---|---|---|
-| 1 | PE2 | `/CPU/PE2_X-Diag` | `xDiag`, sensorless homing/crash, EXTI2 | U7 only | used |
-| 2 | PE3 | `/CPU/PE3_Z-Diag` | `zDiag`, EXTI3 | U6 only | used |
-| 3 | PE4 | `/CPU/PE4_USB-HS-OVERCURRENT` | set to input, never read (USB switch fault) | U12.3, LED D17 | routed, ignored by the firmware |
-| 4 | PE5 | `/CPU/PE5_USB-HS-PWR-EN` | `hsUSBEnable`, low = USB-A power on | U12.4 | used |
-| 5 | PE6 | `/PERIPHERALS/ESP-GPIO0` | ESP GPIO0, output high | J10.3 | used |
+| 1 | PE2 | `/CPU/PE2_X-Diag` | `xDiag`, sensorless homing/crash, EXTI2 | U7 (driver X) only | used |
+| 2 | PE3 | `/CPU/PE3_Z-Diag` | `zDiag`, EXTI3 | U6 (driver Z) only | used |
+| 3 | PE4 | `/CPU/PE4_USB-HS-OVERCURRENT` | set to input, never read (USB switch fault) | U12.3 (USB-A power switch), LED D17 (USB OVER.) | routed, ignored by the firmware |
+| 4 | PE5 | `/CPU/PE5_USB-HS-PWR-EN` | `hsUSBEnable`, low = USB-A power on | U12.4 (USB-A power switch) | used |
+| 5 | PE6 | `/PERIPHERALS/ESP-GPIO0` | ESP GPIO0, output high | J10.3 (ESP Wi-Fi) | used |
 | 6 | VBAT | `+3V3` | backup supply, on +3V3 | - | power |
-| 7 | PC13 | `/PERIPHERALS/ESP-RST` | ESP reset, output. 3 mA max | J10.4 | used |
-| 8 | PC14 | `Net-(U10-Pad8)` | nothing | nowhere, no copper | unused, NOT ROUTED |
-| 9 | PC15 | `Net-(U10-Pad9)` | nothing | nowhere, no copper | unused, NOT ROUTED |
+| 7 | PC13 | `/PERIPHERALS/ESP-RST` | ESP reset, output. 3 mA max | J10.4 (ESP Wi-Fi) | used |
+| 8 | PC14 | `Net-(U10-Pad8)` | nothing | leg of U10 only, [see below](#battlefield-pins) | unused, NOT ROUTED |
+| 9 | PC15 | `Net-(U10-Pad9)` | nothing | leg of U10 only, [see below](#battlefield-pins) | unused, NOT ROUTED |
 | 10 | VSS | `GND` | ground | - | power |
 | 11 | VDD | `+3V3` | supply | - | power |
-| 12 | PH0 | `Net-(C105-Pad1)` | HSE crystal 12 MHz | Y2 | used |
-| 13 | PH1 | `Net-(C104-Pad1)` | HSE crystal 12 MHz | Y2 | used |
-| 14 | NRST | `/CPU/NRST` | reset | SW1, J21.4, J8.9 | used |
-| 15 | PC0 | `/CPU/PC0_THERM-0` | ADC1_IN10, nozzle thermistor | P3.1 | used |
-| 16 | PC1 | `/ETHERNET/ETH_RMII_MDC` | ETH MDC | PHY | used |
-| 17 | PC2 | `/PERIPHERALS/MISO2` | SPI2_MISO, display | J8.12 | used |
-| 18 | PC3 | `/PERIPHERALS/MOSI2` | SPI2_MOSI, display | J8.10 | used |
+| 12 | PH0 | `Net-(C105-Pad1)` | HSE crystal 12 MHz | Y2 (crystal) | used |
+| 13 | PH1 | `Net-(C104-Pad1)` | HSE crystal 12 MHz | Y2 (crystal) | used |
+| 14 | NRST | `/CPU/NRST` | reset | SW1 (RESET), J21.4 (SWD), J8.9 (LCD) | used |
+| 15 | PC0 | `/CPU/PC0_THERM-0` | ADC1_IN10, nozzle thermistor | P3.1 (TEMP HEATER) | used |
+| 16 | PC1 | `/ETHERNET/ETH_RMII_MDC` | ETH MDC | U1 (Ethernet PHY) | used |
+| 17 | PC2 | `/PERIPHERALS/MISO2` | SPI2_MISO, display | J8.12 (LCD) | used |
+| 18 | PC3 | `/PERIPHERALS/MOSI2` | SPI2_MOSI, display | J8.10 (LCD) | used |
 | 19 | VDD | `+3V3` | supply | - | power |
 | 20 | VSSA | `GND` | analog ground | - | power |
 | 21 | VREF+ | `/CPU/VREF+` | ADC reference, 0R to VDDA | - | power |
 | 22 | VDDA | `/CPU/VDDA` | analog supply, +3V3 via L47 | - | power |
-| 23 | PA0 | `/PERIPHERALS/LCD-BUZZER` | TIM2_CH1, buzzer | J8.14 | used |
-| 24 | PA1 | `/ETHERNET/ETH_RMII_REF_CLK` | ETH REF_CLK | PHY | used |
-| 25 | PA2 | `/ETHERNET/ETH_RMII_MDIO` | ETH MDIO | PHY | used |
+| 23 | PA0 | `/PERIPHERALS/LCD-BUZZER` | TIM2_CH1, buzzer | J8.14 (LCD) | used |
+| 24 | PA1 | `/ETHERNET/ETH_RMII_REF_CLK` | ETH REF_CLK | U1 (Ethernet PHY) | used |
+| 25 | PA2 | `/ETHERNET/ETH_RMII_MDIO` | ETH MDIO | U1 (Ethernet PHY) | used |
 | 26 | PA3 | `/POWER/BED_MON` | ADC1_IN3 `heatbed_U`: 24 V monitor, sampled, value never used | R78/R82 divider | routed, ignored by the firmware |
 | 27 | VSS | `GND` | ground | - | power |
 | 28 | VDD | `+3V3` | supply | - | power |
-| 29 | PA4 | `/CPU/PA4_THERM-1` | ADC1_IN4, bed thermistor. Not 5 V tolerant | P4.1 | used |
+| 29 | PA4 | `/CPU/PA4_THERM-1` | ADC1_IN4, bed thermistor. Not 5 V tolerant | P4.1 (TEMP BED) | used |
 | 30 | PA5 | `/CPU/PA5_THERM-2` | ADC1_IN5, board temperature (TH1). Not 5 V tolerant | TH1, on board | used |
-| 31 | PA6 | `/CPU/PA6_THERM-PINDA` | ADC1_IN6 `pinda_T`: sampled, value never used | J7.1 | **FREE** (analog) |
-| 32 | PA7 | `/ETHERNET/ETH_RMII_CRS_DV` | ETH CRS_DV | PHY | used |
-| 33 | PC4 | `/ETHERNET/ETH_RMII_RXD0` | ETH RXD0 | PHY | used |
-| 34 | PC5 | `/ETHERNET/ETH_RMII_RXD1` | ETH RXD1 | PHY | used |
-| 35 | PB0 | `/LEVEL_CONVERTER/BED-HEAT` | TIM3_CH3, bed heater | P6.1 via U5, Q4 | used |
-| 36 | PB1 | `/LEVEL_CONVERTER/HEAT-0` | TIM3_CH4, nozzle heater | P5.1 via U5, Q3 | used |
+| 31 | PA6 | `/CPU/PA6_THERM-PINDA` | ADC1_IN6 `pinda_T`: sampled, value never used | J7.1 (ZMIN) | **FREE** (analog) |
+| 32 | PA7 | `/ETHERNET/ETH_RMII_CRS_DV` | ETH CRS_DV | U1 (Ethernet PHY) | used |
+| 33 | PC4 | `/ETHERNET/ETH_RMII_RXD0` | ETH RXD0 | U1 (Ethernet PHY) | used |
+| 34 | PC5 | `/ETHERNET/ETH_RMII_RXD1` | ETH RXD1 | U1 (Ethernet PHY) | used |
+| 35 | PB0 | `/LEVEL_CONVERTER/BED-HEAT` | TIM3_CH3, bed heater | P6.1 (HEAT BED) via U5, Q4 | used |
+| 36 | PB1 | `/LEVEL_CONVERTER/HEAT-0` | TIM3_CH4, nozzle heater | P5.1 (HEATER) via U5, Q3 | used |
 | 37 | PB2 | `Net-(R80-Pad2)` | not configured. BOOT1 strap, 4k7 to GND | R80 pad only | routed, ignored by the firmware |
-| 38 | PE7 | `Net-(U10-Pad38)` | nothing | nowhere, no copper | unused, NOT ROUTED |
-| 39 | PE8 | `/ETHERNET/EPHY_RST` | not configured: the PHY reset line is never driven | U1.15 | routed, ignored by the firmware |
-| 40 | PE9 | `/LEVEL_CONVERTER/FAN-1` | `fanHeatBreakPwm`, software PWM | P2.1 via U5, Q2 | used |
-| 41 | PE10 | `/FANS/FAN-0-TACH` | `fanPrintTach` | P1.3 | used |
-| 42 | PE11 | `/LEVEL_CONVERTER/FAN-0` | `fanPrintPwm`, software PWM | P1.1 via U5, Q1 | used |
-| 43 | PE12 | `/PERIPHERALS/LCD-SW1` | `jogWheelENC`, knob button | J8.3 | used |
-| 44 | PE13 | `/PERIPHERALS/LCD-SW3` | `jogWheelEN2`, knob | J8.7 | used |
-| 45 | PE14 | `/FANS/FAN-1-TACH` | `fanHeatBreakTach` | P2.3 | used |
-| 46 | PE15 | `/PERIPHERALS/LCD-SW2` | `jogWheelEN1`, knob | J8.5 | used |
-| 47 | PB10 | `/CPU/PB10_SCK2` | SPI2_SCK, display | J8.8 | used |
-| 48 | PB11 | `/ETHERNET/ETH_RMII_TX_EN` | ETH TX_EN | PHY | used |
+| 38 | PE7 | `Net-(U10-Pad38)` | nothing | leg of U10 only, [see below](#battlefield-pins) | unused, NOT ROUTED |
+| 39 | PE8 | `/ETHERNET/EPHY_RST` | not configured: the PHY reset line is never driven | U1.15 (Ethernet PHY) | routed, ignored by the firmware |
+| 40 | PE9 | `/LEVEL_CONVERTER/FAN-1` | `fanHeatBreakPwm`, software PWM | P2.1 (FAN HEATER) via U5, Q2 | used |
+| 41 | PE10 | `/FANS/FAN-0-TACH` | `fanPrintTach` | P1.3 (FAN MODEL) | used |
+| 42 | PE11 | `/LEVEL_CONVERTER/FAN-0` | `fanPrintPwm`, software PWM | P1.1 (FAN MODEL) via U5, Q1 | used |
+| 43 | PE12 | `/PERIPHERALS/LCD-SW1` | `jogWheelENC`, knob button | J8.3 (LCD) | used |
+| 44 | PE13 | `/PERIPHERALS/LCD-SW3` | `jogWheelEN2`, knob | J8.7 (LCD) | used |
+| 45 | PE14 | `/FANS/FAN-1-TACH` | `fanHeatBreakTach` | P2.3 (FAN HEATER) | used |
+| 46 | PE15 | `/PERIPHERALS/LCD-SW2` | `jogWheelEN1`, knob | J8.5 (LCD) | used |
+| 47 | PB10 | `/CPU/PB10_SCK2` | SPI2_SCK, display | J8.8 (LCD) | used |
+| 48 | PB11 | `/ETHERNET/ETH_RMII_TX_EN` | ETH TX_EN | U1 (Ethernet PHY) | used |
 | 49 | VCAP1 | `Net-(C106-Pad1)` | core regulator capacitor | - | power |
 | 50 | VDD | `+3V3` | supply | - | power |
-| 51 | PB12 | `/ETHERNET/ETH_RMII_TXD0` | ETH TXD0 | PHY | used |
-| 52 | PB13 | `/ETHERNET/ETH_RMII_TXD1` | ETH TXD1 | PHY | used |
-| 53 | PB14 | `USB-HS_N` | USB host D- | J20.2 | used |
-| 54 | PB15 | `USB-HS_P` | USB host D+ | J20.3 | used |
-| 55 | PD8 | `/Trinamic driver/E-DIR` | `e0Dir` | U8 | used |
-| 56 | PD9 | `/Trinamic driver/E-Step` | `e0Step` | U8 | used |
-| 57 | PD10 | `/Trinamic driver/E-EN` | `e0Enable` | U8 | used |
-| 58 | PD11 | `/PERIPHERALS/LCD-RS` | `displayRs` | J8.6 | used |
-| 59 | PD12 | `/CPU/PD12_Y-DIR` | `yDir` | U9 | used |
-| 60 | PD13 | `/CPU/PD13_Y-STEP` | `yStep` | U9 | used |
-| 61 | PD14 | `/CPU/PD14_Y-EN` | `yEnable` | U9 | used |
-| 62 | PD15 | `/CPU/PD15_Z-DIR` | `zDir` | U6 | used |
-| 63 | PC6 | `/PERIPHERALS/ESP-Rx` | USART6_TX, ESP | J10.1 | used |
-| 64 | PC7 | `/PERIPHERALS/ESP-Tx` | USART6_RX, ESP | J10.8 | used |
-| 65 | PC8 | `/PERIPHERALS/LCD-RST` | `displayRst` | J8.4 | used |
-| 66 | PC9 | `/PERIPHERALS/LCD-CS` | `displayCs` | J8.2 | used |
-| 67 | PA8 | `/CPU/PA8_Z-MIN` | `zMin`, Z probe, EXTI8 | J7.2 | used |
-| 68 | PA9 | `/CPU/PA9_USB-FS-VBUS` | `fsVBUSSens`: set to input, never read | J2.1 via 2k/1k | routed, ignored by the firmware |
-| 69 | PA10 | `/CPU/PA10_USB-FS-ID` | not configured (USB ID) | J2.4 via 1k + ferrite | **FREE** (awkward) |
-| 70 | PA11 | `USB-FS_N` | USB device D- | J2.2 | used |
-| 71 | PA12 | `USB-FS_P` | USB device D+ | J2.3 | used |
-| 72 | PA13 | `/CPU/SWDIO` | SWDIO | J21.3, GND via appendix | debug |
+| 51 | PB12 | `/ETHERNET/ETH_RMII_TXD0` | ETH TXD0 | U1 (Ethernet PHY) | used |
+| 52 | PB13 | `/ETHERNET/ETH_RMII_TXD1` | ETH TXD1 | U1 (Ethernet PHY) | used |
+| 53 | PB14 | `USB-HS_N` | USB host D- | J20.2 (USB-A) | used |
+| 54 | PB15 | `USB-HS_P` | USB host D+ | J20.3 (USB-A) | used |
+| 55 | PD8 | `/Trinamic driver/E-DIR` | `e0Dir` | U8 (driver Y) | used |
+| 56 | PD9 | `/Trinamic driver/E-Step` | `e0Step` | U8 (driver Y) | used |
+| 57 | PD10 | `/Trinamic driver/E-EN` | `e0Enable` | U8 (driver Y) | used |
+| 58 | PD11 | `/PERIPHERALS/LCD-RS` | `displayRs` | J8.6 (LCD) | used |
+| 59 | PD12 | `/CPU/PD12_Y-DIR` | `yDir` | U9 (driver E) | used |
+| 60 | PD13 | `/CPU/PD13_Y-STEP` | `yStep` | U9 (driver E) | used |
+| 61 | PD14 | `/CPU/PD14_Y-EN` | `yEnable` | U9 (driver E) | used |
+| 62 | PD15 | `/CPU/PD15_Z-DIR` | `zDir` | U6 (driver Z) | used |
+| 63 | PC6 | `/PERIPHERALS/ESP-Rx` | USART6_TX, ESP | J10.1 (ESP Wi-Fi) | used |
+| 64 | PC7 | `/PERIPHERALS/ESP-Tx` | USART6_RX, ESP | J10.8 (ESP Wi-Fi) | used |
+| 65 | PC8 | `/PERIPHERALS/LCD-RST` | `displayRst` | J8.4 (LCD) | used |
+| 66 | PC9 | `/PERIPHERALS/LCD-CS` | `displayCs` | J8.2 (LCD) | used |
+| 67 | PA8 | `/CPU/PA8_Z-MIN` | `zMin`, Z probe, EXTI8 | J7.2 (ZMIN) | used |
+| 68 | PA9 | `/CPU/PA9_USB-FS-VBUS` | `fsVBUSSens`: set to input, never read | J2.1 (micro USB) via 2k/1k | routed, ignored by the firmware |
+| 69 | PA10 | `/CPU/PA10_USB-FS-ID` | not configured (USB ID) | J2.4 (micro USB) via 1k + ferrite | **FREE** (awkward) |
+| 70 | PA11 | `USB-FS_N` | USB device D- | J2.2 (micro USB) | used |
+| 71 | PA12 | `USB-FS_P` | USB device D+ | J2.3 (micro USB) | used |
+| 72 | PA13 | `/CPU/SWDIO` | SWDIO | J21.3 (SWD), GND via appendix | debug |
 | 73 | VCAP2 | `Net-(C107-Pad1)` | core regulator capacitor | - | power |
 | 74 | VSS | `GND` | ground | - | power |
 | 75 | VDD | `+3V3` | supply | - | power |
-| 76 | PA14 | `/CPU/SWCLK` | SWCLK | J21.1 | debug |
-| 77 | PA15 | `/Trinamic driver/E-Diag` | `e0Diag` | U8 only | used |
+| 76 | PA14 | `/CPU/SWCLK` | SWCLK | J21.1 (SWD) | debug |
+| 77 | PA15 | `/Trinamic driver/E-Diag` | `e0Diag` | U8 (driver Y) only | used |
 | 78 | PC10 | `/CPU/PC10_SCK` | SPI3_SCK, flash U2 | on board | used |
 | 79 | PC11 | `/FLASH/MISO` | SPI3_MISO, flash U2 | on board | used |
 | 80 | PC12 | `/FLASH/MOSI` | SPI3_MOSI, flash U2 | on board | used |
-| 81 | PD0 | `/CPU/PD0_X-DIR` | `xDir` | U7 | used |
-| 82 | PD1 | `/CPU/PD1_X-STEP` | `xStep` | U7 | used |
-| 83 | PD2 | `/CPU/PD2_Z-EN` | `zEnable` | U6 | used |
-| 84 | PD3 | `/CPU/PD3_X-EN` | `xEnable` | U7 | used |
-| 85 | PD4 | `/CPU/PD4_Z-STEP` | `zStep` | U6 | used |
-| 86 | PD5 | `Net-(R64-Pad2)` | USART2 half duplex, open drain, TMC2209 bus, via R64 1k | U6 to U9 | used |
-| 87 | PD6 | `/Trinamic driver/MOT-UART` | not configured ("no longer used"), sits on the TMC bus | U6 to U9 | routed, ignored by the firmware |
-| 88 | PD7 | `/FLASH/FLASH-CSN` | `extFlashCs` | U2 | used |
-| 89 | PB3 | `/CPU/SWO` | not configured (SWO trace pin) | J21.5 | **FREE** |
-| 90 | PB4 | `/PERIPHERALS/FILAMENT_SENSOR` | `fSensor`, filament sensor | J9.2 | used |
-| 91 | PB5 | `/CPU/PB5` | `WP2_Pin`: floating input, never read | J23.2 | **FREE** |
-| 92 | PB6 | `/CPU/TX_1` | nothing starts USART1 | J23.3 | **FREE** |
-| 93 | PB7 | `/CPU/RX_1` | nothing starts USART1 | J23.4 | **FREE** |
-| 94 | BOOT0 | `/CPU/BOOT0` | boot strap | J1.2 via 4k7, GND via appendix | strap |
-| 95 | PB8 | `/CPU/PB8_SCL` | I2C1_SCL, config EEPROM | J23.5 | used, keep off |
-| 96 | PB9 | `/CPU/PB9_SDA` | I2C1_SDA, config EEPROM | J23.6 | used, keep off |
-| 97 | PE0 | `/CPU/PE0` | `WP1_Pin`: floating input, never read | J23.1 | **FREE** |
-| 98 | PE1 | `/CPU/PE1_Y-Diag` | `yDiag`, EXTI1 | U9 only | used |
+| 81 | PD0 | `/CPU/PD0_X-DIR` | `xDir` | U7 (driver X) | used |
+| 82 | PD1 | `/CPU/PD1_X-STEP` | `xStep` | U7 (driver X) | used |
+| 83 | PD2 | `/CPU/PD2_Z-EN` | `zEnable` | U6 (driver Z) | used |
+| 84 | PD3 | `/CPU/PD3_X-EN` | `xEnable` | U7 (driver X) | used |
+| 85 | PD4 | `/CPU/PD4_Z-STEP` | `zStep` | U6 (driver Z) | used |
+| 86 | PD5 | `Net-(R64-Pad2)` | USART2 half duplex, open drain, TMC2209 bus, via R64 1k | U6 to U9 (all four drivers) | used |
+| 87 | PD6 | `/Trinamic driver/MOT-UART` | not configured ("no longer used"), sits on the TMC bus | U6 to U9 (all four drivers) | routed, ignored by the firmware |
+| 88 | PD7 | `/FLASH/FLASH-CSN` | `extFlashCs` | U2 (8 MB flash) | used |
+| 89 | PB3 | `/CPU/SWO` | not configured (SWO trace pin) | J21.5 (SWD) | **FREE** |
+| 90 | PB4 | `/PERIPHERALS/FILAMENT_SENSOR` | `fSensor`, filament sensor | J9.2 (FILAMENT SENSOR) | used |
+| 91 | PB5 | `/CPU/PB5` | `WP2_Pin`: floating input, never read | J23.2 (free I/O) | **FREE** |
+| 92 | PB6 | `/CPU/TX_1` | nothing starts USART1 | J23.3 (free I/O) | **FREE** |
+| 93 | PB7 | `/CPU/RX_1` | nothing starts USART1 | J23.4 (free I/O) | **FREE** |
+| 94 | BOOT0 | `/CPU/BOOT0` | boot strap | J1.2 (BOOT 0) via 4k7, GND via appendix | strap |
+| 95 | PB8 | `/CPU/PB8_SCL` | I2C1_SCL, config EEPROM | J23.5 (free I/O) | used, keep off |
+| 96 | PB9 | `/CPU/PB9_SDA` | I2C1_SDA, config EEPROM | J23.6 (free I/O) | used, keep off |
+| 97 | PE0 | `/CPU/PE0` | `WP1_Pin`: floating input, never read | J23.1 (free I/O) | **FREE** |
+| 98 | PE1 | `/CPU/PE1_Y-Diag` | `yDiag`, EXTI1 | U9 (driver E) only | used |
 | 99 | VSS | `GND` | ground | - | power |
 | 100 | VDD | `+3V3` | supply | - | power |
+
+### Battlefield pins
+
+PC14, PC15 and PE7 have no copper, but they have a leg. In need, in the field, with a microscope and a steady hand (so before the first beer, not
+after), a thin enamelled wire goes on the leg of U10. LQFP100, 0.5 mm pitch, count from the dot at pin 1. Glue the wire down right away, the leg
+is weaker than your ambitions.
+
+| Pin | Leg | Input, interrupt | Output | Special functions | Watch out |
+|---|---|---|---|---|---|
+| **PE7** | 38 | yes, EXTI7 | full strength, like J23 | TIM1_ETR, FSMC_D4 [M], useless here | the best of the three. EXTI7 is shared with PB7 (J23.4), only one of them can have the interrupt |
+| **PC14** | 8 | yes, EXTI14 | **weak**: sinks 3 mA at most, up to 2 MHz, 30 pF [D] | OSC32_IN, 32.768 kHz crystal for a clock that survives power-off | it can pull a wire to GND, it must not feed anything: a LED between the pin and GND is forbidden [D] |
+| **PC15** | 9 | yes, EXTI15 | weak, the same limits [D] | OSC32_OUT | EXTI15 collides with PA15, the diagnostics of the E motor, if that ever gets an interrupt |
+
+- None of them has an ADC, a UART, SPI, I2C or PWM. Slow software protocols work: a button, a DHT sensor, a transistor, a bit-banged bus.
+- PC14 and PC15 are neighbours on legs 8 and 9, so one slip makes them one pin.
+- PC14 + PC15 with a crystal and VBAT would give a real-time clock. VBAT is tied to +3V3 on this board, so it dies with the power anyway.
+
+Easier victims than a chip leg, because a pad or a part is there: **PB2** (pad of R80, 4k7 to GND, it is BOOT1), **PE4** (LED D17 `USB OVER.`).
 
 **Timers on the MINI**
 
@@ -621,7 +655,7 @@ What stock G-code can move on this board:
 
 ## 7. Analog inputs
 
-Five channels, and two of them are bored as hell.
+Five channels. Two of them only hang there, like the Brno dragon under the ceiling of the old town hall.
 
 ADC1, 12 bit, 3.3 V reference (VREF+ = VDDA = +3V3 behind ferrite L47), circular DMA (`peripherals.cpp`, `adc.hpp`).
 
@@ -683,18 +717,46 @@ The config store holds calibration and, in plain form, the **Wi-Fi password, the
 | Energy harvesting | not without soldering to pin 1 of a 0.65 mm pitch chip. Expect milliamps: ST measured about 3 V at 0.7 to 2.7 mA [D] |
 | Own firmware reads what the phone wrote | easy: `st25dv64k_user_read_bytes(0, ...)` |
 
+### Reading spools (OpenPrintTag)
+
+**The chip on the board cannot do it.** U11 is a *tag*, like the sticker on the spool. Two stickers have nothing to say to each other; one side has to be a *reader*.
+The Core One uses a separate board with its own processor for that (`HAS_ANFC` in the firmware), the MINI has neither the board nor the flash for its screens.
+
+OpenPrintTag is NFC-V, ISO 15693, designed around the ICODE SLIX2 chip [D]. The reader has to speak that:
+
+| Reader | ISO 15693 | Connects by |
+|---|---|---|
+| PN5180 module | yes [D] | SPI |
+| ST25R3916 | yes [D] | SPI |
+| PN532, the cheap red one | **no** [D] | - |
+| phone | most of them | - |
+
+Three ways to do it on a MINI, from the least hokna:
+
+| # | How | What it needs |
+|---|---|---|
+| 1 | Phone reads the spool, you pick the filament on the printer | nothing |
+| 2 | **Reader + small computer (Raspberry Pi, ESP32-S3 as USB host) on the micro-USB, J2.** It reads the tag and sends `M865 S"PETG" L2`: slot 3 now holds PETG | no change in the printer firmware, no pin of J23. Slots count from 0 |
+| 3 | Reader board on J23.2 (PB5), one-wire serial line to the printer | own code in the printer, about as much work as it sounds |
+
+Way 2 is the one for the MMU: five spools, one reader with five antennas or one antenna where you hold the spool before loading. The printer then stops
+asking `Wrong filament type` before a print, because it knows. Not built yet, only read in the source (`M865.cpp`).
+
 **Antenna:** the chip has 28.5 pF inside [D]. Resonance at 13.56 MHz then needs a coil of about
 1 / ((2 pi f)^2 C) = 4.8 uH, minus what the coax and C49 add. J11 fits a U.FL plug; its shell is AC0, not GND.
 
 **Safe way to use it**
 
 1. Scan with the printer **switched off**. The phone powers the chip.
-2. Never leave a phone or tag reader on the antenna while the printer runs. RF and I2C share one memory; the chip can refuse
-   I2C while it serves RF [M], and after three failed tries the firmware ends with a red screen. Printers that use NFC
-   switch the RF side off when it is not needed; the MINI never does.
+2. With the **stock firmware**, do not leave a phone lying on the antenna during a print. RF and I2C share one memory; the chip can refuse
+   I2C while it serves RF [M], and after three failed tries in a row the firmware ends with a red screen. A short tap is a matter of milliseconds.
 3. Write only below 0x0500.
 
-**Never write**
+**So is NFC on the MINI good for nothing?** No. The chip is the same as in the MK4 and Core One, the MINI only has no antenna and the firmware ignores the
+radio side. With own firmware the collision is solved in software: keep RF switched off (register `RF_MNGT`), switch it on only when a menu asks for a phone. The
+warning above is for people who solder a coil to a stock printer and leave a phone on it overnight.
+
+**Never write** (this is about your own code and I2C, the radio cannot get there)
 
 - any address from 0x0500 up: that is the printer's configuration
 - the system configuration (0xAE), above all the area ends `ENDA1` to `ENDA3`, `RFA1SS` to `RFA3SS`, `I2CSS`, `LOCK_CFG`
@@ -805,4 +867,6 @@ everything with a coil, and a fuse on everything that takes 24 V. It costs less 
 - J23: [Molex 55932-1010](https://www.molex.com/en-us/products/part-detail/559321010), [MicroClasp datasheet](https://www.molex.com/content/dam/molex/molex-dot-com/en_us/pdf/datasheets/987651-6111.pdf). SL header: [Molex 70543-0003](https://www.molex.com/en-us/products/part-detail/705430003)
 - FT pins of the STM32F407: [ST community, maximum voltage](https://community.st.com/stm32-mcus-products-25/stm32f407-mcu-maximum-voltage-input-135643), [positive injection](https://community.st.com/stm32-mcus-products-25/positive-injection-on-ft-pin-of-unpowered-device-35935), [datasheet](https://www.cse.chalmers.se/edu/resources/mop/documents/STM32F407-Datasheet.pdf)
 - ST25DV64K: [datasheet](https://www.st.com/resource/en/datasheet/st25dv64k.pdf?download=true), [default passwords](https://community.st.com/st25-nfc-rfid-tags-and-readers-54/st25dv-i2c-rf-access-rights-and-passwords-169278), [energy harvesting, AN4913](https://www.st.com.cn/resource/zh/application_note/an4913-energy-harvesting-delivery-impact-on-st25dvi2c-series-behaviour-during-rf-communication-stmicroelectronics.pdf)
+- PC14, PC15: [STM32F407 datasheet, copy at Chalmers](https://www.cse.chalmers.se/edu/resources/mop/documents/STM32F407-Datasheet.pdf), [ST community, power switch](https://community.st.com/stm32-mcus-boards-and-hardware-tools-26/don-t-drive-leds-from-these-pins-pc13-pc14-and-pc15-are-supplied-through-the-power-switch-what-does-this-power-switch-really-do-32500)
+- OpenPrintTag: [chip, Prusa forum](https://forum.prusa3d.com/forum/openprinttag/nfc-chip-in-prusa-openprinttag); readers: [PN5180, NXP](https://nxp.com/products/PN5180), [comparison with PN532 and ST25R3916, Elechouse](https://www.elechouse.com/docs/pn5180/)
 - Power: [LM25011](https://www.ti.com/product/LM25011), [NCP1117](https://www.mouser.com/pdfDocs/NCP1117-D.pdf), [STMPS2141](https://www.st.com/en/switches-and-multiplexers/stmps2141.html), [Prusa PSU 24 V 150 W](https://www.prusa3d.com/en/product/external-psu-24v-150w)

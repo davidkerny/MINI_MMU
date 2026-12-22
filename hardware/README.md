@@ -20,7 +20,7 @@ Wiring and pinouts of the cables: [docs/WIRING.md](../docs/WIRING.md).
 |---|---|---|
 | printer → MMU | U1 74AHCT125 at 5 V | 3.3 V is a valid high for AHCT inputs. The output drives RESET with a full 5 V edge, which the MMU needs, its reset input is AC-coupled |
 | MMU → printer | U2 74LVC1G17 at 3.3 V **from the printer** | input takes 5 V. With the printer off the chip is off as well and lets nothing through to the processor |
-| idle levels | R1, R2, R7 | reset and both UART lines rest high also when the other side is dead, so the MMU does not restart when the printer boots |
+| idle levels | R1, R2, R7 | the processor lets its pins float until the firmware runs, the pull-ups hold reset and TX high meanwhile. With the printer off both lines go low: the MMU restarts once and then waits |
 | input | J2, F1, D1, D2 | resettable fuse 2 A, reverse polarity, spikes from the motors |
 | 5 V | U3 XL1509-5.0, L1, D3, C3, C4 | good for 1 A and more, the MMU logic needs about 100 mA. Cheap as a rohlík |
 | LEDs | D4 red, D5 green | printer is on, MMU supply is on |
