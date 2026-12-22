@@ -17,7 +17,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | # | Test | Result |
 |---|---|---|
 | 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 39 passed |
-| 2 | Stock MINI build from our sources against the original 9.2.0 | the same size; the only differences are 27 shifted source line numbers in error reports and the build date. Measured before the last small menu change |
+| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 27 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
 | 5 | The same with the sensor in the extruder (10 mm) set in the menu | all three loads and both unloads without an error |
@@ -26,7 +26,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
 | 10 | Full print of the sliced file in the simulator | **not finished yet** |
-| 10b | A new print over a filament that is still loaded | fixed, unloads from the nozzle now; to be repeated with the final build |
+| 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `NO` | unloads from the nozzle, loads again, prints |
+| 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
 | 13 | The same, `DISABLE MMU` pressed | the printer asks for a filament to be loaded by hand and the print goes on |
