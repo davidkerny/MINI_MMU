@@ -18,9 +18,9 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 
 ## Next steps, in this order
 
-1. Sliced 3-colour print to the end in the simulator, then the same again over the filament left loaded.
-2. Sensor at 0 mm.
-3. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
+1. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
+2. The sensor at the gears: how to build it and make it adjustable (Q3 in [MEETINGS.md](MEETINGS.md)).
+3. Only then more tuning items for the menu, 9 KB of flash wait for them.
 
 ## Traps
 
@@ -28,4 +28,5 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 - "Snake" in the source is the calibration sequence, not a game.
 - J23 is one row of 10 pins, 2.0 mm. Pins 5 and 6 are the EEPROM of the printer, hands off.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
-- Simulator: one at a time. On a busy computer it loses the USB stick (`USB drive or file error`) and only a restart helps, a real printer would switch the stick off and on.
+- Simulator: always with `EXACT=1`, then several can run at once. Without it one at a time: on a busy computer it loses the USB stick
+  (`USB drive or file error`) and invents pulling between the MMU and the extruder.

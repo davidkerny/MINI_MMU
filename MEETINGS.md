@@ -77,3 +77,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   a while it came too late. Now the filament is out first, then the MMU gets the command.
 - **SH: count on a filament sensor that watches the feeding gears open**, like the classic MMU chimney. How to build it and make it adjustable: later.
   -> Q3, [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md) variant A, `Sensor-Gears` = 0.
+- **CEO: common situations tried out, not only the nice ones.** Plain MINI file, one colour, calibration, the whole MMU menu, all 44 errors, the end of the
+  spool, a power cut, the sensor at the gears with the MMU on and off. What did not work is fixed -> `CHANGELOG.md`, `docs/TEST_REPORT.md`

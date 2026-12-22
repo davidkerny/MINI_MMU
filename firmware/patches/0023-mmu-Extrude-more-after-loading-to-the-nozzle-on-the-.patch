@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:17:04 +0000
+Subject: [PATCH 23/23] mmu: Extrude more after loading to the nozzle on the
+ MINI
+
+3 mm were not enough to answer whether the color is correct and left no
+reserve for a slightly longer Bowden tube.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+index e2545f0d..7648c425 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+@@ -73,7 +73,7 @@ static constexpr float MMU2_EXTRUDER_HEATBREAK_LENGTH = 17.7f; // mm
+     #define MMU2_LOAD_TO_NOZZLE_SEQUENCE                                       \
+         {                                                                      \
+             { MMU2_EXTRUDER_HEATBREAK_LENGTH, MMU2_LOAD_TO_NOZZLE_FEED_RATE }, \
+-            { MMU2_EXTRUDER_NOZZLE_LENGTH + 40, 5.F }                          \
++            { MMU2_EXTRUDER_NOZZLE_LENGTH + 50, 5.F }                          \
+         }
+ #elif defined(USE_TRY_LOAD)
+     #ifndef UNITTEST

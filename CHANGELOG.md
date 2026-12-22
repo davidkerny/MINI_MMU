@@ -20,6 +20,9 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
   rest out of the tube at 3 mm/s, not at 80.
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
 - A plain MINI file printed with the MMU on, right after the power-on: the filament stopped 75 mm in front of the nozzle, the print would start with nothing.
+- **First layer calibration with the MMU.** The type of the filament chosen in the menu got lost, the printer had no temperature to print with and stood there.
+  The original firmware does the same.
+- `Load To Nozzle` pushes 14 mm out of the nozzle, 3 mm were too little to judge the colour.
 - After such a print the filament goes back to the MMU by itself. The printer used to ask for a temperature and wait.
 - A print sent from Prusa Connect with swapped slots is refused and Connect gets the reason. It used to print from the original slots.
 - MMU settings are greyed out while the MMU is off, they used to disappear silently.

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:56:58 +0000
-Subject: [PATCH 21/21] pause: Push the rest of the filament out of a Bowden
+Subject: [PATCH 21/23] pause: Push the rest of the filament out of a Bowden
  tube
 
 A sensor close to the gears reports the end of the spool when there is
@@ -16,8 +16,8 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
  src/marlin_stubs/include/pause_stubbed.hpp |  6 ++++
- src/marlin_stubs/pause/pause.cpp           | 38 +++++++++++++++++++++-
- 2 files changed, 43 insertions(+), 1 deletion(-)
+ src/marlin_stubs/pause/pause.cpp           | 35 ++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
 
 diff --git a/src/marlin_stubs/include/pause_stubbed.hpp b/src/marlin_stubs/include/pause_stubbed.hpp
 index 93185ea0..d87d08a0 100644
@@ -44,7 +44,7 @@ index 93185ea0..d87d08a0 100644
      uint8_t failed_purge_attempts = 0;
  #endif
 diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
-index 6b8f0551..ad90493f 100644
+index 6b8f0551..25314013 100644
 --- a/src/marlin_stubs/pause/pause.cpp
 +++ b/src/marlin_stubs/pause/pause.cpp
 @@ -687,6 +687,14 @@ void Pause::assist_insertion_process([[maybe_unused]] Response response) {
@@ -62,25 +62,23 @@ index 6b8f0551..ad90493f 100644
      setPhase(is_unstoppable() ? PhasesLoadUnload::LoadingToGears_unstoppable : PhasesLoadUnload::LoadingToGears_stoppable);
  
      const auto result = do_e_move_notify_progress_coldextrude(
-@@ -769,8 +777,16 @@ void Pause::long_load_process([[maybe_unused]] Response response) {
+@@ -769,8 +777,15 @@ void Pause::long_load_process([[maybe_unused]] Response response) {
          planner.apply_settings(s);
      }
  
 +#if HAS_MMU2() && HAS_BOWDEN()
 +    const float load_length = settings.fast_load_length + (rest_in_tube ? settings.slow_load_length : 0);
 +    const auto load_feedrate = rest_in_tube ? standard_feedrates::Extruder::advanced_pause_purge : standard_feedrates::Extruder::filament_fast_load;
-+#else
-+    const float load_length = settings.fast_load_length;
-+    const auto load_feedrate = standard_feedrates::Extruder::filament_fast_load;
-+#endif
-+
-     auto move_e_progress = do_e_move_notify_progress_hotextrude(
--        settings.fast_load_length, standard_feedrates::extruder(standard_feedrates::Extruder::filament_fast_load, filament::get_type_to_load()), StopConditions::All);
++    auto move_e_progress = do_e_move_notify_progress_hotextrude(
 +        load_length, standard_feedrates::extruder(load_feedrate, filament::get_type_to_load()), StopConditions::All);
++#else
+     auto move_e_progress = do_e_move_notify_progress_hotextrude(
+         settings.fast_load_length, standard_feedrates::extruder(standard_feedrates::Extruder::filament_fast_load, filament::get_type_to_load()), StopConditions::All);
++#endif
  
      {
          auto s = planner.user_settings;
-@@ -797,6 +813,10 @@ void Pause::purge_process([[maybe_unused]] Response response) {
+@@ -797,6 +812,10 @@ void Pause::purge_process([[maybe_unused]] Response response) {
      // mark_filament_as_loaded must be idempotent
      mark_filament_as_loaded();
  
@@ -91,7 +89,7 @@ index 6b8f0551..ad90493f 100644
  #if HAS_NOZZLE_CLEANER()
      const bool purge_ok = nozzle_cleaner_purge_sequence();
  #else
-@@ -1278,10 +1298,26 @@ void Pause::unload_process([[maybe_unused]] Response response) {
+@@ -1278,10 +1297,26 @@ void Pause::unload_process([[maybe_unused]] Response response) {
      needs_cleaning = !auto_retract().can_cold_unload(settings.physical_tool()); // If we are retracted, we don't need to clean the nozzle
      #endif
  #endif

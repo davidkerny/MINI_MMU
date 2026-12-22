@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:17:04 +0000
+Subject: [PATCH 22/23] pause: Keep the filament type chosen for an MMU slot
+
+Loading to the nozzle takes the type from the slot, so the type chosen
+in the menu got lost. The first layer calibration then had no
+temperature to print with.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/marlin_stubs/pause/pause.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
+index 25314013..cf83783e 100644
+--- a/src/marlin_stubs/pause/pause.cpp
++++ b/src/marlin_stubs/pause/pause.cpp
+@@ -959,6 +959,11 @@ void Pause::color_correct_ask_process(Response response) {
+ 
+ void Pause::mmu_load_start_process([[maybe_unused]] Response response) {
+     if (load_type == LoadType::load) {
++        // The MMU takes the type of the filament from its slot, store what the user has just chosen
++        if (filament::get_type_to_load() != FilamentType::none) {
++            mark_filament_as_loaded();
++        }
++
+         if (!MMU2::mmu2.load_filament_to_nozzle(settings.virtual_tool().to_raw())) {
+             // TODO tell user that he has already loaded filament if he really wants to continue
+             // TODO check fsensor .. how should I behave if filament is not detected ???

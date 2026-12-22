@@ -18,10 +18,11 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 |---|---|---|
 | 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 40 passed, also in 325 random orders |
 | 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed, the tests of the other printers as well |
-| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 27 shifted source line numbers in error reports, the date and the hash of the commit |
+| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 30 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
 | 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
+| 3d | First layer calibration, MMU **on**, nothing loaded | loads slot 1, prints the pattern, finished. The heater test before it was skipped, the simulated bed heats too slowly |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
 | 5 | The same with the sensor in the extruder (10 mm) set in the menu | all three loads and both unloads without an error |
 | 5b | Sensor right at the gears (0 mm) | loads T0 → T1 → T4 without an error, every load proved by a pull back |
@@ -33,9 +34,11 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
 | 7b | All 44 errors of the MMU, one after another | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
+| 7c | The whole `Filament MMU` menu: preload, load, load again, unload, eject, cut, and `Loading Test` | each does what it says |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours | **finished, 100 %**, 21 unloads and 22 loads, not a single MMU error, everything back in the MMU at the end |
+| 10a | The same file with the sensor at the gears (0 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
 | 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |
@@ -51,10 +54,10 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there |
 | 20 | Memory after all that, MMU + Connect + PrusaLink | at least 3.0 KB of the stack of the print task and 20 KB of the heap never used |
 
-**Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), 6 toolchanges, sensor at 165 and 0 mm:
+**Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), 24 toolchanges, sensor at 165 and 0 mm:
 
-- while both hold the filament, they differ by **0.4 mm at most** at the moment the idler lets go
-- every toolchange ends with the tip **75 mm from the nozzle, ±1.5 mm**, exactly where the slicer expects it
+- while both hold the filament, they differ by **0.9 mm at most** at the moment the idler lets go
+- every toolchange ends with the tip **74 to 77 mm from the nozzle**, the slicer expects 75
 
 A simulated filament does not grind, does not bend and the tube has no play. **Watch this first on the real thing.**
 

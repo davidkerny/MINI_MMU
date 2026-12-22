@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:46:31 +0000
-Subject: [PATCH 19/21] mmu: Unload after a plain print without asking
+Subject: [PATCH 19/23] mmu: Unload after a plain print without asking
 
 The type of the filament is not stored when the printer loads it by
 itself for a G-code without toolchanges, so the unload at the end of the
