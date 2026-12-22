@@ -15,6 +15,7 @@
 #include <fcntl.h>
 #include <string>
 #include <sys/socket.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/un.h>
 #include <time.h>
@@ -61,7 +62,12 @@ double fsensor_x = finda_x + 420;
 double gears_x = 0; ///< extruder gears
 double nozzle_x = 0;
 
+const int64_t *shared_clock = nullptr; ///< time of the simulator [ns]
+
 double now_s() {
+    if (shared_clock) {
+        return __atomic_load_n(shared_clock, __ATOMIC_RELAXED) * 1e-9;
+    }
     timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return t.tv_sec + t.tv_nsec * 1e-9;
@@ -626,6 +632,12 @@ int main(int argc, char **argv) {
             uart_log_path = v;
         } else if (a == "--control") {
             control_path = v;
+        } else if (a == "--clock") {
+            int fd;
+            while ((fd = open(v, O_RDONLY | O_CLOEXEC)) < 0 || lseek(fd, 0, SEEK_END) < off_t(sizeof(int64_t))) {
+                usleep(100'000);
+            }
+            shared_clock = static_cast<const int64_t *>(mmap(nullptr, sizeof(int64_t), PROT_READ, MAP_SHARED, fd, 0));
         } else if (a == "--ptfe") {
             ptfe = atof(v);
         } else if (a == "--sensor-to-gears") {

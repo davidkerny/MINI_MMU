@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  | 16 +++-
  .../src/feature/prusa/MMU2/protocol_logic.cpp | 43 ++++++++-
  .../src/feature/prusa/MMU2/protocol_logic.h   | 33 +++++++
- src/common/marlin_server.cpp                  |  4 +-
+ src/common/marlin_server.cpp                  |  9 +-
  .../filament_sensors_handler.cpp              |  3 +-
  src/gui/MItem_mmu.cpp                         | 12 ++-
  src/gui/MItem_mmu.hpp                         |  3 +
@@ -33,7 +33,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../variants/bowden/option/has_mmu2_tuning.h  | 11 +++
  .../MMU2/variants/direct/option/has_bowden.h  | 11 +++
  .../variants/direct/option/has_mmu2_tuning.h  | 11 +++
- 23 files changed, 451 insertions(+), 67 deletions(-)
+ 23 files changed, 456 insertions(+), 67 deletions(-)
  create mode 100644 tests/unit/lib/Marlin/MMU2/variants/bowden/option/has_bowden.h
  create mode 100644 tests/unit/lib/Marlin/MMU2/variants/bowden/option/has_mmu2_tuning.h
  create mode 100644 tests/unit/lib/Marlin/MMU2/variants/direct/option/has_bowden.h
@@ -524,7 +524,7 @@ index 1aef8a9f..14b20a2e 100644
  
      /// Top level split - calls the appropriate step based on current scope
 diff --git a/src/common/marlin_server.cpp b/src/common/marlin_server.cpp
-index b80a7152..1a439de1 100644
+index b80a7152..722a7a93 100644
 --- a/src/common/marlin_server.cpp
 +++ b/src/common/marlin_server.cpp
 @@ -72,6 +72,7 @@
@@ -535,12 +535,17 @@ index b80a7152..1a439de1 100644
  #if HAS_MMU2()
      #include "../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h"
  #endif
-@@ -2604,7 +2605,8 @@ static void _server_print_loop(void) {
+@@ -2604,7 +2605,13 @@ static void _server_print_loop(void) {
      #if HAS_NEXTRUDER()
                  enqueue_gcode("G1 E25 F1860"); // push filament into the nozzle - load distance from fsensor into nozzle tuned (hardcoded) for now
                  enqueue_gcode("G1 E35 F300"); // slowly push another 10mm (absolute E)
 -    #elif PRINTER_IS_PRUSA_MK3_5()
 +    #elif PRINTER_IS_PRUSA_MK3_5() || HAS_BOWDEN()
++        #if HAS_BOWDEN()
++                // The MINI believes to be at X180.4 after the power-on and G1 ignores everything outside of the print area
++                current_position.x = std::min<float>(current_position.x, X_MAX_POS);
++                sync_plan_position();
++        #endif
 +                // The toolchange itself takes care of the Bowden tube, there is the same distance left as on the MK3.5
                  enqueue_gcode("G1 E50 F1860"); // push filament into the nozzle - load distance from fsensor into nozzle tuned (hardcoded) for now
                  enqueue_gcode("G1 E62 F300"); // slowly push another 12mm (absolute E)

@@ -75,10 +75,20 @@ index 4d0ac03..593461e 100644
          timer_new_ms(QEMU_CLOCK_VIRTUAL,
              (QEMUTimerCB *)tmc2209_standstill_timer, s);
 diff --git a/hw/arm/prusa/prusa-mini.c b/hw/arm/prusa/prusa-mini.c
-index b023544..6102f7c 100644
+index b023544..8e49c2c 100644
 --- a/hw/arm/prusa/prusa-mini.c
 +++ b/hw/arm/prusa/prusa-mini.c
-@@ -71,6 +71,24 @@ static void prusa_mini_100_init(MachineState *machine)
+@@ -23,6 +23,9 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#include <sys/mman.h>
++#include "qemu/atomic.h"
++#include "qemu/timer.h"
+ #include "qapi/error.h"
+ #include "hw/boards.h"
+ #include "hw/sysbus.h"
+@@ -71,8 +74,52 @@ static void prusa_mini_100_init(MachineState *machine)
  }
  
  
@@ -100,10 +110,38 @@ index b023544..6102f7c 100644
 +    .impl = { .min_access_size = 2, .max_access_size = 2 },
 +};
 +
++// The file named by MINI404_CLOCK holds the virtual time in ns, so that other emulated devices can share the clock (-icount)
++static QEMUTimer *shared_clock_timer;
++
++static void shared_clock_tick(void *opaque)
++{
++    const int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    qatomic_set((int64_t *)opaque, now);
++    timer_mod_ns(shared_clock_timer, now + 100000);
++}
++
++static void shared_clock_init(void)
++{
++    const char *path = getenv("MINI404_CLOCK");
++    const int fd = path ? open(path, O_RDWR | O_CREAT, 0600) : -1;
++    if (fd < 0 || ftruncate(fd, sizeof(int64_t)) != 0) {
++        return;
++    }
++    void *clock = mmap(NULL, sizeof(int64_t), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
++    close(fd);
++    if (clock != MAP_FAILED) {
++        shared_clock_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, shared_clock_tick, clock);
++        shared_clock_tick(clock);
++    }
++}
++
  static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
  {
++    shared_clock_init();
      DeviceState *dev;
-@@ -96,16 +114,20 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+ 
+     dev = qdev_new(TYPE_STM32F407xG_SOC);
+@@ -96,16 +143,20 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
      {
          default_flash_size <<=2; // quadruple the flash size for debug code.
      }
@@ -127,7 +165,16 @@ index b023544..6102f7c 100644
      int kernel_len = strlen(machine->kernel_filename);
      if (kernel_len >3)
      {
-@@ -302,7 +324,7 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+@@ -224,7 +275,7 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+         static const uint8_t diag_ports[4] = {STM32_P_GPIOE, STM32_P_GPIOE, STM32_P_GPIOE, STM32_P_GPIOA};
+         static const uint8_t is_inverted[4] = {1,1,0,0};
+         static const int32_t ends[4] = { 100*16*182, 100*16*183, 400*16*185,0 };
+-        static const int32_t stepsize[4] = { 100*16, 100*16, 400*16, 320*16 };
++        static const int32_t stepsize[4] = { 100*16, 100*16, 400*16, 325*16 };
+ 
+ 
+         // bus = qdev_get_child_bus(DEVICE(&SOC->usart2),"spi");
+@@ -302,7 +353,7 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
      qdev_prop_set_uint8(dev, "thermal_mass_x10",30);
      qdev_prop_set_uint8(dev,"label", 'E');
      sysbus_realize(SYS_BUS_DEVICE(dev), &error_fatal);
@@ -136,7 +183,7 @@ index b023544..6102f7c 100644
      qdev_connect_gpio_out_named(dev, "temp_out",0, qdev_get_gpio_in_named(hotend, "thermistor_set_temperature",0));
      qdev_connect_gpio_out_named(dev, "pwm-out", 0, qdev_get_gpio_in_named(db2,"therm-pwm",0));
  #ifdef BUDDY_HAS_GL
-@@ -314,10 +336,10 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+@@ -314,10 +365,10 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
  
      // Bed.
      dev = qdev_new("heater");
@@ -149,19 +196,40 @@ index b023544..6102f7c 100644
      qdev_connect_gpio_out_named(dev, "temp_out",0, qdev_get_gpio_in_named(bed, "thermistor_set_temperature",0));
      qdev_connect_gpio_out_named(dev, "pwm-out", 0, qdev_get_gpio_in_named(db2,"therm-pwm",1));
  #ifdef BUDDY_HAS_GL
+diff --git a/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c b/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c
+index cbaf431..6dc9db0 100644
+--- a/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c
++++ b/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c
+@@ -248,6 +248,8 @@ static void stm32_f2xx_f4xx_set_int_flag(STM32F2XX_STRUCT_NAME(Dma) *s, uint8_t
+ 	}
+ }
+ 
++bool stm32_dma_active; // Lets the peripherals tell the accesses of the DMA and of the CPU apart
++
+ static void stm32_f2xx_f4xx_dma_do_xfer(STM32F2XX_STRUCT_NAME(Dma) *s, hwaddr chan_base)
+ {
+ 	uint8_t channel = (chan_base - RI_CHAN_BASE) / STM32_F2xx_DMA_CHAN_REGS;
+@@ -304,6 +306,7 @@ static void stm32_f2xx_f4xx_dma_do_xfer(STM32F2XX_STRUCT_NAME(Dma) *s, hwaddr ch
+ 	// 	printf("DMA Transfer: 0x%" PRIx32 "->0x%" PRIx32 ", size %u ndtr %u\n",*src, *dest, xfersize, *ndtr);
+ 	// }
+ 	uint8_t buff[4] = {0,0,0,0};
++	stm32_dma_active = true;
+ 	dma_memory_read(
+ 		&s->cpu_as,
+ 		*src,
+@@ -311,6 +314,7 @@ static void stm32_f2xx_f4xx_dma_do_xfer(STM32F2XX_STRUCT_NAME(Dma) *s, hwaddr ch
+ 		src_size,
+ 		MEMTXATTRS_UNSPECIFIED
+ 	);
++	stm32_dma_active = false;
+ 	dma_memory_write(
+ 		&s->cpu_as,
+ 		*dest,
 diff --git a/hw/arm/prusa/stm32f407/stm32_uart.c b/hw/arm/prusa/stm32f407/stm32_uart.c
-index ad4a6a7..4c5f160 100644
+index ad4a6a7..bb963f6 100644
 --- a/hw/arm/prusa/stm32f407/stm32_uart.c
 +++ b/hw/arm/prusa/stm32f407/stm32_uart.c
-@@ -22,6 +22,7 @@
-  */
- 
- #include "qemu/osdep.h"
-+#include "hw/core/cpu.h"
- #include "qemu-common.h"
- #include "hw/sysbus.h"
- #include "hw/irq.h"
-@@ -117,7 +118,7 @@ static void stm32_uart_clk_irq_handler(void *opaque, int n, int level)
+@@ -117,7 +117,7 @@ static void stm32_uart_clk_irq_handler(void *opaque, int n, int level)
  /* Routine which updates the USART's IRQ.  This should be called whenever
   * an interrupt-related flag is updated.
   */
@@ -170,7 +238,7 @@ index ad4a6a7..4c5f160 100644
      /* Note that we are not checking the ORE flag, but we should be. */
      int new_irq_level =
         (s->defs.CR1.TCIE & s->defs.SR.TC) |
-@@ -133,9 +134,14 @@ static void stm32_uart_update_irq(Stm32Uart *s) {
+@@ -133,9 +133,14 @@ static void stm32_uart_update_irq(Stm32Uart *s) {
          qemu_set_irq(s->irq, new_irq_level);
          s->curr_irq_level = new_irq_level;
      }
@@ -186,11 +254,11 @@ index ad4a6a7..4c5f160 100644
  		// DR/TR are shared
  		qemu_set_irq(s->parent.dmar[DMAR_P2M], s->iomem.addr + (4U*USART_DR_OFFSET));
      }
-@@ -340,6 +346,13 @@ static void stm32_uart_USART_DR_read(Stm32Uart *s, uint8_t *data_read)
+@@ -340,6 +345,13 @@ static void stm32_uart_USART_DR_read(Stm32Uart *s, uint8_t *data_read)
          s->sr_read_since_idle_set = false;
      }
  
-+    if (current_cpu && s->defs.CR3.DMAR && s->defs.SR.RXNE) {
++    if (!stm32_dma_active && s->defs.CR3.DMAR && s->defs.SR.RXNE) {
 +        /* The CPU clears the IDLE flag and the DMA did not fetch the byte yet.
 +         * The real DMA needs just a few clocks, so the CPU cannot steal it. */
 +        stm32_uart_update_cpu_irq(s);
@@ -200,7 +268,7 @@ index ad4a6a7..4c5f160 100644
      if(!s->defs.CR1.UE) {
          qemu_log_mask(LOG_GUEST_ERROR,"Attempted to read from USART_DR while UART was disabled.\n");
      }
-@@ -354,6 +367,7 @@ static void stm32_uart_USART_DR_read(Stm32Uart *s, uint8_t *data_read)
+@@ -354,6 +366,7 @@ static void stm32_uart_USART_DR_read(Stm32Uart *s, uint8_t *data_read)
          // if (s->parent.periph == STM32_P_UART3) printf("DR read: %02x\n", s->defs.DR.DR);
  
          s->defs.SR.RXNE = 0;
@@ -208,7 +276,7 @@ index ad4a6a7..4c5f160 100644
  
          *data_read = s->defs.DR.DR;
          /* Put next character into the RDR if we have one */
-@@ -424,6 +438,7 @@ static void stm32_uart_reset(DeviceState *dev)
+@@ -424,6 +437,7 @@ static void stm32_uart_reset(DeviceState *dev)
  
      s->sr_read_since_idle_set = false;
      s->idle_interrupt_blocked = false;
@@ -216,7 +284,7 @@ index ad4a6a7..4c5f160 100644
  
      s->curr_irq_level = 0;
  
-@@ -527,6 +542,9 @@ static void stm32_uart_write(void *opaque, hwaddr addr,
+@@ -527,6 +541,9 @@ static void stm32_uart_write(void *opaque, hwaddr addr,
              break;
          case USART_CR1_OFFSET:
  		case USART_CR3_OFFSET:
@@ -227,10 +295,19 @@ index ad4a6a7..4c5f160 100644
              stm32_uart_update_irq(s);
              break;
 diff --git a/hw/arm/prusa/stm32f407/stm32_uart.h b/hw/arm/prusa/stm32f407/stm32_uart.h
-index df9a26b..cc7ebe3 100644
+index df9a26b..7d0785e 100644
 --- a/hw/arm/prusa/stm32f407/stm32_uart.h
 +++ b/hw/arm/prusa/stm32f407/stm32_uart.h
-@@ -136,6 +136,7 @@ struct Stm32Uart {
+@@ -36,6 +36,8 @@ OBJECT_DECLARE_SIMPLE_TYPE(Stm32Uart, STM32UART)
+ 
+ struct Stm32Rcc;
+ 
++extern bool stm32_dma_active; // stm32_f2xx_f4xx_dma.c
++
+ struct Stm32Uart {
+     /* Inherited */
+     STM32Peripheral parent;
+@@ -136,6 +138,7 @@ struct Stm32Uart {
  
      // Used to prevent repeated idles unless a new RXNE happens, per datasheet.
      bool idle_interrupt_blocked;

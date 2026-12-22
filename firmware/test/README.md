@@ -11,7 +11,7 @@ git apply ../mini404/mini404-v0.9.10.patch
 mkdir build && cd build && ../configure --target-list=buddy-softmmu --disable-docs --disable-werror --disable-tools && ninja
 ```
 
-The patch: heaters controlled by the hardware PWM and losing heat, factory calibration of the ADC, answers of the TMC2209 not sooner than the real chip sends them, no bytes lost or doubled between the serial port and the DMA, a timer that matches its compare value in every period.
+The patch: heaters controlled by the hardware PWM and losing heat, factory calibration of the ADC, answers of the TMC2209 not sooner than the real chip sends them, no bytes lost or doubled between the serial port and the DMA, a timer that matches its compare value in every period, 325 steps per mm of the extruder, a clock shared with the MMU.
 
 **2. MMU**
 
@@ -25,6 +25,9 @@ mmu_emulator/build.sh mmu-fw mmu_emulator.elf
 ```bash
 SIM=mini404/build/qemu-system-buddy MMU_EMULATOR=$PWD/mmu_emulator.elf mmu_emulator/simrun.sh run/ firmware 3600
 ```
+
+**For measuring put `EXACT=1` in front of it.** The time then counts instructions and the MMU follows the same clock. It runs at half of the real speed, but every step comes on time.
+Without it the simulator is fast enough for menus and errors, but the extruder lags behind the MMU by centimetres.
 
 `run/usb/` is the USB stick. `--sensor-to-gears 0` at the end of the `simrun.sh` line puts the filament sensor right to the gears.
 `mmu_emulator/simctl.py run/ push "wait 5" "shot menu.png"` presses the knob, takes a screenshot, `twist -1` turns the knob. Trouble on demand:

@@ -153,7 +153,7 @@ index 14b20a2e..45c66d44 100644
      // 16bit registers
      static constexpr uint8_t regs16Count = 3;
 diff --git a/src/common/marlin_server.cpp b/src/common/marlin_server.cpp
-index 1a439de1..fceff389 100644
+index 722a7a93..1bf269ac 100644
 --- a/src/common/marlin_server.cpp
 +++ b/src/common/marlin_server.cpp
 @@ -72,6 +72,7 @@
@@ -164,7 +164,7 @@ index 1a439de1..fceff389 100644
  #include <option/has_bowden.h>
  #if HAS_MMU2()
      #include "../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h"
-@@ -3796,6 +3797,11 @@ static void _server_update_vars() {
+@@ -3801,6 +3802,11 @@ static void _server_update_vars() {
  
  #if HAS_MMU2()
      marlin_vars().mmu2_bowden_length = MMU2::mmu2.BowdenLength();

@@ -17,7 +17,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | # | Test | Result |
 |---|---|---|
 | 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 40 passed, also in 325 random orders |
-| 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed |
+| 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed, the tests of the other printers as well |
 | 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 27 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
@@ -25,6 +25,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 5b | Sensor right at the gears (0 mm) | loads T0 → T1 → T4 without an error, every load proved by a pull back |
 | 5c | The same, the gears missed the filament | found out by the pull back, unloaded and loaded again, no error screen |
 | 5d | The same, the gears did not let go of the filament | the MMU did not pull, the printer tried again by itself and went on |
+| 5e | The spool ran out in the middle of a print | stopped at once, the rest of the filament went out, a new one loaded, colour confirmed, the print went on from the same spot |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
 | 7b | All 44 errors of the MMU, one after another | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
@@ -46,8 +47,12 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there |
 | 20 | Memory after all that, MMU + Connect + PrusaLink | at least 3.0 KB of the stack of the print task and 20 KB of the heap never used |
 
-**How hard do the MMU and the extruder pull against each other?** While both hold the filament, their positions differed by -4.1 to 11.5 mm at the moment the idler
-let go. Nothing failed in the simulator, but a simulated filament does not grind. **Watch this first on the real thing.**
+**Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), 6 toolchanges, sensor at 165 and 0 mm:
+
+- while both hold the filament, they differ by **0.4 mm at most** at the moment the idler lets go
+- every toolchange ends with the tip **75 mm from the nozzle, ±1.5 mm**, exactly where the slicer expects it
+
+A simulated filament does not grind, does not bend and the tube has no play. **Watch this first on the real thing.**
 
 ## Not tested
 
