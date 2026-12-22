@@ -16,8 +16,11 @@
 - Text fitting of translated/English texts into layouts:
   `tests/unit/lang/text_fit` (`mini_display_tests.cpp`, `large_display_tests.cpp`).
 
-- `lib/Marlin/MMU2` tests compare every UART message in both directions. After changing the code **rebuild both variants** before claiming they pass
-  (`ninja Marlin_MMU2_tests Marlin_MMU2_Bowden_tests`), a stale binary passes happily.
+- After changing the code **rebuild both variants** before claiming they pass (`ninja Marlin_MMU2_tests Marlin_MMU2_Bowden_tests`),
+  a stale binary passes happily.
+- The upstream `IOSim` tests only replay answers of the MMU. What the printer **sends** is not compared, those checks are commented out.
+  Test the order of extruder moves, commands and sensor states with the model of the MMU in `mmu2_fake_mmu_test.cpp` (MINI_MMU patch 0013).
+- Prove a new test: compile the old source next to it (`ninja -t commands`, replace the path) and see the test fail.
 
 ## 2. MINI404 simulator (VintagePC fork of QEMU)
 

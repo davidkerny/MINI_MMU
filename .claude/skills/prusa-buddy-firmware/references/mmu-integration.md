@@ -68,7 +68,14 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - The MMU starts pulling only when the sensor turns off (4 s timeout), but here only the MMU can pull the filament out of the sensor. The printer reports
   "off" as soon as the extruder has let go, and the truth again if the MMU pulls in vain (its pulley position is register 0x1A).
 
+- **Never tell the MMU "released" unless the extruder has really turned.** The planner silently drops moves when the hotend is cold (`tooColdToExtrude`) and
+  when the print is being aborted (`planner.draining()`). After an abort forget the active slot, the tip is somewhere in the tube.
+- `extruder` (the active slot) is lost by a restart of the printer, the MMU remembers its own in the EEPROM. Sensor on + no known slot = unload first.
+- After `RETRY` the MMU waits just 4 s for the sensor to turn off, unloading a Bowden tube takes longer -> unload before sending the button.
+
 **Things about the MMU that nobody documents**
+- A busy MMU rejects commands (`U0 R`). Ask `Q0` what it is doing, do not repeat the command in a loop.
+- `marlin_server::enqueue_gcode()` ends with a red screen when the queue is full. From inside of a running G-code use `inject()`.
 - MMU3 firmware has to be exactly the version the printer expects (3.0.4).
 - Only registers 0x17 to 0x19 (StallGuard thresholds) and 0x22 (Bowden length) survive a restart of the MMU. Set the others from the G-code by `M708`.
 - Upstream drops `MMU_NOT_RESPONDING`: with a silent MMU the printer waits at 0 % forever. The same after `DISABLE MMU` on an error screen.
