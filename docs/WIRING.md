@@ -8,7 +8,8 @@
 4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
 5. Plug and unplug only with **both** supplies off.
 
-> Not tested on real hardware yet. The pinouts come from the board files, the behaviour from a simulator.
+> Not tested on real hardware yet. The pinouts come from the published files of board rev 1.0.0, the behaviour from a simulator. Newer board:
+> [measure J23 first](BUDDY_IO_BIBLE.md#11-open-points).
 
 ```
  24 V 2 A brick ──► [J2 jack]                          ┌── CLIK-Mate cable (MK4) ──► MMU3

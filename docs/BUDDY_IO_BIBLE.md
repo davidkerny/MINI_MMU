@@ -1,12 +1,17 @@
 # Buddy I/O bible
 
 Everything that goes in or out of the Prusa **Buddy** board in the Original Prusa MINI / MINI+:
-rev 1.0.0, STM32F407VGT6 (LQFP100), stock firmware **9.2.0**.
+STM32F407VGT6 (LQFP100), stock firmware **9.2.0**.
 One wrong pin here and somebody's board goes to the eternal škopek, so every pin table is generated
 from the netlist by a script and nothing in them was typed from memory.
 
-**Is this your board?** Look for the silk text `2019 rev 1.0.0` (it is on both sides). Any other
-revision: re-check before you solder.
+**Is this your board?** Probably a younger sister of it. The tables come from rev 1.0.0, the only one Prusa has published, and most
+printers have a higher number. Yours is printed next to the processor and shown in `Info > Version Info`.
+
+- **Pins the firmware uses are the same on all revisions.** One firmware runs on all of them and its source says so
+  (`hwio_buddy_2209_02.cpp`: "no pins whose configuration changes between HW revisions on this board").
+- **The rest can differ:** free pins, J23 pins 1 to 4, small resistors, positions of parts. Measure before you solder,
+  [section 11](#11-open-points) says where to put the probes.
 
 **How far to trust a line**
 
@@ -841,7 +846,7 @@ everything with a coil, and a fuse on everything that takes 24 V. It costs less 
 
 | # | Not verified | How to check it (printer off and unplugged unless stated) |
 |---|---|---|
-| 1 | That your board is rev 1.0.0 | read the silk text; then check J23.9 to J20 shield, J23.7 to J1.1: both near 0 Ohm |
+| 1 | J23 on revisions other than 1.0.0 | J23.9 to J20 shield and J23.7 to J1.1: both near 0 Ohm. J23.1 to .4 to the legs of the processor: 97, 91, 92, 93 |
 | 2 | That the `*` parts are missing: R83, C5, C49, C129, R71, R72, R97, X1 | R83: J23.3 to J23.4 must **not** read about 1 kOhm. Others: look for empty pads |
 | 3 | What the closed-source bootloader does with J23.1 to J23.4 | printer **on**, 10k from the pin to GND, then to J23.7; the voltage must follow the resistor from power-up to the home screen |
 | 4 | State of the appendix | J21.3 to J21.2: 0 Ohm = intact, not 0 Ohm = broken |
