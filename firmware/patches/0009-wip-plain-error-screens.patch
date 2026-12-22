@@ -1,0 +1,480 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 09:18:55 +0000
+Subject: [PATCH 9/9] wip: plain error screens
+
+---
+ ProjectOptions.cmake                          |  2 +
+ lib/AddPrusaErrorCodes.cmake                  | 14 ++--
+ .../generate_buddy_headers.py                 | 22 +++++-
+ .../yaml/mini-mmu-texts.yaml                  | 70 +++++++++++++++++++
+ src/gui/screen_error.cpp                      | 61 +++++++++++++++-
+ src/gui/screen_error.hpp                      | 11 +++
+ src/gui/standard_frame/frame_qr_prompt.cpp    | 26 +++++--
+ src/gui/standard_frame/frame_qr_prompt.hpp    |  4 ++
+ 8 files changed, 198 insertions(+), 12 deletions(-)
+ create mode 100644 lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+
+diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
+index c2c7188c..646152e7 100644
+--- a/ProjectOptions.cmake
++++ b/ProjectOptions.cmake
+@@ -961,6 +961,8 @@ if(PRINTER STREQUAL "MINI" AND HAS_MMU2)
+ else()
+   set(FLASH_SAVINGS_DEFAULT NO)
+ endif()
++# Error screens and warnings without a QR code, the space is used for saying what has happened and what to do
++define_boolean_option(HAS_PLAIN_ERROR_SCREENS ${FLASH_SAVINGS_DEFAULT})
+ set(FONTS_ENABLED_LANGUAGES_ONLY
+     ${FLASH_SAVINGS_DEFAULT}
+     CACHE BOOL "Drop accented characters of the languages that are not included in the build"
+diff --git a/lib/AddPrusaErrorCodes.cmake b/lib/AddPrusaErrorCodes.cmake
+index fca332b4..96f96117 100644
+--- a/lib/AddPrusaErrorCodes.cmake
++++ b/lib/AddPrusaErrorCodes.cmake
+@@ -1,3 +1,9 @@
++# Texts of the original errors do not know anything about an MMU on the MINI
++if(PRINTER STREQUAL "MINI" AND HAS_MMU2)
++  set(error_texts "${CMAKE_CURRENT_SOURCE_DIR}/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml")
++  set(error_texts_args --texts "${error_texts}")
++endif()
++
+ function(add_generated_error_codes_header file printer_code printer_id is_mmu)
+   if(is_mmu)
+     set(suffix "_mmu")
+@@ -18,8 +24,8 @@ function(add_generated_error_codes_header file printer_code printer_id is_mmu)
+   add_custom_command(
+     OUTPUT "${error_codes_header}"
+     COMMAND "${Python3_EXECUTABLE}" "${generate_error_codes_py}" "${file}" "${error_codes_header}"
+-            "${printer_id}" "${printer_code}" $<$<BOOL:${is_mmu}>:--mmu>
+-    DEPENDS "${file}" "${generate_error_codes_py}"
++            "${printer_id}" "${printer_code}" $<$<BOOL:${is_mmu}>:--mmu> ${error_texts_args}
++    DEPENDS "${file}" "${generate_error_codes_py}" ${error_texts}
+     VERBATIM COMMAND_EXPAND_LISTS
+     )
+ 
+@@ -29,8 +35,8 @@ function(add_generated_error_codes_header file printer_code printer_id is_mmu)
+     COMMAND
+       "${Python3_EXECUTABLE}" "${generate_error_codes_py}" "${file}" "${error_list_header}"
+       "${printer_id}" "${printer_code}" $<$<BOOL:${is_mmu}>:--mmu> --list --include
+-      "error_codes${suffix}.hpp"
+-    DEPENDS "${file}" "${generate_error_codes_py}"
++      "error_codes${suffix}.hpp" ${error_texts_args}
++    DEPENDS "${file}" "${generate_error_codes_py}" ${error_texts}
+     VERBATIM COMMAND_EXPAND_LISTS
+     )
+ 
+diff --git a/lib/Prusa-Error-Codes/generate_buddy_headers.py b/lib/Prusa-Error-Codes/generate_buddy_headers.py
+index 98665568..5d4348ca 100644
+--- a/lib/Prusa-Error-Codes/generate_buddy_headers.py
++++ b/lib/Prusa-Error-Codes/generate_buddy_headers.py
+@@ -112,10 +112,27 @@ def check_duplicates(err_list):
+         seen.add(err_code)
+ 
+ 
+-def generate_header_file(yaml_file_name, header_file_name, printer_id, printer_code, mmu, list, includes, ignore_printer_id):
++def replace_texts(err_list, texts_file_name, mmu):
++    """Replaces titles and texts of the errors listed in the file"""
++    with open(texts_file_name, "r") as texts_file:
++        texts = yaml.safe_load(texts_file)["Texts"]
++
++    errors = {err["code"]: err for err in err_list}
++    for item in texts:
++        # The file contains texts of both the printer and the MMU
++        if (item["code"][0:2] == "XX") == mmu:
++            continue
++        assert item["code"] in errors, f"Text for an unknown error {item['code']}."
++        errors[item["code"]].update(item)
++
++
++def generate_header_file(yaml_file_name, header_file_name, printer_id, printer_code, mmu, list, includes, ignore_printer_id, texts_file_name):
+     with open(yaml_file_name, "r") as yaml_file:
+         parsed_file = yaml.safe_load(yaml_file)
+ 
++        if texts_file_name:
++            replace_texts(parsed_file["Errors"], texts_file_name, mmu)
++
+         err_id_cache = set()
+         err_list = []
+ 
+@@ -217,7 +234,7 @@ def main(args):
+                          getattr(args, "output-file"),
+                          getattr(args, "printer-id"),
+                          getattr(args, "printer-code"),
+-                         args.mmu, args.list, args.include, args.ignore_printer_id)
++                         args.mmu, args.list, args.include, args.ignore_printer_id, args.texts)
+ 
+ 
+ if __name__ == '__main__':
+@@ -230,5 +247,6 @@ if __name__ == '__main__':
+     parser.add_argument('--list', default=False, action='store_true', help='Generate error list, requires translations')
+     parser.add_argument('--include', default=[], action='append', help='List of files to include')
+     parser.add_argument('--ignore_printer_id', default=False, action='store_true', help='Force generation for all printers, used for translations')
++    parser.add_argument('--texts', type=Path, help='File with texts to be used instead of the original ones')
+     args = parser.parse_args(sys.argv[1:])
+     main(args)
+diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+new file mode 100644
+index 00000000..d8b843e7
+--- /dev/null
++++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+@@ -0,0 +1,70 @@
++# Texts replacing the ones from buddy-error-codes.yaml and mmu-error-codes.yaml in the firmware for the MINI with an MMU.
++#
++# A text says what has happened, what to check first and what to do then. No apologies, no "unknown error".
++# It has to fit the small display: title 20 characters, text of the MMU errors 11 lines of 31 characters.
++Texts:
++  - code: "XX538"
++    title: "FIRMWARE CRASHED"
++    text: "Restart the printer, the print is lost. Does it happen again? Settings > System > Save Crash Dump, then send the file with a description to github.com/davidkerny/MINI_MMU"
++
++  - code: "04103"
++    text: "The filament has not reached the filament sensor. Is the PTFE tube free and connected? Does the sensor see a filament put in by hand? If both are fine, raise Front PTFE Length in Settings > Hardware > MMU."
++
++  - code: "04104"
++    text: "The filament is stuck in the extruder or in the filament sensor. Heat the nozzle, pull the filament out by hand and press Retry. Does it happen often? Check Gears-Nozzle in Settings > Hardware > MMU."
++
++  - code: "04106"
++    text: "The filament sensor turned on too soon. A piece of filament is left in the PTFE tube or in the sensor. If not, lower Front PTFE Length in Settings > Hardware > MMU."
++
++  - code: "04115"
++    text: "The Selector has not found its end. Remove whatever blocks it, a filament sticking out most often. Nothing there? Change Selector StallGuard in Settings > Hardware > MMU by 1."
++
++  - code: "04116"
++    text: "The Selector got stuck on its way. Remove whatever blocks it, a filament sticking out most often. Nothing there? Change Selector StallGuard in Settings > Hardware > MMU by 1."
++
++  - code: "04125"
++    text: "The Idler has not found its end. Remove whatever blocks it. Nothing there? Change Idler StallGuard in Settings > Hardware > MMU by 1, the right value depends on the MMU power supply."
++
++  - code: "04126"
++    text: "The Idler got stuck on its way. Remove whatever blocks it. Nothing there? Change Idler StallGuard in Settings > Hardware > MMU by 1, the right value depends on the MMU power supply."
++
++  - code: "04301"
++    text: "Driver of the Pulley motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++
++  - code: "04311"
++    text: "Driver of the Selector motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++
++  - code: "04321"
++    text: "Driver of the Idler motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++
++  - code: "04303"
++    text: "24 V of the MMU dropped while the Pulley motor was running. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04313"
++    text: "24 V of the MMU dropped while the Selector motor was running. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04323"
++    text: "24 V of the MMU dropped while the Idler motor was running. Check the supply, its fuse and the power wires of the MMU."
++
++  - code: "04306"
++    text: "The MMU has a problem with its power. Check 24 V, 5 V and all connectors between the adapter and the MMU."
++
++  - code: "04307"
++    text: "5 V of the MMU is too low. Check the adapter board and the connectors between it and the MMU."
++
++  - code: "04401"
++    text: "No answer from the MMU.\n1. Does any LED on it shine? No: check 24 V and the fuse.\n2. Is the cable in J23 fully in?\n3. TX goes to RX and RX to TX.\nDisable MMU to print without it."
++
++  - code: "04402"
++    text: "The MMU answers, but it makes no sense. Check the ground wire and the level shifter, keep the cable away from motor wires. The MMU needs firmware 3.0.4."
++
++  - code: "04504"
++    text: "This printer needs MMU firmware 3.0.4. Connect the MMU to a computer by USB and flash it with PrusaSlicer."
++
++  - code: "04505"
++    title: "MMU FW CRASHED"
++    text: "Firmware of the MMU has crashed. Reset the MMU, check that no filament is stuck in it and go on. Happens again? The MMU needs firmware 3.0.4."
++
++  - code: "04900"
++    title: "UNEXPECTED MMU ERROR"
++    text: "The MMU reports an error this firmware does not know, the MMU firmware is probably not 3.0.4. Reset the MMU."
+diff --git a/src/gui/screen_error.cpp b/src/gui/screen_error.cpp
+index 21a63032..eac09000 100644
+--- a/src/gui/screen_error.cpp
++++ b/src/gui/screen_error.cpp
+@@ -9,6 +9,9 @@
+ #include <bsod_gui.hpp>
+ #include <img_resources.hpp>
+ #include <find_error.hpp>
++#if HAS_PLAIN_ERROR_SCREENS()
++    #include <crash_dump/dump_parse.hpp>
++#endif
+ 
+ #include <option/has_leds.h>
+ #if HAS_LEDS()
+@@ -30,21 +33,32 @@ static const constexpr Rect16 bsod_msg_rect = GuiDefaults::EnableDialogBigLayout
+ 
+ static constexpr const char *const txt_error = N_("ERROR");
+ static constexpr const char *const txt_help = N_("More details at");
++#if HAS_PLAIN_ERROR_SCREENS()
++// The text takes all the space down to the link
++static const constexpr Rect16 description_rect = Rect16(GuiDefaults::RedscreenDescriptionRect.Left(), GuiDefaults::RedscreenDescriptionRect.Top(), GuiDefaults::RedscreenDescriptionRect.Width(), help_txt_rect.Top() - GuiDefaults::RedscreenDescriptionRect.Top());
++static const constexpr Rect16 crash_description_rect = Rect16(description_rect.Left(), description_rect.Top(), description_rect.Width(), printer_model_rect.Top() - description_rect.Top());
++#else
++static const constexpr Rect16 description_rect = GuiDefaults::RedscreenDescriptionRect;
+ static constexpr const char *const txt_scanme = N_("Scan me");
++#endif
+ 
+ ScreenError::ScreenError()
+     : screen_t(nullptr, win_type_t::normal, is_closed_on_timeout_t::no, is_closed_on_printing_t::no)
+     , header(this, _(txt_error))
+     , txt_err_title(this, GuiDefaults::RedscreenTitleRect, is_multiline::no)
+-    , txt_err_desc(this, GuiDefaults::RedscreenDescriptionRect, is_multiline::yes)
++    , txt_err_desc(this, description_rect, is_multiline::yes)
+     , txt_printer_model(this, printer_model_rect, is_multiline::no)
+     , txt_fw_version(this, fw_version_rect, is_multiline::no)
+     , txt_helper(this, help_txt_rect, is_multiline::no, is_closed_on_click_t::no, _(txt_help))
++#if !HAS_PLAIN_ERROR_SCREENS()
+     , txt_scan_me(this, scan_me_rect, is_multiline::no, is_closed_on_click_t::no, _(txt_scanme))
++#endif
+     , txt_debug_info(this, debug_info_rect, is_multiline::no)
+     , txt_bsod_msg(this, bsod_msg_rect, is_multiline::yes)
+     , txt_help_link(this, link_rect, ErrCode::ERR_UNDEF)
++#if !HAS_PLAIN_ERROR_SCREENS()
+     , qr(this, QR_rect, ErrCode::ERR_UNDEF)
++#endif
+     , title_line(this, title_line_rect) {
+ 
+     ClrMenuTimeoutClose();
+@@ -57,7 +71,9 @@ ScreenError::ScreenError()
+ 
+     if constexpr (!GuiDefaults::EnableDialogBigLayout) {
+         txt_err_desc.set_font(Font::small);
++#if !HAS_PLAIN_ERROR_SCREENS()
+         txt_scan_me.set_font(Font::small);
++#endif
+         txt_bsod_msg.set_font(Font::small);
+     }
+     txt_fw_version.set_font(Font::small);
+@@ -65,8 +81,10 @@ ScreenError::ScreenError()
+     txt_printer_model.set_font(Font::small);
+     txt_helper.set_font(Font::small);
+     txt_debug_info.set_font(Font::small);
++#if !HAS_PLAIN_ERROR_SCREENS()
+     qr.SetAlignment(Align_t::Right());
+     txt_scan_me.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Center() : Align_t::Center());
++#endif
+     txt_fw_version.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
+     txt_printer_model.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
+     txt_debug_info.SetAlignment(GuiDefaults::EnableDialogBigLayout ? Align_t::Right() : Align_t::Left());
+@@ -148,9 +166,15 @@ ScreenError::ScreenError()
+         txt_debug_info.SetText(string_view_utf8::MakeRAM(debug_info_buff.data()));
+     }
+ 
++#if HAS_PLAIN_ERROR_SCREENS()
++    if (msg_type != MsgType::RSOD && msg_type != MsgType::FATAL_WARNING) {
++        describe_crash(msg_type, internal_error.err_text);
++    }
++#else
+     if (msg_type != MsgType::BSOD) {
+         txt_bsod_msg.Hide();
+     }
++#endif
+     if (msg_type != MsgType::RSOD) {
+         // Set up Black error layout
+         txt_debug_info.SetTextColor(COLOR_GRAY);
+@@ -160,10 +184,45 @@ ScreenError::ScreenError()
+         title_line.SetBackColor(COLOR_BRAND); // Have to be called after setting up layout
+     }
+ 
++#if !HAS_PLAIN_ERROR_SCREENS()
+     qr.set_error_code(ErrCode(error_code));
++#endif
+     txt_help_link.set_error_code(ErrCode(error_code));
+ }
+ 
++#if HAS_PLAIN_ERROR_SCREENS()
++void ScreenError::describe_crash(MsgType msg_type, const char *advice) {
++    StringBuilder sb(crash_buff);
++
++    if (msg_type == MsgType::BSOD) {
++        // The title is the place in the sources
++        sb.append_printf("%s\nat %s\n\n", err_msg_buff.data(), err_title_buff.data());
++
++    } else if (dump_is_valid()) {
++        std::array<char, 24> task;
++        get_task_name(task.data(), task.size()); // Ends with a new line
++
++        CrashCatcherDumpParser::Registers_t registers;
++        CrashCatcherDumpParser().load_registers(registers);
++
++        const char *what = (msg_type == MsgType::STACK_OVF) ? "Stack overflow"
++            : (msg_type == MsgType::IWDGW)                  ? "The firmware froze, the watchdog stopped it"
++                                                            : get_hardfault_reason();
++        sb.append_printf("%s\n%sat 0x%08lx\n\n", what, task.data(), static_cast<unsigned long>(registers.PC));
++    }
++
++    sb.append_string(advice);
++    txt_err_desc.SetRect(crash_description_rect);
++    txt_err_desc.SetText(string_view_utf8::MakeRAM(crash_buff.data()));
++
++    // Everything is in the description, the web page would add nothing
++    txt_bsod_msg.Hide();
++    txt_debug_info.Hide();
++    txt_helper.Hide();
++    txt_help_link.Hide();
++}
++#endif
++
+ void ScreenError::windowEvent([[maybe_unused]] window_t *sender, GUI_event_t event, [[maybe_unused]] void *param) {
+     switch (event) {
+     case GUI_event_t::KNOB:
+diff --git a/src/gui/screen_error.hpp b/src/gui/screen_error.hpp
+index 854d9157..964a7f0f 100644
+--- a/src/gui/screen_error.hpp
++++ b/src/gui/screen_error.hpp
+@@ -9,6 +9,7 @@
+ #include <window_header.hpp>
+ #include <gui/text_error_url.hpp>
+ #include <crash_dump/dump.hpp>
++#include <option/has_plain_error_screens.h>
+ 
+ class ScreenError : public screen_t {
+ public:
+@@ -18,6 +19,12 @@ private:
+     std::array<char, crash_dump::MSG_TITLE_MAX_LEN> err_title_buff;
+     std::array<char, crash_dump::MSG_MAX_LEN> err_msg_buff;
+     std::array<char, 30> debug_info_buff;
++#if HAS_PLAIN_ERROR_SCREENS()
++    std::array<char, 480> crash_buff;
++
++    /// Puts together what has crashed, where and what to do about it
++    void describe_crash(crash_dump::MsgType msg_type, const char *advice);
++#endif
+ 
+ protected:
+     virtual void windowEvent(window_t *sender, GUI_event_t event, void *param) override;
+@@ -29,12 +36,16 @@ protected:
+     window_text_t txt_printer_model;
+     window_text_t txt_fw_version;
+     window_text_t txt_helper;
++#if !HAS_PLAIN_ERROR_SCREENS()
+     window_text_t txt_scan_me;
++#endif
+     window_text_t txt_debug_info;
+     window_text_t txt_bsod_msg;
+ 
+     TextErrorUrlWindow txt_help_link;
++#if !HAS_PLAIN_ERROR_SCREENS()
+     QRErrorUrlWindow qr;
++#endif
+ 
+     BasicWindow title_line;
+ };
+diff --git a/src/gui/standard_frame/frame_qr_prompt.cpp b/src/gui/standard_frame/frame_qr_prompt.cpp
+index 8d7e5579..d505eaa0 100644
+--- a/src/gui/standard_frame/frame_qr_prompt.cpp
++++ b/src/gui/standard_frame/frame_qr_prompt.cpp
+@@ -6,15 +6,17 @@
+ #include <auto_layout.hpp>
+ 
+ namespace {
+-static constexpr uint8_t qr_size = GuiDefaults::QRSize;
++[[maybe_unused]] static constexpr uint8_t qr_size = GuiDefaults::QRSize;
+ static constexpr uint8_t txt_height = WizardDefaults::txt_h;
+-static constexpr uint8_t spacing = 16;
++[[maybe_unused]] static constexpr uint8_t spacing = 16;
+ // Inset of the inner frame (no bottom margin - radio sits right below). Reuses HeaderPadding
+ // so the content lines up with the header inset and adapts per display.
+ static constexpr int16_t inner_frame_margin_side = GuiDefaults::HeaderPadding.left;
+ static constexpr int16_t inner_frame_margin_top = GuiDefaults::HeaderPadding.top;
+ static constexpr auto txt_details = N_("More details at");
++#if !HAS_PLAIN_ERROR_SCREENS()
+ static constexpr auto txt_scan_me = N_("Scan me!");
++#endif
+ 
+ static constexpr std::array layout_no_footer {
+     StackLayoutItem {
+@@ -35,17 +37,22 @@ static_assert(layout_no_footer.size() + 1 == layout_with_footer.size(), "Layout
+ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, const string_view_utf8 &info_text)
+     : inner_frame(parent, parent->GetRect())
+     , info(&inner_frame, {}, is_multiline::yes, is_closed_on_click_t::no, info_text)
++#if !HAS_PLAIN_ERROR_SCREENS()
+     , scan_me(&inner_frame, {}, is_multiline::no, is_closed_on_click_t::no, txt_scan_me)
+     , qr(&inner_frame, {})
++#endif
+     , details(&inner_frame, {}, is_multiline::no, is_closed_on_click_t::no, txt_details)
+     , link(&inner_frame, {})
+     , radio(parent, {}, fsm_phase) //
+ {
+-    qr.SetAlignment(Align_t::CenterTop());
+     parent->CaptureNormalWindow(radio);
+-#if HAS_LARGE_DISPLAY()
++#if HAS_PLAIN_ERROR_SCREENS()
++    // No QR code
++#elif HAS_LARGE_DISPLAY()
++    qr.SetAlignment(Align_t::CenterTop());
+     scan_me.SetAlignment(Align_t::CenterTop());
+ #else // MINI
++    qr.SetAlignment(Align_t::CenterTop());
+     scan_me.SetAlignment(Align_t::LeftCenter());
+ #endif
+     details.SetAlignment(Align_t::LeftBottom());
+@@ -69,17 +76,24 @@ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, cons
+         .check();
+     link.SetText(string_view_utf8::MakeRAM(link_buffer.data()));
+ 
++#if !HAS_PLAIN_ERROR_SCREENS()
+     qr.get_string_builder()
+         .append_string("https://prusa.io/")
+         .append_string(qr_suffix)
+         .check();
++#endif
+ }
+ 
+ void FrameQRPrompt::layout_contents() {
+     const Rect16 f = inner_frame.GetRect();
+     const int16_t row = txt_height; // height of one details/link row
+ 
+-#if HAS_LARGE_DISPLAY()
++#if HAS_PLAIN_ERROR_SCREENS()
++    // Single column: info on top, "More details at" + link pinned to the bottom.
++    info.SetRect(Rect16(f.Left(), f.Top(), f.Width(), f.Height() - 2 * row));
++    details.SetRect(Rect16(f.Left(), f.Top() + f.Height() - 2 * row, f.Width(), row));
++    link.SetRect(Rect16(f.Left(), f.Top() + f.Height() - row, f.Width(), row));
++#elif HAS_LARGE_DISPLAY()
+     // Two columns: text on the left, QR on the right.
+     const int16_t left_w = f.Width() - qr_size - spacing;
+     const int16_t right_x = f.Left() + left_w + spacing;
+@@ -115,7 +129,9 @@ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, ErrC
+     // link's internal buffer is used instead of link_buffer
+     link.set_error_code(err_code);
+ 
++#if !HAS_PLAIN_ERROR_SCREENS()
+     qr.set_error_code(err.err_code);
++#endif
+ }
+ 
+ // Phase -> corresponding error code -> message. Phases without an error code must not
+diff --git a/src/gui/standard_frame/frame_qr_prompt.hpp b/src/gui/standard_frame/frame_qr_prompt.hpp
+index a0eb8574..a7d6a263 100644
+--- a/src/gui/standard_frame/frame_qr_prompt.hpp
++++ b/src/gui/standard_frame/frame_qr_prompt.hpp
+@@ -11,6 +11,7 @@
+ #include <error_codes.hpp>
+ #include <optional>
+ #include <footer_line.hpp>
++#include <option/has_plain_error_screens.h>
+ 
+ /**
+  * Standard layout frame with a QR code.
+@@ -18,6 +19,7 @@
+  * - Left: info text + "More details at" + link
+  * - Right: QR code + "Scan me!"
+  * A FSM radio sits below the inner frame.
++ * There is no right column with HAS_PLAIN_ERROR_SCREENS().
+  */
+ class FrameQRPrompt {
+ private:
+@@ -52,8 +54,10 @@ protected:
+ 
+     window_frame_t inner_frame; // holds the text on the left and the QR code with ScanMe on the right
+     window_text_t info;
++#if !HAS_PLAIN_ERROR_SCREENS()
+     window_text_t scan_me;
+     QRErrorUrlWindow qr;
++#endif
+     window_text_t details; // "More details at"
+     TextErrorUrlWindow link; // The link at the bottom of the screen
+     RadioButtonFSM radio;

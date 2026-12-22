@@ -50,10 +50,35 @@ index 4d0ac03..593461e 100644
          timer_new_ms(QEMU_CLOCK_VIRTUAL,
              (QEMUTimerCB *)tmc2209_standstill_timer, s);
 diff --git a/hw/arm/prusa/prusa-mini.c b/hw/arm/prusa/prusa-mini.c
-index b023544..926a972 100644
+index b023544..c1738ad 100644
 --- a/hw/arm/prusa/prusa-mini.c
 +++ b/hw/arm/prusa/prusa-mini.c
-@@ -96,6 +96,9 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+@@ -71,6 +71,24 @@ static void prusa_mini_100_init(MachineState *machine)
+ }
+ 
+ 
++// Factory calibration of the ADC in the system memory: VREFINT_CAL, TS_CAL1, TS_CAL2. The firmware divides by them.
++#define FACTORY_CAL_BASE 0x1FFF7A2A
++static const uint16_t factory_cal[] = { 1500, 943, 1205 };
++
++static uint64_t factory_cal_read(void *opaque, hwaddr addr, unsigned size)
++{
++    return factory_cal[addr / 2];
++}
++
++static void factory_cal_write(void *opaque, hwaddr addr, uint64_t data, unsigned size) {}
++
++static const MemoryRegionOps factory_cal_ops = {
++    .read = factory_cal_read,
++    .write = factory_cal_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 2, .max_access_size = 2 },
++};
++
+ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
+ {
+     DeviceState *dev;
+@@ -96,16 +114,20 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
      {
          default_flash_size <<=2; // quadruple the flash size for debug code.
      }
@@ -63,7 +88,11 @@ index b023544..926a972 100644
      qdev_prop_set_uint32(dev,"flash-size", default_flash_size);
      sysbus_realize(SYS_BUS_DEVICE(dev), &error_fatal);
  	DeviceState* dev_soc = dev;
-@@ -103,9 +106,6 @@ static void prusa_mini_init(MachineState *machine, const mini_config_t* cfg)
++
++    MemoryRegion *cal = g_new(MemoryRegion, 1);
++    memory_region_init_io(cal, NULL, &factory_cal_ops, NULL, "factory-cal", sizeof(factory_cal));
++    memory_region_add_subregion_overlap(get_system_memory(), FACTORY_CAL_BASE, cal, 1);
+     // We (ab)use the kernel command line to piggyback custom arguments into QEMU.
      // Parse those now.
  
  
