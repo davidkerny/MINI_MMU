@@ -150,7 +150,7 @@ index b023544..6102f7c 100644
      qdev_connect_gpio_out_named(dev, "pwm-out", 0, qdev_get_gpio_in_named(db2,"therm-pwm",1));
  #ifdef BUDDY_HAS_GL
 diff --git a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
-index 40e21f1..3213167 100644
+index 40e21f1..016293d 100644
 --- a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 +++ b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 @@ -176,8 +176,19 @@ static void f2xx_tim_update_ccr_timer(f2xx_tim *s, int n, uint32_t when)
@@ -175,3 +175,13 @@ index 40e21f1..3213167 100644
  }
  
  // Called if there's an update to ARR without buffering (ARPE=0)
+@@ -288,6 +299,9 @@ static void f2xx_tim_update_pwm(f2xx_tim *s, int n)
+ 	if (!s->defs.CR1.CEN)
+ 		return;
+ 	int ratio = -1;
++	if (!(s->regs[R_TIM_CCER] & (1U << (4*(n-1))))) {
++		qemu_set_irq(s->pwm_ratio_changed[n-1], 0); // The output is disabled
++	}
+ 	switch (n)
+ 	{
+ 		case 1:

@@ -1,7 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:01:02 +0000
-Subject: [PATCH 9/9] cmake: Allow dropping unused accents and informative logs
+Subject: [PATCH 09/10] cmake: Allow dropping unused accents and informative
+ logs
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ

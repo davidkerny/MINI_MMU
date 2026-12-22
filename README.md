@@ -5,7 +5,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 
 <img src="docs/img/menu.png" width="240" alt="Filament MMU menu on the Prusa MINI">
 
-> **Alpha, do not flash it yet.** Works in a simulator, still has a [known crash](docs/TEST_REPORT.md). Never been on a real printer.
+> **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), the sources are further.
 
 | Piece | State |
 |---|---|

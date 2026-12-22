@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:05:01 +0000
+Subject: [PATCH 10/10] mmu: Report unloading from the extruder
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index dde6557a..c344f47f 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -621,6 +621,7 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+                 // The gcode leaves the filament tip right above the hotend.
+                 // Once the MMU is told to change the tool, the extruder has just 4 seconds to let go of the filament
+                 // -> do most of the way before that.
++                ReportProgressHook(ProgressData(commandInProgressManager.commandInProgress(), ExtendedProgressCode::UnloadingFromExtruder));
+                 BowdenUnload();
+                 while (planner_moves_planned_count() > 1 && !planner_draining()) {
+                     safe_delay_keep_alive(0);
