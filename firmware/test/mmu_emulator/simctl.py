@@ -48,6 +48,17 @@ class Sim:
         time.sleep(0.4)
 
     def shot(self, path):
+        """Drawing of a screen takes a while, wait until it settles"""
+        last = None
+        for _ in range(8):
+            self.shot_now(path)
+            data = open(path, 'rb').read()
+            if data == last:
+                return
+            last = data
+            time.sleep(0.4)
+
+    def shot_now(self, path):
         path = os.path.abspath(path)
         if os.path.exists(path):
             os.remove(path)

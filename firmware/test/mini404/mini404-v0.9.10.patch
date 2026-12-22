@@ -1,5 +1,5 @@
 diff --git a/hw/arm/prusa/parts/tmc2209.c b/hw/arm/prusa/parts/tmc2209.c
-index 4d0ac03..454dff2 100644
+index 4d0ac03..593461e 100644
 --- a/hw/arm/prusa/parts/tmc2209.c
 +++ b/hw/arm/prusa/parts/tmc2209.c
 @@ -166,6 +166,9 @@ typedef struct tmc2209_state {
@@ -12,7 +12,7 @@ index 4d0ac03..454dff2 100644
      qemu_irq position_out, um_out;
  	qemu_irq stall_indicator; // For indicator, regardless of polarity of DIAG pin.
  
-@@ -343,16 +346,25 @@ static void tmc2209_write(tmc2209_state *s)
+@@ -343,16 +346,24 @@ static void tmc2209_write(tmc2209_state *s)
  
  }
  
@@ -21,7 +21,6 @@ index 4d0ac03..454dff2 100644
 +    tmc2209_state *s = opaque;
 +    for (int i=0; i<8; i++)
 +    {
-+        trace_tmc2209_byte_out(s->address, s->reply[i]);
 +        qemu_set_irq(s->byte_out, s->reply[i]); //
 +    }
 +}
@@ -42,7 +41,7 @@ index 4d0ac03..454dff2 100644
  }
  
  static void tmc2209_receive(void *opaque, int n, int level)
-@@ -420,6 +432,7 @@ static void tmc2209_init(Object *obj){
+@@ -420,6 +431,7 @@ static void tmc2209_init(Object *obj){
      qemu_set_irq(s->irq_diag,0);
      qemu_set_irq(s->hard_out,0);
  
@@ -74,3 +73,29 @@ index b023544..926a972 100644
      int kernel_len = strlen(machine->kernel_filename);
      if (kernel_len >3)
      {
+diff --git a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
+index 40e21f1..3213167 100644
+--- a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
++++ b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
+@@ -176,8 +176,19 @@ static void f2xx_tim_update_ccr_timer(f2xx_tim *s, int n, uint32_t when)
+ {
+ 	// Calculate timer tick for CCR event:
+ 	int64_t current_time = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+-    // When will we match CCR?
+-	timer_mod(s->ccrtimer[n-1],  current_time + f2xx_tim_period(s,when));
++    // When will we match CCR? It is an absolute value of the counter.
++    const int64_t period = (int64_t)s->defs.ARR + 1;
++    const int64_t count = f2xx_tim_ns_to_ticks(s, current_time) - s->count_timebase;
++    int64_t remaining = ((int64_t)when - count) % period;
++    if (remaining <= 0) {
++        remaining += period;
++    }
++    // The virtual time does not advance as smoothly as the real one: do not wait for the whole next period
++    // when the code was only a bit late with setting the compare register
++    if (period > 1000 && remaining > period - period / 100) {
++        remaining = 1;
++    }
++	timer_mod(s->ccrtimer[n-1],  current_time + f2xx_tim_period(s,remaining));
+ }
+ 
+ // Called if there's an update to ARR without buffering (ARPE=0)

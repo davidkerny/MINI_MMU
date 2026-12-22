@@ -310,7 +310,7 @@ void update_sensors() {
 std::deque<std::string> script_queue; ///< lines passed from the control pipe
 double script_wait_until_s = 0; ///< waiting for the answer
 bool script_wait_position = false;
-bool script_fsensor = false;
+int script_fsensor = -1; ///< Unknown, the simulated sensor starts as triggered
 bool script_position_known = false;
 
 /// The console processes only one line at a time and tells nothing when it is done
@@ -341,7 +341,7 @@ void script_step() {
     std::string line;
     if (script_fsensor != fsensor_state) {
         script_fsensor = fsensor_state;
-        line = fsensor_state ? "ir-sensor::Set(true)" : "ir-sensor::Set(false)";
+        line = fsensor_state ? "ir-sensor::Set(1)" : "ir-sensor::Set(0)";
     } else if (!script_queue.empty()) {
         line = script_queue.front();
         script_queue.pop_front();
