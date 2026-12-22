@@ -71,6 +71,7 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - **Never tell the MMU "released" unless the extruder has really turned.** The planner silently drops moves when the hotend is cold (`tooColdToExtrude`) and
   when the print is being aborted (`planner.draining()`). After an abort forget the active slot, the tip is somewhere in the tube.
 - `extruder` (the active slot) is lost by a restart of the printer, the MMU remembers its own in the EEPROM. Sensor on + no known slot = unload first.
+- Same with `T`: finish the retraction first, then send it. Sending it during the last move saves a second and loses the race once in a while (`0x8004`).
 - After `RETRY` the MMU waits just 4 s for the sensor to turn off, unloading a Bowden tube takes longer -> unload before sending the button.
 
 **Things about the MMU that nobody documents**

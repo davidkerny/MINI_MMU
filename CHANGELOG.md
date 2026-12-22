@@ -12,6 +12,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - Unload works also with the filament still in the nozzle, e.g. a new print over a loaded filament, or after a restart of the printer.
 - The MMU never pulls a filament which the extruder still holds: after an aborted print, with a cold nozzle, after `RETRY`.
 - A command sent to a busy MMU waits for its turn, errors of the running one are shown. The original firmware repeats it in a loop.
+- The MMU gets the command after the extruder lets go of the filament, not during the last move. No more race with its 4 s limit.
 - MMU settings are greyed out while the MMU is off, they used to disappear silently.
 - `Device Hash In QR` left the menu, there is no QR code for it any more.
 

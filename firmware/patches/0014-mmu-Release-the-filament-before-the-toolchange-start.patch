@@ -1,0 +1,186 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 11:06:35 +0000
+Subject: [PATCH 14/14] mmu: Release the filament before the toolchange starts
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../src/feature/prusa/MMU2/mmu2_config.h      |  2 --
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 33 +++++--------------
+ .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  |  2 --
+ .../lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp    |  4 +++
+ .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    |  5 +++
+ tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp |  1 +
+ .../lib/Marlin/MMU2/stubs/stub_interfaces.h   |  1 +
+ 7 files changed, 19 insertions(+), 29 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+index 99bac35a..e0226624 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+@@ -61,8 +61,6 @@ static constexpr float MMU2_TOOL_CHANGE_TIP_POSITION = 75.F; // mm
+ static constexpr uint8_t MMU2_GEARS_OVERLAP_LENGTH = 20; // mm
+ /// Extra retraction to be sure that the filament (including a potential string) is out of the extruder gears
+ static constexpr float MMU2_BOWDEN_UNLOAD_MARGIN = 30.F; // mm
+-/// The last part of the retraction, long enough for the MMU to prepare its Idler in the meantime
+-static constexpr float MMU2_BOWDEN_RELEASE_LENGTH = 120.F; // mm
+ 
+ static constexpr float MMU2_BOWDEN_UNLOAD_FEED_RATE = 80.F; // mm/s
+ static constexpr float MMU2_BOWDEN_LOAD_FEED_RATE = 60.F; // mm/s
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 6d35b0ce..450833f0 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -575,17 +575,12 @@ void MMU2::BowdenLoad() {
+     planner_synchronize();
+ }
+ 
+-void MMU2::BowdenUnload() {
++bool MMU2::BowdenRelease() {
++    const bool too_cold = extruder_too_cold();
+     // Usually the filament has been parked above the hotend already, but it may as well be still in the nozzle
+     // (e.g. a print started with a filament loaded) and nothing can tell. Turning longer than necessary does no harm.
+-    BowdenMove(-(extruder_gears_to_nozzle() + MMU2_BOWDEN_UNLOAD_MARGIN - MMU2_BOWDEN_RELEASE_LENGTH), MMU2_BOWDEN_UNLOAD_FEED_RATE);
+-    BowdenMove(-MMU2_BOWDEN_RELEASE_LENGTH, MMU2_BOWDEN_UNLOAD_FEED_RATE);
++    BowdenMove(-(extruder_gears_to_nozzle() + MMU2_BOWDEN_UNLOAD_MARGIN), MMU2_BOWDEN_UNLOAD_FEED_RATE);
+     extruderFed = false;
+-}
+-
+-bool MMU2::BowdenRelease() {
+-    const bool too_cold = extruder_too_cold();
+-    BowdenUnload();
+     planner_synchronize();
+     return !too_cold && !planner_draining();
+ }
+@@ -631,29 +626,17 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+             extruderFed = false;
+             if (extruder != MMU2_NO_TOOL) {
+                 // The gcode leaves the filament tip right above the hotend.
+-                // Once the MMU is told to change the tool, the extruder has just 4 seconds to let go of the filament
+-                // -> do most of the way before that.
++                // The MMU gives the extruder just 4 seconds to let go of the filament -> tell it after that.
+                 ReportProgressHook(ProgressData(commandInProgressManager.commandInProgress(), ExtendedProgressCode::UnloadingFromExtruder));
+-                const bool too_cold = extruder_too_cold();
+-                BowdenUnload();
+-                while (planner_moves_planned_count() > 1 && !planner_draining()) {
+-                    safe_delay_keep_alive(0);
+-                }
+-                if (planner_draining()) {
+-                    return false;
+-                }
+-                logic.ToolChange(slot);
+-                planner_synchronize();
+-                // The MMU must not pull while the gears hold the filament
++                const bool released = BowdenRelease();
+                 if (planner_draining()) {
+-                    return false;
++                    return false; // The MMU must not pull while the gears hold the filament
+                 }
+-                if (!too_cold) {
++                if (released) {
+                     logic.FilamentReleased();
+                 }
+-            } else {
+-                logic.ToolChange(slot);
+             }
++            logic.ToolChange(slot);
+ #else
+             allowPrematureFinish = true;
+ 
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+index dfba4ddc..0d1371fa 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+@@ -388,8 +388,6 @@ private:
+     void BowdenMove(float distance, float feedrate);
+     /// Feeds the filament from the extruder gears to the hotend, waits until done
+     void BowdenLoad();
+-    /// Plans pulling the filament from the hotend out of the extruder gears
+-    void BowdenUnload();
+     /// Pulls the filament from the hotend out of the extruder gears, waits until done
+     /// @returns false if the gears may still hold the filament (cold hotend, aborted print)
+     [[nodiscard]] bool BowdenRelease();
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+index d8767843..061af610 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+@@ -96,6 +96,10 @@ struct FakeMMU {
+                 return std::format("{} P{:x}", command, static_cast<uint8_t>(step.code));
+             }
+         default: // commands
++#if HAS_BOWDEN()
++            // The MMU waits just 4 seconds for the extruder to let go of the filament
++            CHECK_FALSE(MMU2::extruder_moving);
++#endif
+             if (!steps.empty() || error != ErrorCode::OK) {
+                 event(rq + " rejected");
+                 return rq + " R";
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+index b2611b8c..d14e3b5a 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+@@ -30,6 +30,7 @@ static float last_extruder_move = 0;
+ std::function<void(float)> on_extruder_move;
+ bool draining = false;
+ bool too_cold = false;
++bool extruder_moving = false;
+ 
+ void extruder_move(float distance, float feed_rate) {
+     //    mockLog_RecordFn();
+@@ -38,6 +39,7 @@ void extruder_move(float distance, float feed_rate) {
+     }
+     extruder_position += distance;
+     last_extruder_move = distance;
++    extruder_moving = true;
+ }
+ 
+ #if HAS_BOWDEN()
+@@ -66,6 +68,7 @@ float move_raise_z(float delta) {
+ // void planner_abort_queued_moves();
+ void planner_synchronize() {
+     //    mockLog_RecordFn();
++    extruder_moving = false;
+ }
+ 
+ float stepper_get_machine_position_E_mm() {
+@@ -76,6 +79,7 @@ UnloadDistanceDetector::UnloadDistanceDetector() {}
+ void UnloadDistanceDetector::operator()() {}
+ 
+ void planner_synchronize_hook([[maybe_unused]] UnloadDistanceDetector &udd) {
++    extruder_moving = false;
+ }
+ 
+ bool planner_any_moves() {
+@@ -92,6 +96,7 @@ bool planner_draining() {
+ }
+ 
+ void planner_abort_queued_moves() {
++    extruder_moving = false;
+     extruder_position -= last_extruder_move;
+     last_extruder_move = 0;
+ }
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
+index 67f3d15e..3558dd23 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
+@@ -59,6 +59,7 @@ void InitEnvironment(MMU2::FilamentState fsensor) {
+     mmu2SerialSim.responder = nullptr;
+     MMU2::draining = false;
+     MMU2::too_cold = false;
++    MMU2::extruder_moving = false;
+     MMU2::on_extruder_move = nullptr;
+     MMU2::on_error = nullptr;
+     SetMarlinIsPrinting(false);
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
+index 16572ff1..f1895f98 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
++++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
+@@ -117,6 +117,7 @@ extern std::function<void()> on_error; ///< called when an error screen shows up
+ extern float extruder_position; ///< sum of all moves of the extruder
+ extern bool draining; ///< the print has been aborted, the planner throws everything away
+ extern bool too_cold; ///< cold extrusion prevention is active
++extern bool extruder_moving; ///< a move has been planned and nobody has waited for its end
+ }
+ 
+ // stubbed external C-interfaces to play with
