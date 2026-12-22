@@ -26,6 +26,7 @@ class Sim:
     def twist(self, n):
         for _ in range(abs(n)):
             self.script(f'encoder-input::Twist({1 if n > 0 else -1})')
+            time.sleep(0.25)
 
     def push(self):
         self.script('encoder-input::Push()')
