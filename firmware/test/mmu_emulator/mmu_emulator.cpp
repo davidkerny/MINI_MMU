@@ -416,6 +416,7 @@ namespace cpu {
             tips += std::to_string(t) + " ";
         }
         setenv("MMU_TIPS", tips.c_str(), 1);
+        setenv("MMU_MOTORS", (std::to_string(motors[config::Selector].steps) + " " + std::to_string(motors[config::Idler].steps)).c_str(), 1);
         close(uart.fd);
         close(script.fd);
         execv("/proc/self/exe", global_argv);
@@ -619,6 +620,15 @@ int main(int argc, char **argv) {
     }
     if (const char *tips = getenv("MMU_TIPS")) {
         sscanf(tips, "%lf %lf %lf %lf %lf", &tip[0], &tip[1], &tip[2], &tip[3], &tip[4]);
+    }
+    if (const char *steps = getenv("MMU_MOTORS")) {
+        sscanf(steps, "%d %d", &motors[config::Selector].steps, &motors[config::Idler].steps);
+    } else {
+        for (int i = 0; i < config::toolCount; i++) {
+            if (tip[i] >= finda_x) { // a loaded filament holds the selector in place
+                motors[config::Selector].steps = int32_t(config::selectorSlotPositions[i].v * selector_steps_per_mm);
+            }
+        }
     }
     memset(eeprom_data, 0xff, sizeof(eeprom_data));
     if (eeprom_path) {
