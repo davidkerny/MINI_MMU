@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:01 +0000
-Subject: [PATCH 16/18] mmu: Support a filament sensor at the extruder gears
+Subject: [PATCH 16/19] mmu: Support a filament sensor at the extruder gears
 
 A sensor watching the gears themselves (its distance from the gears is
 set to 0) tells whether they hold the filament, like the one on the

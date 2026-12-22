@@ -20,6 +20,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed, the tests of the other printers as well |
 | 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 27 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
+| 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
+| 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
 | 5 | The same with the sensor in the extruder (10 mm) set in the menu | all three loads and both unloads without an error |
 | 5b | Sensor right at the gears (0 mm) | loads T0 → T1 → T4 without an error, every load proved by a pull back |

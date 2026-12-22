@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:34:47 +0000
-Subject: [PATCH 17/18] connect: Refuse a tool mapping that can't be applied
+Subject: [PATCH 17/19] connect: Refuse a tool mapping that can't be applied
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ

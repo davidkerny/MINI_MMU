@@ -35,8 +35,14 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 - Fix that in the UART, not in the DMA: the ADC needs every single request. One lost sample shifts all channels, the bed then reads the nozzle -> `MAXTEMP`.
 - Print stops, screen says `PRINTING`, no error: the step timer (TIM14) lost its compare event, the original simulator never matches again. Real chip: again in 65 ms.
   Proof: write a new `CCR1` from inside the firmware (`call memcpy` in gdb, plain `set` does not reach peripherals) and the print goes on.
-- **Do not judge speed and pulling from it.** The CPU and the main loop of QEMU share one lock, step interrupts come late: the extruder does 10 to 17 mm/s
-  instead of 20 while the MMU is feeding. Logic and order of the steps are right.
+- **Speeds, positions, races: only with `-icount`** (`EXACT=1` in MINI_MMU). Normally the CPU and the main loop of QEMU share one lock and step interrupts come late:
+  the extruder does 4 to 17 mm/s instead of 20 and the filament ends centimetres away. `-icount shift=3,align=off` counts time by instructions, every step is on time,
+  half of the real speed, other work on the computer does no harm. Whatever is connected has to follow the same clock: our patch writes it to the file from `MINI404_CLOCK`.
+  Bonus: with gdb holding the printer the MMU stops too.
+- In `-icount` everything runs in one thread, so `current_cpu` does not tell an access of the CPU from one of the DMA any more.
+- Network: `-netdev user,id=mini-eth,hostfwd=tcp:127.0.0.1:8080-:80 -global stm32f4xx-ethernet.connected=true`. The computer is 10.0.2.2 for the printer.
+  PrusaLink then works in a browser, `firmware/test/net/fake_connect.py` plays Prusa Connect (websocket `/p/ws`, message = type, 8 hex digits of the command ID, body).
+- All error screens at once: `errors.py` makes the MMU report each code, takes a picture and checks that there is a button. After any change of an error dialog run it again.
 - Error screen that makes no sense? Break on `ProtocolLogic::SuppressShortDropOuts`, print `r0` (reason) and the DMA buffer. Then fix the layer that lies.
 - Give the USB stick as a real FAT32 image. The virtual one (`fat:rw:dir`) fails to read the ends of some files, the printer then complains about a file that is fine.
 - More than two simulators at once on 4 cores -> false `motor driver communication error`.

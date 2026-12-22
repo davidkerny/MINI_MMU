@@ -82,6 +82,15 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - With the MMU on, only FINDA watches for a runout. A flickering extruder sensor does not stop the print.
 - A single move after `planner_abort_queued_moves()` starts 200 ms late (`BLOCK_DELAY_FOR_1ST_MOVE`), the MMU pushes in the meantime. `planner.start_moving()` skips the wait.
 - A busy MMU rejects commands (`U0 R`). Ask `Q0` what it is doing, do not repeat the command in a loop.
+- Spool empty (FINDA) in the middle of a print: `gcode_interrupt("M600 A P ...")` stops at once and replays the rest of the move later. Blocked during a toolchange.
+- **A file without `T` (plain MINI file) with the MMU on**: the print server adds `M109, T0, G92 E0, G1 E50, G1 E62` in front of it. After the power-on the MINI thinks
+  it is at X180.4, `prepare_move_to()` silently ignores every G1 outside of 0 to 180, extrusion included -> nothing gets to the nozzle. `mapi::extruder_move()` is not affected.
+- `mapi::extruder_move()` ignores the flow (`M221`), `G1 E` does not. The MINI and MK3 start G-codes set `M221 S95`.
+- MMU error with one action has its button in the middle of three (`NoOperation, X, NoOperation`), dialogs that count buttons from the left lose it.
+- Upstream bugs in the texts: every MMU error has the bit 0x8000 set and `ContainsBit()` compared it too -> all motor driver errors look like `TMC DRIVER ERROR`;
+  0x800D (low 5 V) has no text at all.
+- Without `HAS_TOOL_MAPPING` Prusa Connect may still send a print with swapped slots, upstream ignores the swap silently -> refuse such a command.
+- The check of `M862.6 P"MMU3"` runs when the print is being started. In the first seconds after the power-on the MMU is not connected yet -> `Sliced for MMU`.
 - `marlin_server::enqueue_gcode()` ends with a red screen when the queue is full. From inside of a running G-code use `inject()`.
 - MMU3 firmware has to be exactly the version the printer expects (3.0.4).
 - Only registers 0x17 to 0x19 (StallGuard thresholds) and 0x22 (Bowden length) survive a restart of the MMU. Set the others from the G-code by `M708`.
