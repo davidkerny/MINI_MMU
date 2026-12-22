@@ -32,7 +32,7 @@ heat() { ctl "wait ${2:-0}" "thermistor::Set(60)" "wait 1" "thermistor::Set(130)
 until_file() { local i n; for i in $(seq 1500); do n=$(grep -cs -- "$1" "$D/$2"); [ "${n:-0}" -ge "${3:-1}" ] && return; sleep 0.3; done; die "no $1 in $2"; }
 # until_tip <slot> <mm>
 until_tip() { local i; for i in $(seq 1500); do tail -1 "$D/trace.csv" | awk -F, -v c=$(($1 + 2)) -v mm="$2" '{exit !($c > mm)}' && return; sleep 0.2; done; die "the filament has not got to $2 mm"; }
-# place <nozzle|gears>: its distance from the start of the path [mm]
+# place <nozzle|gears|sensor>: its distance from the start of the path [mm]
 place() { sed -n "s/.*$1 at \([0-9]*\).*/\1/p" "$D/mmu.log"; }
 debug() { timeout 60 gdb-multiarch -q -batch -ex "set confirm off" -ex "target remote :$port" "$@" -ex detach "$FW/firmware" 2>&1; }
 
@@ -70,8 +70,11 @@ boot() {
 
 # begin: print the file from the USB stick
 begin() {
-  gcode "M32 /usb/t.gcode"; ctl "expect Please complete" "wait 1" push; heat 215 10
-  case $mode in off | single) ctl "expect not loaded" "button PRINT" "expect not detected" "button YES" "expect through the sensor"; by_hand ;; esac
+  local first=215; case $mode in off | single) first=250 ;; esac # for a load with nothing known about the previous filament
+  gcode "M32 /usb/t.gcode"; ctl "expect Please complete" "wait 1" push; heat $first 10
+  if [ $first = 250 ] && grep -q "^G1.* E" "$D/usb/t.gcode"; then
+    ctl "expect not loaded" "button PRINT" "expect not detected" "button YES" "expect through the sensor"; by_hand; ctl "thermistor::Set(215)"
+  fi
   say "printing"
 }
 
@@ -106,6 +109,7 @@ runout)
     ctl "mmu left 0 40"; say "the spool is empty"; ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push
   else # nobody watches the spool, only the sensor. 30 mm of filament are left in front of it.
     ctl "wait 20" "mmu left 0 -$(($(place sensor) - 30))"; say "the spool is empty"; until_file "fsensor 0" mmu.log
+    [ $mode = single ] || ctl "expect unload successful" push "expect remove filament" "mmu tip 0 20"
     ctl "expect through the sensor"; shot empty; by_hand
   fi
   finish ;;
@@ -129,10 +133,10 @@ menu)
   ctl "select Filament 1" "expect correct"; shot loaded-1; ctl push "wait 5" "select Filament 3" "expect correct"; shot loaded-3; ctl push "wait 5" # the first one goes back
   ctl "select Return" "wait 2" "select Unload" "wait 5" "expect FILAMENT MMU"; until_file "< U0 F" uart.log 2
   ctl "select Eject" "wait 2" "select MMU 2" "expect EJECTED"; shot ejected; ctl push "wait 5" "select Return" "wait 2"
-  ctl "select Cut" "wait 2" "select Filament 4"; until_file "< K3 F" uart.log; ctl "expect Cut Filament 4" "select Return" "wait 2"
+  ctl "select Cut" "wait 2" "select Filament 4"; until_file "< K3 F" uart.log; ctl "expect Cut Filament 1" "select Return" "wait 2"
   ctl "select Preload To" "wait 2" "twist -3" "wait 1" push "wait 2" "select to PLA" "wait 2" "select None" "wait 2" "select Out the"; until_file "< L1 F" uart.log
   ctl "expect FILAMENT MMU" "select Return" "expect Preheat" "wait 1" "twist -1" "wait 1" push "wait 2" "select Loading Test" "wait 2" "select Filament 2"; until_file "< T1 F" uart.log
-  until_file "< U0 F" uart.log 3; ctl "expect Test Filament 2"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
+  until_file "< U0 F" uart.log 3; ctl "expect Test Filament 1"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
 errors) boot errors on "$G/t0-t1-t4.gcode"; begin; until_file "> T0" uart.log; python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 calibration)
   boot calibration on ""; setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed

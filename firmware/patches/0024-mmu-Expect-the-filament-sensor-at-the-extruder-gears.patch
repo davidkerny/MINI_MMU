@@ -16,9 +16,9 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../filament_sensors_handler.cpp               |  2 +-
  src/gui/MItem_mmu.cpp                          | 18 ++++++++++++++++++
  .../menu_item/specific/menu_items_hw_mmu.cpp   |  2 +-
- src/marlin_stubs/pause/M70X_mmu.cpp            |  8 ++++++++
+ src/marlin_stubs/pause/M707-9_parse.cpp        |  9 +++++++++
  .../config_store/store_definition.hpp          |  5 +++--
- 7 files changed, 37 insertions(+), 5 deletions(-)
+ 7 files changed, 38 insertions(+), 5 deletions(-)
 
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
 index 7648c425..ca311cf1 100644
@@ -118,32 +118,33 @@ index 6ca43816..c6803e8b 100644
          fsensor_to_gears_limits,
          _("Sensor-Gears"),
      } {
-diff --git a/src/marlin_stubs/pause/M70X_mmu.cpp b/src/marlin_stubs/pause/M70X_mmu.cpp
-index 10c2d947..9d0050b3 100644
---- a/src/marlin_stubs/pause/M70X_mmu.cpp
-+++ b/src/marlin_stubs/pause/M70X_mmu.cpp
-@@ -5,6 +5,7 @@
+diff --git a/src/marlin_stubs/pause/M707-9_parse.cpp b/src/marlin_stubs/pause/M707-9_parse.cpp
+index 140caf6a..96131f79 100644
+--- a/src/marlin_stubs/pause/M707-9_parse.cpp
++++ b/src/marlin_stubs/pause/M707-9_parse.cpp
+@@ -3,6 +3,9 @@
+ #include "Marlin/src/feature/prusa/MMU2/mmu2_mk4.h"
+ #include "M70X.hpp"
  
- #include <feature/filament_sensor/filament_sensors_handler.hpp>
- 
++#include <config_store/store_instance.hpp>
 +#include <option/has_bowden.h>
- #include <option/has_mmu2.h>
- #include <option/has_anfc_for_multiple_tools.h>
- 
-@@ -54,6 +55,13 @@ void filament_gcodes::mmu_reset(uint8_t level) {
- void filament_gcodes::mmu_on() {
-     config_store().mmu2_enabled.set(true);
- 
-+#if HAS_BOWDEN()
-+    // The MMU counts with a sensor watching the extruder gears unless the user has said otherwise
-+    if (auto &item = config_store().mmu2_fsensor_to_gears_mm; item.get() == item.default_val) {
-+        item.set(0);
-+    }
-+#endif
 +
- #if HAS_ANFC() && !HAS_ANFC_FOR_MULTIPLE_TOOLS()
-     // Remove link to a NFC Tag
-     for (const VirtualToolIndex tool : VirtualToolIndex::all()) {
+ /** \addtogroup G-Codes
+  * @{
+  */
+@@ -92,6 +95,12 @@ void PrusaGcodeSuite::M709() {
+         filament_gcodes::mmu_off();
+         return;
+     case 1:
++#if HAS_BOWDEN()
++        // Count with a sensor watching the extruder gears unless the user has said otherwise
++        if (auto &item = config_store().mmu2_fsensor_to_gears_mm; !config_store().mmu2_enabled.get() && item.get() == item.default_val) {
++            item.set(0);
++        }
++#endif
+         filament_gcodes::mmu_on();
+         return;
+     }
 diff --git a/src/persistent_stores/store_instances/config_store/store_definition.hpp b/src/persistent_stores/store_instances/config_store/store_definition.hpp
 index 5396d5df..6f76733f 100644
 --- a/src/persistent_stores/store_instances/config_store/store_definition.hpp
