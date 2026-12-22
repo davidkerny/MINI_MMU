@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:56:58 +0000
-Subject: [PATCH 20/23] fsensor: Turn the gears for a sensor watching them
+Subject: [PATCH] fsensor: Turn the gears for a sensor watching them
 
 A sensor right at the gears of the extruder sees the filament when it
 opens them, so somebody has to turn them during a manual load. The MK4

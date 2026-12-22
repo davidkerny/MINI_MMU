@@ -68,8 +68,12 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - The MMU starts pulling only when the sensor turns off (4 s timeout), but here only the MMU can pull the filament out of the sensor. The printer reports
   "off" as soon as the extruder has let go, and the truth again if the MMU pulls in vain (its pulley position is register 0x1A).
 
-- Sensor watching the gears themselves (distance 0, like the MK3S chimney): no lie needed, the sensor turns off when the gears let go. A load is proved
-  by pulling the filament 15 mm back and returning it (`TryLoad()`, upstream the way of the MK3.5, printers with a loadcell watch the E stall instead).
+- **The sensor has to watch the gears open** (distance 0, like the MK3S chimney): no lie needed, the sensor turns off when the gears let go, and it is the only way to
+  prove a load. `TryLoad()`: push the filament to 35 mm from the nozzle and pull it the same length back. What the gears have slipped on the way forward is missing on the way
+  back, the filament comes out of them and the sensor turns off. Same principle on the MK3S and MK3.5, printers with a loadcell watch the E stall instead.
+  It has to go through the whole tube: a stroke right behind the gears passes, the filament gets stuck later, the gears grind it and the printer prints air.
+- A sensor on the tube proves nothing. With the distance 0 set by mistake it says "filament" all the time and every check passes in vain -> the distance has no
+  silent default: "not set" until the MMU gets switched on for the first time, then ask.
 - The same sensor with the MMU off: standing gears never open, so nobody can load by hand. `extruder_fs_independent = false` (upstream "MMU rework" of the MK4)
   makes them turn during a manual load. After the spool runs out the rest of the filament stays in the tube, push it out slowly.
 - The MINI reads **blocked light = filament**, the MK3S and MK3.5 the other way round. Mind it when borrowing their mechanics.

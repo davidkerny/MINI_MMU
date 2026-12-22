@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:17:04 +0000
-Subject: [PATCH 23/23] mmu: Extrude more after loading to the nozzle on the
- MINI
+Subject: [PATCH] mmu: Extrude more after loading to the nozzle on the MINI
 
 3 mm were not enough to answer whether the color is correct and left no
 reserve for a slightly longer Bowden tube.

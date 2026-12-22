@@ -1,8 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:56:58 +0000
-Subject: [PATCH 21/23] pause: Push the rest of the filament out of a Bowden
- tube
+Subject: [PATCH] pause: Push the rest of the filament out of a Bowden tube
 
 A sensor close to the gears reports the end of the spool when there is
 nothing left to hold and the rest stays in the tube. Do not ask whether

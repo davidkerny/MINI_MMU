@@ -23,10 +23,11 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
 | 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
 | 3d | First layer calibration, MMU **on**, nothing loaded | loads slot 1, prints the pattern, finished. The heater test before it was skipped, the simulated bed heats too slowly |
-| 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
-| 5 | The same with the sensor in the extruder (10 mm) set in the menu | all three loads and both unloads without an error |
-| 5b | Sensor right at the gears (0 mm) | loads T0 → T1 → T4 without an error, every load proved by a pull back |
-| 5c | The same, the gears missed the filament | found out by the pull back, unloaded and loaded again, no error screen |
+| 3e | `MMU Unit` switched on for the first time | asks for the place of the sensor, `YES` sets 0 mm |
+| 4 | Print with toolchanges T0 → T1 → T4, sensor at the gears (0 mm) | finished, no error, every load proved by a trip through the tube and back |
+| 5 | The same with the sensor on the tube (165 mm) and in the extruder (10 mm) | finished, no error. Nothing gets proved here, the sensor can't see it |
+| 5b | Sensor at the gears, the filament got **stuck in the middle of the tube**, the gears were grinding it | found out, unloaded and loaded three times, then `LOAD TO EXTR. FAILED` with what to do. Tube freed, `CONTINUE` pressed, the print went on |
+| 5c | The same, the gears missed the filament | found out at once, unloaded and loaded again, no error screen |
 | 5d | The same, the gears did not let go of the filament | the MMU did not pull, the printer tried again by itself and went on |
 | 5e | The spool ran out in the middle of a print, sensor at 165 and 0 mm | stopped at once, the rest of the filament went out, a new one loaded, colour confirmed, the print went on from the same spot |
 | 5e2 | `Filament Change` in the `Tune` menu during a print | unloaded, ejected, new filament asked for and loaded, colour confirmed, the print went on |
@@ -39,6 +40,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 7c | The whole `Filament MMU` menu: preload, load, load again, unload, eject, cut, and `Loading Test` | each does what it says |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
+| 9b | One toolchange from pulling out the old filament to the new one at the hotend | 38 s, the same with the sensor at the gears (with the check) and on the tube (without it) |
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours | **finished, 100 %**, 21 unloads and 22 loads, not a single MMU error, everything back in the MMU at the end |
 | 10a | The same file with the sensor at the gears (0 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |

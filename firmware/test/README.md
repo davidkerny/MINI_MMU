@@ -1,12 +1,21 @@
 # Simulator
 
 A MINI and an MMU3 without a MINI and an MMU3: [MINI404](https://github.com/vintagepc/MINI404) runs the real printer firmware, `mmu_emulator` runs the real
-MMU firmware 3.0.4 with simulated motors, FINDA and filament. A UART goes between them.
+MMU firmware 3.0.4 with simulated motors, FINDA and filament. A UART goes between them. All commands run in this directory.
+
+**0. Packages** (Ubuntu 24.04)
+
+```bash
+apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib gdb-multiarch gettext \
+  dosfstools mtools tesseract-ocr libglib2.0-dev libpixman-1-dev libpng-dev libglew-dev freeglut3-dev libslirp-dev \
+  libgcrypt20-dev meson ninja-build flex bison pkg-config
+pip install pillow
+```
 
 **1. Simulator of the printer**
 
 ```bash
-git clone --depth 1 --branch v0.9.10 --recurse-submodules https://github.com/vintagepc/MINI404 mini404 && cd mini404
+git clone --depth 1 --branch v0.9.10 https://github.com/vintagepc/MINI404 mini404-src && cd mini404-src
 git apply ../mini404/mini404-v0.9.10.patch
 mkdir build && cd build && ../configure --target-list=buddy-softmmu --disable-docs --disable-werror --disable-tools && ninja
 ```
@@ -23,20 +32,33 @@ mmu_emulator/build.sh mmu-fw mmu_emulator.elf
 **3. Run**
 
 ```bash
-SIM=mini404/build/qemu-system-buddy MMU_EMULATOR=$PWD/mmu_emulator.elf mmu_emulator/simrun.sh run/ firmware 3600
+./scenarios.sh memories                      # first start of the printer, once for every firmware
+./scenarios.sh                               # list of the scenarios
+./scenarios.sh print gcode/t0-t1-t4.gcode    # pictures of the display and logs are then in run/print-t0-t1-t4-on/
+```
+
+It takes the firmware and the bootloader left by `../build.sh`, another one with `FW=<directory with firmware and firmware.bbf>`.
+
+**By hand**
+
+```bash
+mkdir -p run/usb && cp ../release/*.bbf run/usb/firmware.bbf      # the first start needs it on the stick, fonts and icons are inside
+mmu_emulator/mkimg.py ../src/.dependencies/bootloader-mini-*/bootloader.bin run/usb/firmware.bbf run/fw.bin
+SIM=$PWD/mini404-src/build/qemu-system-buddy MMU_EMULATOR=$PWD/mmu_emulator.elf mmu_emulator/simrun.sh run/ fw.bin 3600
 ```
 
 **For measuring put `EXACT=1` in front of it.** The time then counts instructions and the MMU follows the same clock. It runs at half of the real speed, but every step comes on time.
 Without it the simulator is fast enough for menus and errors, but the extruder lags behind the MMU by centimetres.
 
-`run/usb/` is the USB stick. `--sensor-to-gears 0` at the end of the `simrun.sh` line puts the filament sensor right to the gears.
+`run/usb/` is the USB stick. `--sensor-to-gears 165` at the end of the `simrun.sh` line puts the filament sensor on the tube, where Prusa has it.
 `mmu_emulator/simctl.py run/ push "wait 5" "shot menu.png"` presses the knob, takes a screenshot, `twist -1` turns the knob. Trouble on demand:
 
 | Command | What happens |
 |---|---|
-| `mmu tip 0 20` | new filament ready in slot 1, `-50` = the slot is empty |
+| `mmu tip 0 20` | new filament ready in slot 1, `-20` = held in front of the gears during a load, `-5000` = the slot is empty |
 | `mmu left 0 40` | the spool ends, 40 mm of filament is left in front of the MMU |
 | `mmu gears 1`, `2`, `0` | extruder gears miss the filament, never let go of it, are fine again |
+| `mmu block 150`, `0` | the filament gets stuck 150 mm behind the extruder gears and they slip, the tube is free again |
 | `mmu mute 1`, `mmu noise 7` | cable disconnected, every 7th byte broken |
 | `mmu answer E8001`, `mmu answer -` | the MMU reports the error 0x8001, tells the truth again |
 

@@ -151,6 +151,8 @@ def make_filament(b, mmu, mini):
     mini = b.get('filament', mini)
     p['start_filament_gcode'] = mini['start_filament_gcode']
     p['compatible_printers_condition'] = CONDITION
+    # For the remaining time only. Measured in the simulator, the Bowden tube takes longer than the MK3.5
+    p['filament_unload_time'], p['filament_load_time'] = '13', '25'
     p['filament_max_volumetric_speed'] = str(min(float(p['filament_max_volumetric_speed']),
                                                  float(mini['filament_max_volumetric_speed'])))
     return p

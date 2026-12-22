@@ -16,7 +16,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 | [Adapter board](hardware/) | schematic and parts list done, not routed, not built |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
 | [Wiring guide](docs/WIRING.md) | done |
-| [Filament sensor in the extruder](docs/FILAMENT_SENSOR.md) | firmware ready, printed part to be chosen |
+| [Filament sensor at the extruder gears](docs/FILAMENT_SENSOR.md) | firmware ready, checks every load with it. The printed part is still missing |
 | [Buddy board I/O bible](docs/BUDDY_IO_BIBLE.md) | done, every pin of the board |
 
 **What was really tested:** [test report](docs/TEST_REPORT.md). **What changed:** [changelog](CHANGELOG.md).
@@ -27,7 +27,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 1. Build the wiring: [docs/WIRING.md](docs/WIRING.md).
 2. The firmware is unsigned, so the board needs its appendix broken off. **There is no way back and it is bad for the warranty.**
 3. Copy the `.bbf` from [firmware/release/](firmware/release/) to a USB stick, plug it in, restart the printer.
-4. `Settings > MMU Unit > On`, then `Settings > Hardware > MMU` for the distances.
+4. `Settings > MMU Unit > On`, it asks where the filament sensor is. Then `Settings > Hardware > MMU` for the distances.
 5. Load the [slicer bundle](slicer/).
 
 Unofficial community project, not affiliated with Prusa Research. Your printer, your fingers, your risk.

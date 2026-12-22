@@ -8,7 +8,8 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 |---|---|
 | Upstream | `v9.2.0` (official build `9.2.0+17496`) |
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
-| Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), how to run the simulator: [firmware/test/](firmware/test/README.md) |
+| Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
+| Filament sensor | `Sensor-Gears` = 0, watches the gears. 165 = the original one on the tube, emergency only ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)) |
 | Adapter board | schematic rev A reviewed, FULL and LITE build, not routed |
 | Docs, slicer profile | done |
 
@@ -19,7 +20,7 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 ## Next steps, in this order
 
 1. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
-2. The sensor at the gears: how to build it and make it adjustable (Q3 in [MEETINGS.md](MEETINGS.md)).
+2. The sensor at the gears: how to build it and make it adjustable (Q3 in [MEETINGS.md](MEETINGS.md)). Without it nothing can prove a load.
 3. Only then more tuning items for the menu, 9 KB of flash wait for them.
 
 ## Traps
@@ -28,5 +29,6 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 - "Snake" in the source is the calibration sequence, not a game.
 - J23 is one row of 10 pins, 2.0 mm. Pins 5 and 6 are the EEPROM of the printer, hands off.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
+- The memories of the simulated printer depend on the firmware: after a change of the settings run `scenarios.sh memories` again.
 - Simulator: always with `EXACT=1`, then several can run at once. Without it one at a time: on a busy computer it loses the USB stick
   (`USB drive or file error`) and invents pulling between the MMU and the extruder.

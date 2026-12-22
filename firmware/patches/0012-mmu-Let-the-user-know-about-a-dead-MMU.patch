@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:29:28 +0000
-Subject: [PATCH 12/23] mmu: Let the user know about a dead MMU
+Subject: [PATCH] mmu: Let the user know about a dead MMU
 
 Accessing a register waits for the MMU as well.
 

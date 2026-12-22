@@ -7,3 +7,7 @@ fp-info-cache
 *.kicad_prl
 *.lck
 ~*
+firmware/test/mini404-src/
+firmware/test/mmu-fw/
+firmware/test/run/
+*.elf

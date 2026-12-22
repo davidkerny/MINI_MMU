@@ -77,5 +77,10 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   a while it came too late. Now the filament is out first, then the MMU gets the command.
 - **SH: count on a filament sensor that watches the feeding gears open**, like the classic MMU chimney. How to build it and make it adjustable: later.
   -> Q3, [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md) variant A, `Sensor-Gears` = 0.
+- **SH: the sensor watching the gears is the way**, `Sensor-Gears` = 0. It is the only one that has worked for years, on the MK3 and the MK4: it tells whether the gears have caught the
+  filament and can move it. -> 0 from the first start of the MMU, 165 mm (the original sensor) stays as the emergency setting. The printer asks, because the original sensor with 0 would
+  print air without a word.
+- **SH: push the filament there and back like the MK3 did**, it prevents empty layers when a bad tip or a string gets stuck and the gears grind the filament. -> The check used to
+  cover 15 mm behind the gears, now it is the whole tube down to 35 mm from the nozzle. It costs 9 s per toolchange.
 - **CEO: common situations tried out, not only the nice ones.** Plain MINI file, one colour, calibration, the whole MMU menu, all 44 errors, the end of the
   spool, a power cut, the sensor at the gears with the MMU on and off. What did not work is fixed -> `CHANGELOG.md`, `docs/TEST_REPORT.md`

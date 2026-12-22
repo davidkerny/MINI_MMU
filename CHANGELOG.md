@@ -15,7 +15,12 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - The MMU never pulls a filament which the extruder still holds: after an aborted print, with a cold nozzle, after `RETRY`.
 - A command sent to a busy MMU waits for its turn, errors of the running one are shown. The original firmware repeats it in a loop.
 - The MMU gets the command after the extruder lets go of the filament, not during the last move. No more race with its 4 s limit.
-- **Filament sensor right at the extruder gears** (`Sensor-Gears` = 0): every load is proved by a short pull back, a missed one is repeated.
+- **The filament sensor belongs to the extruder gears** (`Sensor-Gears` = 0), as on the MK3S and MK4 with an MMU. The first `MMU Unit > On` asks where it is, `NO` = the original
+  place on the tube (165 mm). A printer without an MMU behaves as before.
+- **No empty layers after a bad load**: with the sensor at the gears every new filament goes almost to the nozzle and back to the gears. Stuck on the way or ground by the gears -> it comes
+  out, the printer unloads and loads again, the third time with the tip cut off (`Cutter`). 9 s per toolchange.
+- The display says `Unloading` and `Loading` also while the extruder moves the filament. It used to stand at 62 % and `Disengaging idler`.
+- **Slicer profile:** a toolchange counts for 38 s, not 27. The remaining time was too optimistic. Import the bundle again.
 - **The same sensor with the MMU off**: the gears turn during a manual load and grab the filament. After the end of the spool the new filament pushes the
   rest out of the tube at 3 mm/s, not at 80.
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.

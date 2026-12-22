@@ -233,6 +233,7 @@ double conflict_mm = 0; ///< how much both motors disagreed while both were hold
 bool finda_state = false, fsensor_state = false;
 int finda_override = -1; ///< for simulating errors: -1 = real, 0/1 = stuck
 int bad_gears = 0; ///< for simulating errors: 1 = the extruder does not catch the filament, 2 = does not let go of it
+double blocked_mm = 0; ///< for simulating errors: how far behind the extruder gears the filament gets stuck, 0 = nowhere
 
 /// @returns position of the rear end of the filament
 double tail(int slot) { return tip[slot] - length[slot]; }
@@ -289,6 +290,9 @@ void extruder_moved(double delta) {
     }
     if ((bad_gears == 1 && delta > 0 && tip[slot] < gears_x + 1) || (bad_gears == 2 && delta < 0)) {
         return;
+    }
+    if (blocked_mm > 0 && delta > 0) {
+        delta = std::min(delta, std::max(gears_x + blocked_mm - tip[slot], 0.0)); // the gears slip
     }
     bool fully = false;
     if (idler_slot(fully) == slot && fully) {
@@ -399,6 +403,7 @@ void control_step() {
                 length[slot] = tip[slot] + value; // the spool is empty, this much is left in front of the MMU
             } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
             } else if (sscanf(line.c_str(), "gears %d", &bad_gears) == 1) {
+            } else if (sscanf(line.c_str(), "block %lf", &blocked_mm) == 1) {
             } else if (sscanf(line.c_str(), "mute %d", &uart_muted) == 1) {
             } else if (sscanf(line.c_str(), "noise %d", &uart_noise) == 1) {
             } else if (sscanf(line.c_str(), "answer %7s", uart_answer) == 1) {
@@ -616,7 +621,7 @@ void report_step() {
 
 int main(int argc, char **argv) {
     global_argv = argv;
-    double sensor_to_gears = 165, gears_to_nozzle = 340, ptfe = 420;
+    double sensor_to_gears = 0, gears_to_nozzle = 340, ptfe = 420;
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string a = argv[i];
         const char *v = argv[i + 1];

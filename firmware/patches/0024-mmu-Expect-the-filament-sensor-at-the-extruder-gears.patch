@@ -1,0 +1,162 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:19:52 +0000
+Subject: [PATCH] mmu: Expect the filament sensor at the extruder gears
+
+A sensor watching the gears is the only one that knows whether they
+hold the filament. The first start of the MMU asks where the sensor is.
+Until then nothing is set and the original sensor on the tube is
+expected, so that a printer without an MMU loads as before.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../src/feature/prusa/MMU2/mmu2_config.h       |  2 ++
+ .../src/feature/prusa/MMU2/mmu2_marlin2.cpp    |  5 ++++-
+ .../filament_sensors_handler.cpp               |  2 +-
+ src/gui/MItem_mmu.cpp                          | 18 ++++++++++++++++++
+ .../menu_item/specific/menu_items_hw_mmu.cpp   |  2 +-
+ src/marlin_stubs/pause/M70X_mmu.cpp            |  8 ++++++++
+ .../config_store/store_definition.hpp          |  5 +++--
+ 7 files changed, 37 insertions(+), 5 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+index 7648c425..ca311cf1 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+@@ -55,6 +55,8 @@ static constexpr float MMU2_EXTRUDER_NOZZLE_LENGTH = 20.F;
+ // The toolchange hides the Bowden tube from the rest of the code and from the slicer:
+ // it takes over the filament and hands it back at the same positions as the direct drive printers do.
+ 
++/// Distance of the original filament sensor on the tube from the extruder gears
++static constexpr uint8_t MMU2_TUBE_FSENSOR_TO_GEARS = 165; // mm
+ /// Distance of the filament tip from the nozzle at the end of a toolchange
+ static constexpr float MMU2_TOOL_CHANGE_TIP_POSITION = 75.F; // mm
+ /// How far behind the extruder gears the MMU helps pushing the filament, the gears need to get a firm grip
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+index 55d3677e..71f4124d 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+@@ -16,6 +16,7 @@
+ #include <option/has_auto_retract.h>
+ #include <bsod/bsod.h>
+ #if HAS_BOWDEN()
++    #include "mmu2_config.h"
+     #include <config_store/store_instance.hpp>
+ #endif
+ #if HAS_AUTO_RETRACT()
+@@ -232,7 +233,9 @@ float extruder_gears_to_nozzle() {
+ }
+ 
+ uint8_t fsensor_to_extruder_gears() {
+-    return config_store().mmu2_fsensor_to_gears_mm.get();
++    auto &item = config_store().mmu2_fsensor_to_gears_mm;
++    const uint8_t length = item.get();
++    return length != item.default_val ? length : MMU2_TUBE_FSENSOR_TO_GEARS;
+ }
+ 
+ void planner_start_moving() {
+diff --git a/src/feature/filament_sensor/filament_sensors_handler.cpp b/src/feature/filament_sensor/filament_sensors_handler.cpp
+index 927100f9..e5b3010a 100644
+--- a/src/feature/filament_sensor/filament_sensors_handler.cpp
++++ b/src/feature/filament_sensor/filament_sensors_handler.cpp
+@@ -191,7 +191,7 @@ void FilamentSensors::reconfigure_sensors_if_needed(bool force) {
+         false;
+ #elif HAS_MMU2() && HAS_BOWDEN()
+         // A sensor right at the gears watches them open, the same as with the "MMU rework"
+-        config_store().mmu2_fsensor_to_gears_mm.get() > 0;
++        MMU2::fsensor_to_extruder_gears() > 0;
+ #elif HAS_MMU2()
+         !config_store().is_mmu_rework.get();
+ #else
+diff --git a/src/gui/MItem_mmu.cpp b/src/gui/MItem_mmu.cpp
+index 9f03e81b..209c8b46 100644
+--- a/src/gui/MItem_mmu.cpp
++++ b/src/gui/MItem_mmu.cpp
+@@ -17,6 +17,7 @@
+ 
+ #include <config_store/store_instance.hpp>
+ #include <utils/string_builder.hpp>
++#include <feature/prusa/MMU2/mmu2_config.h>
+ #include <feature/prusa/MMU2/mmu2_mk4.h>
+ #include <gui/screen_printer_setup.hpp>
+ #include <MItem_tools.hpp>
+@@ -188,6 +189,23 @@ void MI_MMU_ENABLE::OnChange([[maybe_unused]] size_t old_index) {
+         return;
+     }
+ 
++#if HAS_BOWDEN()
++    if (auto &item = config_store().mmu2_fsensor_to_gears_mm; value() && item.get() == item.default_val) {
++        switch (MsgBoxQuestion(_("Does the filament sensor watch the extruder gears?\nNO: it is on the PTFE tube."), Responses_YesNo)) {
++        case Response::Yes:
++            item.set(0);
++            break;
++        case Response::No:
++            item.set(MMU2_TUBE_FSENSOR_TO_GEARS);
++            break;
++        default: // closed without an answer
++            set_value(false);
++            return;
++        }
++        set_value(true); // Loop() has been showing the real state in the meantime
++    }
++#endif
++
+     marlin_client::gcode(value() ? "M709 S1" : "M709 S0");
+ }
+ 
+diff --git a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
+index 6ca43816..c6803e8b 100644
+--- a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
++++ b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
+@@ -52,7 +52,7 @@ static constexpr NumericInputConfig fsensor_to_gears_limits {
+ 
+ MI_MMU_FSENSOR_TO_GEARS::MI_MMU_FSENSOR_TO_GEARS()
+     : WiSpin {
+-        static_cast<float>(config_store().mmu2_fsensor_to_gears_mm.get()),
++        static_cast<float>(MMU2::fsensor_to_extruder_gears()),
+         fsensor_to_gears_limits,
+         _("Sensor-Gears"),
+     } {
+diff --git a/src/marlin_stubs/pause/M70X_mmu.cpp b/src/marlin_stubs/pause/M70X_mmu.cpp
+index 10c2d947..9d0050b3 100644
+--- a/src/marlin_stubs/pause/M70X_mmu.cpp
++++ b/src/marlin_stubs/pause/M70X_mmu.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include <feature/filament_sensor/filament_sensors_handler.hpp>
+ 
++#include <option/has_bowden.h>
+ #include <option/has_mmu2.h>
+ #include <option/has_anfc_for_multiple_tools.h>
+ 
+@@ -54,6 +55,13 @@ void filament_gcodes::mmu_reset(uint8_t level) {
+ void filament_gcodes::mmu_on() {
+     config_store().mmu2_enabled.set(true);
+ 
++#if HAS_BOWDEN()
++    // The MMU counts with a sensor watching the extruder gears unless the user has said otherwise
++    if (auto &item = config_store().mmu2_fsensor_to_gears_mm; item.get() == item.default_val) {
++        item.set(0);
++    }
++#endif
++
+ #if HAS_ANFC() && !HAS_ANFC_FOR_MULTIPLE_TOOLS()
+     // Remove link to a NFC Tag
+     for (const VirtualToolIndex tool : VirtualToolIndex::all()) {
+diff --git a/src/persistent_stores/store_instances/config_store/store_definition.hpp b/src/persistent_stores/store_instances/config_store/store_definition.hpp
+index 5396d5df..6f76733f 100644
+--- a/src/persistent_stores/store_instances/config_store/store_definition.hpp
++++ b/src/persistent_stores/store_instances/config_store/store_definition.hpp
+@@ -436,8 +436,9 @@ struct CurrentStore
+     /// Length of the filament path from the extruder gears to the nozzle [mm]
+     StoreItem<uint16_t, 340, ItemFlag::features | ItemFlag::hw_config, journal::hash("MMU2 Gears to Nozzle")> mmu2_gears_to_nozzle_mm;
+ 
+-    /// Length of the filament path from the filament sensor to the extruder gears [mm]
+-    StoreItem<uint8_t, 165, ItemFlag::features | ItemFlag::hw_config, journal::hash("MMU2 FSensor to Gears")> mmu2_fsensor_to_gears_mm;
++    /// Length of the filament path from the filament sensor to the extruder gears [mm], see MMU2::fsensor_to_extruder_gears().
++    /// Not set until the MMU gets enabled for the first time.
++    StoreItem<uint8_t, 0xff, ItemFlag::features | ItemFlag::hw_config, journal::hash("MMU2 FSensor to Gears")> mmu2_fsensor_to_gears_mm;
+     #endif
+ #endif
+     // Should we verify gcode (CRC & similar)?

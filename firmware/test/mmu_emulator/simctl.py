@@ -4,6 +4,7 @@
 usage: simctl.py <run dir> <action>...
 actions: twist N | push | shot FILE | wait SECONDS | mmu COMMAND
          expect TEXT        wait until the display shows the text (regular expression)
+         expect_now TEXT    the same without waiting, the exit code tells
          select TEXT        turn the knob until the highlighted menu item contains the text and push it
          button TEXT        turn the knob until the highlighted button contains the text and push it
          start [FILE]       click through everything between the power up and a running print
@@ -29,7 +30,7 @@ class Sim:
             if os.path.exists(ctl):
                 break
             time.sleep(0.1)
-        self.ctl = os.open(ctl, os.O_WRONLY)
+        self.ctl = os.open(ctl, os.O_WRONLY | os.O_NONBLOCK)  # fails at once when the simulator is dead
 
     def mmu(self, line):
         os.write(self.ctl, line.encode() + b'\n')
@@ -83,46 +84,51 @@ class Sim:
     def text(self):
         return self.ocr(self.image())
 
-    def expect(self, pattern, timeout=60):
+    def expect(self, pattern, timeout=150):
         end = time.time() + timeout
         while time.time() < end:
             text = self.text()
-            if re.search(pattern, text, re.I):
+            if re.search(pattern, ' '.join(text.split()), re.I):
                 return text
             time.sleep(0.3)
         raise RuntimeError(f'"{pattern}" did not appear, the display shows:\n{text}')
 
-    def highlighted(self, color, top, bottom):
+    def expect_now(self, pattern):
+        self.expect(pattern, 0.1)
+
+    def highlighted(self, color, top, bottom, wide):
         """@returns text of the menu item or button drawn on the given background"""
         img = self.image()
         boxes = []
         for y in range(top, bottom, 2):
             row = [(x, y) for x in range(4, 236, 2) if all(abs(a - b) < 24 for a, b in zip(img.getpixel((x, y)), color))]
-            # a bar, not just letters of the same color: a menu may have nothing selected yet
-            boxes += row if len(row) > 25 else []
+            # a bar, not just letters or a switch of the same color: a menu may have nothing selected yet
+            boxes += row if len(row) > wide else []
         if not boxes:
             return ''
         xs, ys = [b[0] for b in boxes], [b[1] for b in boxes]
         crop = img.crop((min(xs) + 3, min(ys) + 2, max(xs) - 1, max(ys)))
         return self.ocr(crop).strip()
 
-    def choose(self, pattern, color, top, bottom, reset):
+    def choose(self, pattern, reset, *bar):
         self.twist(reset)
-        time.sleep(0.6)
-        for _ in range(16):
-            text = self.highlighted(color, top, bottom)
+        time.sleep(1)
+        for _ in range(20):
+            text = self.highlighted(*bar)
             if re.search(pattern, text, re.I):
-                self.push()
-                return
+                time.sleep(1)  # a late reaction to the last turn would select the next one
+                if re.search(pattern, self.highlighted(*bar), re.I):
+                    self.push()
+                    return
             self.twist(-1)
-            time.sleep(0.5)
+            time.sleep(1)
         raise RuntimeError(f'cannot find "{pattern}", the last one was "{text}"')
 
     def select(self, pattern):
-        self.choose(pattern, (248, 252, 248), 24, 270, 12)
+        self.choose(pattern, 12, (248, 252, 248), 24, 270, 60)
 
     def button(self, pattern):
-        self.choose(pattern, (248, 101, 24), 278, 312, 4)
+        self.choose(pattern, 4, (248, 101, 24), 224, 312, 14)  # dialogs have them lower than errors of the MMU
 
     def start(self, file=''):
         """Between the power up and a running print"""
@@ -161,7 +167,7 @@ class Sim:
             time.sleep(float(arg))
         elif name == 'mmu':
             self.mmu(arg)
-        elif name in ('expect', 'select', 'button', 'start'):
+        elif name in ('expect', 'expect_now', 'select', 'button', 'start'):
             getattr(self, name)(arg)
         else:
             self.script(text)

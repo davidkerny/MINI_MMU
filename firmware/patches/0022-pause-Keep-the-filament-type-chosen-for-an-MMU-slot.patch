@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 18:17:04 +0000
-Subject: [PATCH 22/23] pause: Keep the filament type chosen for an MMU slot
+Subject: [PATCH] pause: Keep the filament type chosen for an MMU slot
 
 Loading to the nozzle takes the type from the slot, so the type chosen
 in the menu got lost. The first layer calibration then had no

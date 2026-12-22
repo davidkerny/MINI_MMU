@@ -1,0 +1,254 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:19:52 +0000
+Subject: [PATCH] mmu: Verify a load through the whole Bowden tube
+
+A filament stuck in the tube gets ground by the extruder gears, the
+sensor stays on and the printer prints air. Push every new filament to
+35 mm from the nozzle, the same as the MK3.5 does, and pull it back to
+the gears. When they have slipped, it comes out and the sensor turns off.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../src/feature/prusa/MMU2/mmu2_config.h      |  7 ++--
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 35 ++++++++++++++++---
+ .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  |  4 +--
+ .../yaml/mini-mmu-texts.yaml                  |  3 ++
+ src/mmu2/mmu2_progress.cpp                    |  7 ++++
+ .../lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp    | 15 +++++---
+ .../lib/Marlin/MMU2/mmu2_percentage_test.cpp  | 25 +++++++++----
+ 7 files changed, 74 insertions(+), 22 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+index ca311cf1..b75f2db4 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+@@ -63,9 +63,10 @@ static constexpr float MMU2_TOOL_CHANGE_TIP_POSITION = 75.F; // mm
+ static constexpr uint8_t MMU2_GEARS_OVERLAP_LENGTH = 20; // mm
+ /// Extra retraction to be sure that the filament (including a potential string) is out of the extruder gears
+ static constexpr float MMU2_BOWDEN_UNLOAD_MARGIN = 30.F; // mm
+-/// How far behind the extruder gears the filament tip has to stay when verifying a load
+-static constexpr float MMU2_BOWDEN_TRY_LOAD_MARGIN = 7.F; // mm
+-static constexpr float MMU2_VERIFY_LOAD_TO_NOZZLE_FEED_RATE = 50.F; // mm/s
++/// Verifying a load: distance of the filament tip from the nozzle at the far end, the same as on the MK3.5
++static constexpr float MMU2_BOWDEN_TRY_LOAD_TIP_POSITION = 35.F; // mm
++/// Verifying a load: how far behind the extruder gears the filament tip returns, i.e. how much they may slip on the way
++static constexpr float MMU2_BOWDEN_TRY_LOAD_MARGIN = 10.F; // mm
+ 
+ static constexpr float MMU2_BOWDEN_UNLOAD_FEED_RATE = 80.F; // mm/s
+ static constexpr float MMU2_BOWDEN_LOAD_FEED_RATE = 60.F; // mm/s
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index cebbe38f..4f9f90fd 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -435,15 +435,39 @@ bool MMU2::CheckFailLoadToExtr(bool b) {
+     return b;
+ }
+ 
+-#if defined(USE_TRY_LOAD) || HAS_BOWDEN()
++#if HAS_BOWDEN()
++bool MMU2::TryLoad() {
++    // The filament sensor watches the extruder gears. If they slip on the way forward, because they have missed the filament
++    // or because it got stuck somewhere in the tube, they pull it out on the way back and the sensor turns off.
++    const float start = logic.ExtraLoadDistance() + MMU2_EXTRA_EXTRUDER_TURN; // all positions = how far behind the gears the tip is
++    const float back = std::min(MMU2_BOWDEN_TRY_LOAD_MARGIN, start);
++    const float deep = std::max(extruder_gears_to_nozzle() - MMU2_BOWDEN_TRY_LOAD_TIP_POSITION, start);
++
++    float tip = start;
++    // The short stroke finds out at once that the gears have missed the filament, there is no need to grind it all the way
++    for (const float target : { back, deep, back, start }) {
++        BowdenMove(target - tip, target > tip ? MMU2_BOWDEN_LOAD_FEED_RATE : MMU2_BOWDEN_UNLOAD_FEED_RATE);
++        tip = target;
++
++        bool filament_inserted = true;
++        while (planner_any_moves()) {
++            filament_inserted = filament_inserted && (WhereIsFilament() == FilamentState::AT_FSENSOR);
++            safe_delay_keep_alive(0);
++            if (planner_draining()) {
++                return false; // power panic or a similar issue happened, bail out fast
++            }
++        }
++        if (!filament_inserted) {
++            return false;
++        }
++    }
++    return true;
++}
++#elif defined(USE_TRY_LOAD)
+ bool MMU2::TryLoad() {
+     // MMU has finished its load, push the filament further by some defined constant length
+     // If the filament sensor reads 0 at any moment, then report FAILURE
+-    #if HAS_BOWDEN()
+-    const float tryload_length = std::min(MMU2_BOWDEN_TRY_LOAD_MARGIN - logic.ExtraLoadDistance() - MMU2_EXTRA_EXTRUDER_TURN, 0.F);
+-    #else
+     const float tryload_length = MMU2_CHECK_FILAMENT_PRESENCE_EXTRUSION_LENGTH - logic.ExtraLoadDistance();
+-    #endif
+     TryLoadUnloadReporter tlur(tryload_length);
+ 
+     /* The position is a triangle wave
+@@ -598,6 +622,7 @@ bool MMU2::VerifyFilamentEnteredPTFE() {
+     }
+ 
+ #if HAS_BOWDEN()
++    ReportProgressHook(ProgressData(commandInProgressManager.commandInProgress(), ExtendedProgressCode::LoadingToNozzle));
+     bool filament_inserted = CheckFailLoadToExtr(extruderFed);
+     if (filament_inserted && fsensor_to_extruder_gears() == 0) {
+         filament_inserted = TryLoad();
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+index 67381b37..415a53b2 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+@@ -372,8 +372,8 @@ private:
+     /// the printer will push the filament by a constant distance. If the Fsensor untriggers
+     /// at any moment the test fails. Else the test passes, and the E-motor retracts the
+     /// filament back to its original position.
+-    /// Printers with a Bowden tube do it the other way round: the gears pull the filament back at first
+-    /// and lose it unless they have a firm grip.
++    /// Printers with a Bowden tube need a sensor watching the extruder gears for that. The filament goes through the whole tube
++    /// and back to the gears, it must not come out of them.
+     /// @returns false if test fails, true otherwise
+     bool TryLoad();
+     /// MK4 doesn't need to perform a try-load - it can leverage the LoadCell to detect vibrations of the E-motor in case the filament gets stuck.
+diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+index 1626c03d..b23b40d8 100644
+--- a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
++++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+@@ -27,6 +27,9 @@ Texts:
+   - code: "04106"
+     text: "The filament sensor turned on too soon. A piece of filament is left in the PTFE tube or in the sensor. If not, lower Front PTFE Length in Settings > Hardware > MMU."
+ 
++  - code: "04108"
++    text: "The filament has not got from the extruder gears to the hotend. Cut off its tip, clean the gears and the PTFE tube. Happens often? Check Gears-Nozzle in Settings > Hardware > MMU."
++
+   - code: "04115"
+     text: "The Selector has not found its end. Remove whatever blocks it, a filament sticking out most often. Nothing there? Change Selector StallGuard in Settings > Hardware > MMU by 1."
+ 
+diff --git a/src/mmu2/mmu2_progress.cpp b/src/mmu2/mmu2_progress.cpp
+index 5b8a8e0d..41888ef6 100644
+--- a/src/mmu2/mmu2_progress.cpp
++++ b/src/mmu2/mmu2_progress.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <array>
+ #include <algorithm>
++#include <option/has_bowden.h>
+ 
+ /// Convenience prefix +op for enum values, works same as to_underlying
+ /// It's being used a lot in this file so writing to_underlying everywhere would be a mess
+@@ -163,6 +164,9 @@ void ProgressTrackingManager::ProcessReport(ProgressData d) {
+ 
+         // Using +op prefix operator defined on the beginning of this file, works same as to_underlying
+         static constexpr std::array steps = {
++#if HAS_BOWDEN()
++            +ExtendedProgressCode::UnloadingFromExtruder,
++#endif
+             +ProgressCode::EngagingIdler,
+             +ProgressCode::UnloadingToFinda,
+             +ProgressCode::RetractingFromFinda,
+@@ -172,6 +176,9 @@ void ProgressTrackingManager::ProcessReport(ProgressData d) {
+             +ProgressCode::FeedingToBondtech,
+             +ProgressCode::FeedingToFSensor,
+             +ProgressCode::DisengagingIdler,
++#if HAS_BOWDEN()
++            +ExtendedProgressCode::LoadingToNozzle,
++#endif
+         };
+         calcProgress.operator()<steps>();
+         loadUnloadMode_ = d.commandInProgress == CommandInProgress::TestLoad ? LoadUnloadMode::Test : LoadUnloadMode::Load;
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+index ffeb26c5..fbcdd77d 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+@@ -322,6 +322,7 @@ TEST_CASE("Marlin::MMU2::FakeMMU Bowden sensor watching the gears", "[Marlin][MM
+     enum class Gears {
+         ok,
+         slipping, ///< the filament does not get further than between the gears
++        stuck, ///< the filament does not get further than to the middle of the tube
+         jammed, ///< the filament does not get out
+     };
+     Gears gears = Gears::ok;
+@@ -332,6 +333,9 @@ TEST_CASE("Marlin::MMU2::FakeMMU Bowden sensor watching the gears", "[Marlin][MM
+             return;
+         }
+         tip = (gears == Gears::slipping) ? std::min(distance, 0.F) : tip + distance;
++        if (gears == Gears::stuck) {
++            tip = std::min(tip, 150.F);
++        }
+         if (tip < 0) {
+             tip = 0;
+             mmu.sensor_off();
+@@ -342,8 +346,8 @@ TEST_CASE("Marlin::MMU2::FakeMMU Bowden sensor watching the gears", "[Marlin][MM
+     mmu.program = { { "T0", mmu.loading } };
+     MMU2::mmu2.tool_change(0);
+     CHECK(MMU2::mmu2.get_current_tool() == 0);
+-    // Pulls the filament back a bit to be sure that the gears hold it
+-    CHECK(mmu.finish() == Events { "T0", "E22", "f1", "E-15", "E258" });
++    // Do the gears hold the filament? Has it got through the tube?
++    CHECK(mmu.finish() == Events { "T0", "E22", "f1", "E-12", "E295", "E-295", "E255" });
+     CHECK(tip == 340 - 75);
+     mmu.clear();
+ 
+@@ -351,15 +355,16 @@ TEST_CASE("Marlin::MMU2::FakeMMU Bowden sensor watching the gears", "[Marlin][MM
+         mmu.program = { { "T1", mmu.toolchange } };
+         MMU2::mmu2.tool_change(1);
+         CHECK(MMU2::mmu2.get_current_tool() == 1);
+-        CHECK(mmu.finish() == Events { "E-370", "T1", "f0", "E22", "f1", "E-15", "E258" });
++        CHECK(mmu.finish() == Events { "E-370", "T1", "f0", "E22", "f1", "E-12", "E295", "E-295", "E255" });
+         CHECK(tip == 340 - 75);
+     }
+ 
+-    SECTION("the gears do not catch the filament") {
++    SECTION("the filament does not get to the hotend") {
++        const Gears trouble = GENERATE(Gears::slipping, Gears::stuck);
+         auto unloading = mmu.unloading;
+         unloading.front().action = [&] { gears = Gears::ok; };
+         auto toolchange = mmu.toolchange;
+-        toolchange.front().action = [&] { gears = Gears::slipping; };
++        toolchange.front().action = [&, trouble] { gears = trouble; };
+         mmu.program = { { "T1", toolchange }, { "U0", unloading }, { "T1", mmu.loading } };
+         MMU2::mmu2.tool_change(1);
+         CHECK(MMU2::mmu2.get_current_tool() == 1);
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_percentage_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_percentage_test.cpp
+index 6e86b173..8ff57998 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2_percentage_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_percentage_test.cpp
+@@ -2,6 +2,7 @@
+ #include <catch2/generators/catch_generators_range.hpp>
+ 
+ #include <mmu2_progress.hpp>
++#include <option/has_bowden.h>
+ 
+ using namespace MMU2;
+ 
+@@ -71,13 +72,23 @@ TEST_CASE("MMU2::MMU2::PCT ToolChange", "[MMU2][pct]") {
+     ProgressTrackingManager pct;
+     pct.ProcessReport(MMU2::ProgressData(MMU2::CommandInProgress::ToolChange));
+ 
++#if HAS_BOWDEN()
++    static constexpr uint8_t maxSteps = 9;
++    static constexpr uint8_t first = 1;
++    REPEAT(0, 1, ExtendedProgressCode::UnloadingFromExtruder, 0);
++#else
+     static constexpr uint8_t maxSteps = 7;
+-    REPEAT(1, 3, ProgressCode::UnloadingToFinda, 1); // T0 P3*f8. UnloadingToFinda
+-    REPEAT(1, 1, ProgressCode::RetractingFromFinda, 2); // T0 P19*2d. RetractingFromFinda
+-    REPEAT(0, 1, ProgressCode::DisengagingIdler, 2); // T0 P2*ed. DisengagingIdler - keeps the same status as previous
++    static constexpr uint8_t first = 0;
++#endif
++    REPEAT(1, 3, ProgressCode::UnloadingToFinda, first + 1); // T0 P3*f8. UnloadingToFinda
++    REPEAT(1, 1, ProgressCode::RetractingFromFinda, first + 2); // T0 P19*2d. RetractingFromFinda
++    REPEAT(0, 1, ProgressCode::DisengagingIdler, first + 2); // T0 P2*ed. DisengagingIdler - keeps the same status as previous
+ 
+-    REPEAT(1, 3, ProgressCode::FeedingToFinda, 4); // T0 P5*86. FeedingToFinda
+-    REPEAT(1, 2, ProgressCode::FeedingToBondtech, 5); // T0 P6*b9. FeedingToBondtech
+-    REPEAT(1, 3, ProgressCode::FeedingToFSensor, 6); // T0 P1c*6c. FeedingToFSensor
+-    REPEAT(0, 1, ProgressCode::DisengagingIdler, 6); // T0 P2*ed. DisengagingIdler - keeps the same status as previous
++    REPEAT(1, 3, ProgressCode::FeedingToFinda, first + 4); // T0 P5*86. FeedingToFinda
++    REPEAT(1, 2, ProgressCode::FeedingToBondtech, first + 5); // T0 P6*b9. FeedingToBondtech
++    REPEAT(1, 3, ProgressCode::FeedingToFSensor, first + 6); // T0 P1c*6c. FeedingToFSensor
++    REPEAT(0, 1, ProgressCode::DisengagingIdler, first + 6); // T0 P2*ed. DisengagingIdler - keeps the same status as previous
++#if HAS_BOWDEN()
++    REPEAT(0, 1, ExtendedProgressCode::LoadingToNozzle, first + 8);
++#endif
+ }

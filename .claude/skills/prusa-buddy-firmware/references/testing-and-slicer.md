@@ -45,12 +45,14 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 - All error screens at once: `errors.py` makes the MMU report each code, takes a picture and checks that there is a button. After any change of an error dialog run it again.
 - Error screen that makes no sense? Break on `ProtocolLogic::SuppressShortDropOuts`, print `r0` (reason) and the DMA buffer. Then fix the layer that lies.
 - Give the USB stick as a real FAT32 image. The virtual one (`fat:rw:dir`) fails to read the ends of some files, the printer then complains about a file that is fine.
-- More than two simulators at once on 4 cores -> false `motor driver communication error`.
+- Without `-icount` more than two simulators at once on 4 cores -> false `motor driver communication error`.
 - `twist -1` = next item, `twist 1` = previous one. A screenshot during a redraw is black, take another one.
 - Debugging: start with `-gdb tcp::PORT`, then `gdb-multiarch` with **the same ELF the simulator runs**. A new build during the run makes the symbols lie.
   A printer that hangs: `bt` of the marlin task shows it in seconds. A crash: pull `dump.bin` out of the xflash image and read the registers of the task.
 - Settings live in RAM as one struct: `ptype /o config_store_ns::CurrentStore` gives the offsets, a unique value finds the base. That way a test can switch
   an option on or mark a selftest as passed (the simulated bed heats too slowly for the real one).
+- An item equal to its default is not stored at all -> a new default changes the setting of everybody who has never touched it. When that hurts, make the default
+  mean "not set" and decide at the place where it is read.
 - Test the unhappy paths: cable out (also in the middle of a command), noise on the line, empty slot, filament left loaded, every button of every error screen,
   the MMU disabled during a print. That is where all the serious bugs were.
 
