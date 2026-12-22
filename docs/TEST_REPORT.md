@@ -28,7 +28,9 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 5b | Sensor right at the gears (0 mm) | loads T0 → T1 → T4 without an error, every load proved by a pull back |
 | 5c | The same, the gears missed the filament | found out by the pull back, unloaded and loaded again, no error screen |
 | 5d | The same, the gears did not let go of the filament | the MMU did not pull, the printer tried again by itself and went on |
-| 5e | The spool ran out in the middle of a print | stopped at once, the rest of the filament went out, a new one loaded, colour confirmed, the print went on from the same spot |
+| 5e | The spool ran out in the middle of a print, sensor at 165 and 0 mm | stopped at once, the rest of the filament went out, a new one loaded, colour confirmed, the print went on from the same spot |
+| 5e2 | `Filament Change` in the `Tune` menu during a print | unloaded, ejected, new filament asked for and loaded, colour confirmed, the print went on |
+| 5e3 | Cutter on, the gears missed the filament | the MMU cut the tip, the second attempt went through |
 | 5f | MMU **off**, sensor at the gears (0 mm): manual load, print, the spool ran out, new filament | the gears grab the filament, the 36 cm left in the tube go out at 3 mm/s, the print goes on |
 | 5g | The same with the sensor at its original place | the same screens as in the original firmware |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
@@ -45,7 +47,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 10e | Power cut during a load, the filament in the tube and later on the sensor | the next print offers to unload it, loads again without an error |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
-| 13 | The same, `DISABLE MMU` pressed | the printer asks for a filament to be loaded by hand and the print goes on |
+| 13 | The same, `DISABLE MMU` pressed, sensor at 165 and 0 mm | the printer asks for a filament to be loaded by hand and the print goes on |
+| 13b | Filament sensor switched off in the settings | the MMU goes off with it. It can't be switched on without the sensor, the screen says why |
 | 14 | Every 7th byte on the cable broken | screen `COMMUNICATION ERROR` |
 | 15 | Crashes and red screens, provoked on purpose | each says what has happened and what to do |
 | 16 | 25× homing in a row, MMU off | finished |

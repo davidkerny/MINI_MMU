@@ -49,6 +49,8 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 - `twist -1` = next item, `twist 1` = previous one. A screenshot during a redraw is black, take another one.
 - Debugging: start with `-gdb tcp::PORT`, then `gdb-multiarch` with **the same ELF the simulator runs**. A new build during the run makes the symbols lie.
   A printer that hangs: `bt` of the marlin task shows it in seconds. A crash: pull `dump.bin` out of the xflash image and read the registers of the task.
+- Settings live in RAM as one struct: `ptype /o config_store_ns::CurrentStore` gives the offsets, a unique value finds the base. That way a test can switch
+  an option on or mark a selftest as passed (the simulated bed heats too slowly for the real one).
 - Test the unhappy paths: cable out (also in the middle of a command), noise on the line, empty slot, filament left loaded, every button of every error screen,
   the MMU disabled during a print. That is where all the serious bugs were.
 
@@ -57,6 +59,9 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 - Stock preset of every touched printer still builds; for the printer you modified,
   the build without the new option must be byte-identical (compare `flash_used.py`
   plus a symbol-table diff with `sym_diff.py` = 0).
+- `HAS_BOWDEN()` is on for the stock MINI as well, guard MMU changes with `HAS_MMU2() && HAS_BOWDEN()`. An innocent new local variable is enough to change
+  the stock binary, keep the original lines in `#else`.
+- The proof takes half an hour once, then a minute: keep the build tree, `git am` only the new patches on top and compare again.
 - Unit tests green; text_fit for any new layout.
 - Simulator scenarios: feature disabled -> old behaviour (filament change M600,
   runout via sensor, print from USB, network); feature enabled -> new scenarios.

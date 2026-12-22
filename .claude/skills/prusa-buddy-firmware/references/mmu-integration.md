@@ -1,6 +1,6 @@
 # MMU2/MMU3 support in Buddy firmware (and porting it to the MINI)
 
-Code facts are from tag v9.1.0. Re-check with grep before relying on line-level details.
+Code facts are from tags v9.1.0 and v9.2.0. Re-check with grep before relying on line-level details.
 
 ## Contents
 1. How MMU support is switched on
@@ -70,6 +70,8 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 
 - Sensor watching the gears themselves (distance 0, like the MK3S chimney): no lie needed, the sensor turns off when the gears let go. A load is proved
   by pulling the filament 15 mm back and returning it (`TryLoad()`, upstream the way of the MK3.5, printers with a loadcell watch the E stall instead).
+- The same sensor with the MMU off: standing gears never open, so nobody can load by hand. `extruder_fs_independent = false` (upstream "MMU rework" of the MK4)
+  makes them turn during a manual load. After the spool runs out the rest of the filament stays in the tube, push it out slowly.
 - The MINI reads **blocked light = filament**, the MK3S and MK3.5 the other way round. Mind it when borrowing their mechanics.
 
 - **Never tell the MMU "released" unless the extruder has really turned.** The planner silently drops moves when the hotend is cold (`tooColdToExtrude`) and
@@ -85,6 +87,10 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - Spool empty (FINDA) in the middle of a print: `gcode_interrupt("M600 A P ...")` stops at once and replays the rest of the move later. Blocked during a toolchange.
 - **A file without `T` (plain MINI file) with the MMU on**: the print server adds `M109, T0, G92 E0, G1 E50, G1 E62` in front of it. After the power-on the MINI thinks
   it is at X180.4, `prepare_move_to()` silently ignores every G1 outside of 0 to 180, extrusion included -> nothing gets to the nozzle. `mapi::extruder_move()` is not affected.
+- `M701` with an MMU takes the type from the slot (`UpdateCurrentFilamentType()`) and throws away the one the user has just chosen. First layer calibration then
+  has no temperature. Upstream bug, store the type before the load.
+- `M702 W2` asks for a temperature when the type is unknown and waits. `M702` alone does not, `FilamentType::for_current_tool_heuristic()` knows the type from the G-code comments.
+- The cutter works only before the last attempt to load, not in every toolchange.
 - `mapi::extruder_move()` ignores the flow (`M221`), `G1 E` does not. The MINI and MK3 start G-codes set `M221 S95`.
 - MMU error with one action has its button in the middle of three (`NoOperation, X, NoOperation`), dialogs that count buttons from the left lose it.
 - Upstream bugs in the texts: every MMU error has the bit 0x8000 set and `ContainsBit()` compared it too -> all motor driver errors look like `TMC DRIVER ERROR`;
