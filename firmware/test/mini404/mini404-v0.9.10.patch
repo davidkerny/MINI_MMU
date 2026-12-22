@@ -149,6 +149,75 @@ index b023544..6102f7c 100644
      qdev_connect_gpio_out_named(dev, "temp_out",0, qdev_get_gpio_in_named(bed, "thermistor_set_temperature",0));
      qdev_connect_gpio_out_named(dev, "pwm-out", 0, qdev_get_gpio_in_named(db2,"therm-pwm",1));
  #ifdef BUDDY_HAS_GL
+diff --git a/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c b/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c
+index cbaf431..f9cb6df 100644
+--- a/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c
++++ b/hw/arm/prusa/stm32_common/stm32_f2xx_f4xx_dma.c
+@@ -368,7 +368,7 @@ static void stm32_f2xx_f4xx_dma_dmar(void *opaque, int n, int level)
+ 		{
+ 			continue;
+ 		}
+-		s->dma_pending[idx]++;
++		s->dma_pending[idx] = 1; // The request is a level, asking twice does not transfer twice.
+ 		timer_mod_ns(s->dma_timer,qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL));
+ 	}
+ }
+@@ -380,8 +380,8 @@ static void stm32_f2xx_f4xx_dma_timer(void *opaque)
+ 	{
+ 		if (s->dma_pending[i])
+ 		{
++			s->dma_pending[i] = 0; // The transfer itself can raise the next request.
+ 			stm32_f2xx_f4xx_dma_do_xfer(s,RI_CHAN_BASE+(i*STM32_F2xx_DMA_CHAN_REGS));
+-			s->dma_pending[i]--;
+ 		}
+ 	}
+ }
+diff --git a/hw/arm/prusa/stm32f407/stm32_uart.c b/hw/arm/prusa/stm32f407/stm32_uart.c
+index ad4a6a7..a95ce4f 100644
+--- a/hw/arm/prusa/stm32f407/stm32_uart.c
++++ b/hw/arm/prusa/stm32f407/stm32_uart.c
+@@ -22,6 +22,7 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#include "hw/core/cpu.h"
+ #include "qemu-common.h"
+ #include "hw/sysbus.h"
+ #include "hw/irq.h"
+@@ -117,7 +118,7 @@ static void stm32_uart_clk_irq_handler(void *opaque, int n, int level)
+ /* Routine which updates the USART's IRQ.  This should be called whenever
+  * an interrupt-related flag is updated.
+  */
+-static void stm32_uart_update_irq(Stm32Uart *s) {
++static void stm32_uart_update_cpu_irq(Stm32Uart *s) {
+     /* Note that we are not checking the ORE flag, but we should be. */
+     int new_irq_level =
+        (s->defs.CR1.TCIE & s->defs.SR.TC) |
+@@ -133,6 +134,10 @@ static void stm32_uart_update_irq(Stm32Uart *s) {
+         qemu_set_irq(s->irq, new_irq_level);
+         s->curr_irq_level = new_irq_level;
+     }
++}
++
++static void stm32_uart_update_irq(Stm32Uart *s) {
++    stm32_uart_update_cpu_irq(s);
+ 
+     if (s->defs.SR.RXNE && (s->defs.CR3.DMAR))
+     {
+@@ -340,6 +345,13 @@ static void stm32_uart_USART_DR_read(Stm32Uart *s, uint8_t *data_read)
+         s->sr_read_since_idle_set = false;
+     }
+ 
++    if (current_cpu && s->defs.CR3.DMAR && s->defs.SR.RXNE) {
++        /* The CPU clears the IDLE flag and the DMA did not fetch the byte yet.
++         * The real DMA needs just a few clocks, so the CPU cannot steal it. */
++        stm32_uart_update_cpu_irq(s);
++        return;
++    }
++
+     if(!s->defs.CR1.UE) {
+         qemu_log_mask(LOG_GUEST_ERROR,"Attempted to read from USART_DR while UART was disabled.\n");
+     }
 diff --git a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 index 40e21f1..016293d 100644
 --- a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
