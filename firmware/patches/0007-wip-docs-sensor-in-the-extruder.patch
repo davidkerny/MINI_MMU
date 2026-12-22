@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 05:45:26 +0000
-Subject: [PATCH 7/7] wip: docs, sensor in the extruder
+Subject: [PATCH 7/8] wip: docs, sensor in the extruder
 
 ---
  src/gui/menu_item/specific/menu_items_hw_mmu.cpp | 2 +-

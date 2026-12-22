@@ -95,8 +95,11 @@ class Sim:
     def highlighted(self, color, top, bottom):
         """@returns text of the menu item or button drawn on the given background"""
         img = self.image()
-        boxes = [(x, y) for y in range(top, bottom, 2) for x in range(4, 236, 2)
-                 if all(abs(a - b) < 24 for a, b in zip(img.getpixel((x, y)), color))]
+        boxes = []
+        for y in range(top, bottom, 2):
+            row = [(x, y) for x in range(4, 236, 2) if all(abs(a - b) < 24 for a, b in zip(img.getpixel((x, y)), color))]
+            # a bar, not just letters of the same color: a menu may have nothing selected yet
+            boxes += row if len(row) > 25 else []
         if not boxes:
             return ''
         xs, ys = [b[0] for b in boxes], [b[1] for b in boxes]

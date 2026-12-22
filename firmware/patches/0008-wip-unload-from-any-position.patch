@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 06:16:49 +0000
+Subject: [PATCH 8/8] wip: unload from any position
+
+---
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h | 4 +---
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp  | 4 +++-
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+index 0a421c9e..99bac35a 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_config.h
+@@ -55,8 +55,6 @@ static constexpr float MMU2_EXTRUDER_NOZZLE_LENGTH = 20.F;
+ // The toolchange hides the Bowden tube from the rest of the code and from the slicer:
+ // it takes over the filament and hands it back at the same positions as the direct drive printers do.
+ 
+-/// Distance of the filament tip from the nozzle after ramming, also the "filament parking position" of the slicer
+-static constexpr float MMU2_PARKING_POSITION = 85.F; // mm
+ /// Distance of the filament tip from the nozzle at the end of a toolchange
+ static constexpr float MMU2_TOOL_CHANGE_TIP_POSITION = 75.F; // mm
+ /// How far behind the extruder gears the MMU helps pushing the filament, the gears need to get a firm grip
+@@ -64,7 +62,7 @@ static constexpr uint8_t MMU2_GEARS_OVERLAP_LENGTH = 20; // mm
+ /// Extra retraction to be sure that the filament (including a potential string) is out of the extruder gears
+ static constexpr float MMU2_BOWDEN_UNLOAD_MARGIN = 30.F; // mm
+ /// The last part of the retraction, long enough for the MMU to prepare its Idler in the meantime
+-static constexpr float MMU2_BOWDEN_RELEASE_LENGTH = 60.F; // mm
++static constexpr float MMU2_BOWDEN_RELEASE_LENGTH = 120.F; // mm
+ 
+ static constexpr float MMU2_BOWDEN_UNLOAD_FEED_RATE = 80.F; // mm/s
+ static constexpr float MMU2_BOWDEN_LOAD_FEED_RATE = 60.F; // mm/s
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 4d5bd20d..39e873d5 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -576,7 +576,9 @@ void MMU2::BowdenLoad() {
+ }
+ 
+ void MMU2::BowdenUnload() {
+-    BowdenMove(-(extruder_gears_to_nozzle() - MMU2_PARKING_POSITION + MMU2_BOWDEN_UNLOAD_MARGIN - MMU2_BOWDEN_RELEASE_LENGTH), MMU2_BOWDEN_UNLOAD_FEED_RATE);
++    // Usually the filament has been parked above the hotend already, but it may as well be still in the nozzle
++    // (e.g. a print started with a filament loaded) and nothing can tell. Turning longer than necessary does no harm.
++    BowdenMove(-(extruder_gears_to_nozzle() + MMU2_BOWDEN_UNLOAD_MARGIN - MMU2_BOWDEN_RELEASE_LENGTH), MMU2_BOWDEN_UNLOAD_FEED_RATE);
+     BowdenMove(-MMU2_BOWDEN_RELEASE_LENGTH, MMU2_BOWDEN_UNLOAD_FEED_RATE);
+ }
+ #endif
