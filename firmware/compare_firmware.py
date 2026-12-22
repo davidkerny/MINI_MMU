@@ -3,14 +3,15 @@
 
 usage: compare_firmware.py <original firmware ELF> <new firmware ELF>
 Error reports contain the number of the source line, so any added line shows up in the binary as a different constant.
-Exit code 0: identical, or only line numbers differ.
+Exit code 0: identical, or only line numbers, the date and the hash of the commit differ.
 """
 import re
 import subprocess
 import sys
 
 TOOL = 'arm-none-eabi-'
-DATE = re.compile(rb'Compiled: \w{3} [ \d]\d \d{4}')
+# Different in every build: the date and the hash of the commit
+VOLATILE = re.compile(rb'Compiled: \w{3} [ \d]\d \d{4}|#BUILDID#\0[0-9a-f]{40}')
 
 
 def run(*args):
@@ -41,7 +42,7 @@ def main():
     for name, (size, address, old_offset) in old_sections.items():
         if old_offset is None:
             continue
-        x, y = (DATE.sub(b'Compiled: ??? ?? ????', d[o:o + size]) for d, o in ((a, old_offset), (b, new_sections[name][2])))
+        x, y = (VOLATILE.sub(lambda m: b'?' * len(m[0]), d[o:o + size]) for d, o in ((a, old_offset), (b, new_sections[name][2])))
         # .text contains also constants, instructions are 2 or 4 bytes long
         i = 0
         while i < size:

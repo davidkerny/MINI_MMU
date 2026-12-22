@@ -16,7 +16,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 
 | # | Test | Result |
 |---|---|---|
-| 1 | Unit tests of the MMU code, stock and Bowden variant | 35 + 35 passed |
+| 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 39 passed |
 | 2 | Stock MINI build from our sources against the original 9.2.0 | the same size; the only differences are 27 shifted source line numbers in error reports and the build date. Measured before the last small menu change |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor on the tube (165 mm) | finished, no error |
@@ -33,6 +33,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 14 | Every 7th byte on the cable broken | screen `COMMUNICATION ERROR` |
 | 15 | Crashes and red screens, provoked on purpose | each says what has happened and what to do |
 | 16 | 25× homing in a row, MMU off | finished |
+| 17 | Toolchange aborted, stuck, cold nozzle, lost messages, printer restarted with a filament inside | passed, unit tests against a model of the MMU |
 
 **How hard do the MMU and the extruder pull against each other?** While both hold the filament, their positions differed by -4.1 to 11.5 mm at the moment the idler
 let go. Nothing failed in the simulator, but a simulated filament does not grind. **Watch this first on the real thing.**

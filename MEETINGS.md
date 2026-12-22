@@ -68,3 +68,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   error codes are allowed. -> all our texts live in one file, `mini-mmu-texts.yaml` in the firmware; a text that does not fit the display breaks the
   build. The QR codes for Prusa Connect and PrusaLink stay.
 - **SH: exactly one picture in the README, everything short.**
+- **CEO: two independent reviews, firmware and schematic.** Firmware: 10 findings, all fixed, each critical one has a test which fails on the
+  old code. Schematic: LITE had no common ground with the MMU supply, fixed. -> `CHANGELOG.md`, `hardware/README.md`

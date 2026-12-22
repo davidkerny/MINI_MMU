@@ -1,0 +1,797 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:29:29 +0000
+Subject: [PATCH 13/13] mmu: Handle interrupted toolchanges with a Bowden tube
+
+Nobody but the printer knows whether the extruder still holds the filament.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../src/feature/prusa/MMU2/mmu2_marlin.h      |   3 +
+ .../src/feature/prusa/MMU2/mmu2_marlin2.cpp   |   7 +
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 104 +++++-
+ .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  |   8 +
+ tests/unit/lib/Marlin/MMU2/CMakeLists.txt     |   1 +
+ .../lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp    | 324 ++++++++++++++++++
+ .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    |  12 +-
+ .../lib/Marlin/MMU2/stubs/mmu2_reporting.cpp  |   5 +
+ .../lib/Marlin/MMU2/stubs/mmu2_serial.cpp     |   9 +
+ tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp |   6 +
+ .../lib/Marlin/MMU2/stubs/stub_interfaces.h   |   8 +
+ 11 files changed, 475 insertions(+), 12 deletions(-)
+ create mode 100644 tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
+index 86860c58..14c08a5f 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
+@@ -98,6 +98,9 @@ float extruder_gears_to_nozzle();
+ 
+ /// @returns length of the filament path from the filament sensor to the extruder gears [mm]
+ uint8_t fsensor_to_extruder_gears();
++
++/// @returns true if the planner drops all moves of the extruder, because the hotend is cold
++bool extruder_too_cold();
+ #endif
+ 
+ } // namespace MMU2
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+index 4c4ac18e..68be8a18 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+@@ -234,6 +234,13 @@ float extruder_gears_to_nozzle() {
+ uint8_t fsensor_to_extruder_gears() {
+     return config_store().mmu2_fsensor_to_gears_mm.get();
+ }
++
++bool extruder_too_cold() {
++    return match(
++        PhysicalToolIndex::currently_selected(),
++        [](PhysicalToolIndex physical_tool) { return thermalManager.tooColdToExtrude(physical_tool); },
++        [](NoTool) { return true; });
++}
+ #endif
+ 
+ } // namespace MMU2
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index 1011ac04..6d35b0ce 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -580,6 +580,14 @@ void MMU2::BowdenUnload() {
+     // (e.g. a print started with a filament loaded) and nothing can tell. Turning longer than necessary does no harm.
+     BowdenMove(-(extruder_gears_to_nozzle() + MMU2_BOWDEN_UNLOAD_MARGIN - MMU2_BOWDEN_RELEASE_LENGTH), MMU2_BOWDEN_UNLOAD_FEED_RATE);
+     BowdenMove(-MMU2_BOWDEN_RELEASE_LENGTH, MMU2_BOWDEN_UNLOAD_FEED_RATE);
++    extruderFed = false;
++}
++
++bool MMU2::BowdenRelease() {
++    const bool too_cold = extruder_too_cold();
++    BowdenUnload();
++    planner_synchronize();
++    return !too_cold && !planner_draining();
+ }
+ #endif
+ 
+@@ -591,7 +599,7 @@ bool MMU2::VerifyFilamentEnteredPTFE() {
+     }
+ 
+ #if HAS_BOWDEN()
+-    bool filament_inserted = CheckFailLoadToExtr(true);
++    bool filament_inserted = CheckFailLoadToExtr(extruderFed);
+ #elif defined(USE_TRY_LOAD)
+     bool filament_inserted = TryLoad();
+ #else
+@@ -617,18 +625,32 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+             // the MMU has to disengage its Idler completely before that.
+             allowPrematureFinish = false;
+ 
++            if (planner_draining()) {
++                return false;
++            }
++            extruderFed = false;
+             if (extruder != MMU2_NO_TOOL) {
+                 // The gcode leaves the filament tip right above the hotend.
+                 // Once the MMU is told to change the tool, the extruder has just 4 seconds to let go of the filament
+                 // -> do most of the way before that.
+                 ReportProgressHook(ProgressData(commandInProgressManager.commandInProgress(), ExtendedProgressCode::UnloadingFromExtruder));
++                const bool too_cold = extruder_too_cold();
+                 BowdenUnload();
+                 while (planner_moves_planned_count() > 1 && !planner_draining()) {
+                     safe_delay_keep_alive(0);
+                 }
++                if (planner_draining()) {
++                    return false;
++                }
+                 logic.ToolChange(slot);
+                 planner_synchronize();
+-                logic.FilamentReleased();
++                // The MMU must not pull while the gears hold the filament
++                if (planner_draining()) {
++                    return false;
++                }
++                if (!too_cold) {
++                    logic.FilamentReleased();
++                }
+             } else {
+                 logic.ToolChange(slot);
+             }
+@@ -723,6 +745,9 @@ void MMU2::ToolChangeCommon(uint8_t slot, [[maybe_unused]] ToolChangeTarget targ
+     SaveResumePos();
+     while (!ToolChangeCommonOnce(slot)) { // while not successfully fed into extruder's PTFE tube
+         if (planner_draining()) {
++#if HAS_BOWDEN()
++            extruder = MMU2_NO_TOOL; // the filament has stopped somewhere on the way
++#endif
+             return; // power panic happening, pretend the G-code finished ok
+         }
+         if (State() == xState::Stopped) {
+@@ -747,6 +772,10 @@ void MMU2::ToolChangeCommon(uint8_t slot, [[maybe_unused]] ToolChangeTarget targ
+ #if HAS_BOWDEN()
+     if (target == ToolChangeTarget::Hotend) {
+         BowdenLoad();
++        if (planner_draining()) {
++            extruder = MMU2_NO_TOOL; // the filament has stopped somewhere on the way
++            return;
++        }
+     }
+ #endif
+ 
+@@ -764,7 +793,12 @@ bool MMU2::tool_change(uint8_t slot) {
+     if (slot != extruder) {
+         if (/*FindaDetectsFilament()*/
+             /*!IS_SD_PRINTING && !usb_timer.running()*/
+-            !marlin_printingIsActive()) {
++            !marlin_printingIsActive()
++#if HAS_BOWDEN()
++            // Loaded before the MMU has been started, the tip can be anywhere between the sensor and the nozzle
++            || (extruder == MMU2_NO_TOOL && WhereIsFilament() == FilamentState::AT_FSENSOR)
++#endif
++        ) {
+             // If Tcodes are used manually through the serial
+             // we need to unload manually as well -- but only if FINDA detects filament
+             unload();
+@@ -899,26 +933,33 @@ void MMU2::UnloadInner(PreUnloadPolicy preUnloadPolicy) {
+     UpdateCurrentFilamentType(extruder); // this is probably the only place where we need to rely on the "extruder" variable matching the currently unloaded slot
+     FSensorBlockRunout blockRunout;
+     BlockEStallDetection blockEStallDetection;
++#if HAS_BOWDEN()
++    bool released = !extruder_too_cold();
++#endif
+ 
+     switch (preUnloadPolicy) {
+     case PreUnloadPolicy::Ramming:
+         filament_ramming();
+ #if HAS_BOWDEN()
+-        BowdenUnload();
+-        planner_synchronize();
++        released = BowdenRelease();
+ #endif
+         break;
+     case PreUnloadPolicy::ExtraRelieveHotFilament:
+-#if defined(USE_TRY_LOAD) || HAS_BOWDEN()
+-        // try-load printers' ExtraRelieveHotFilament move was always the same as RelieveFilament
++#if HAS_BOWDEN()
++        released = BowdenRelease(); // it is not known how far the filament got
++        break;
+ #else
++    #if defined(USE_TRY_LOAD)
++        // try-load printers' ExtraRelieveHotFilament move was always the same as RelieveFilament
++    #else
+         // BFW-7473: Assume the filament somehow made it into the melt zone (we have no reliable way of knowing),
+         // but the E-motor skipped during the move.
+         // Therefore, the relieve move must be extra slow in order to allow the filament tip to cool down
+         // and not get wound up on the drive gear -> hence the slow feedrate
+         extruder_move(-60.F, 10.F);
+-#endif
++    #endif
+         [[fallthrough]]; // The rest of the relieve move will be done in the following RelieveFilament branch of this switch at a faster pace
++#endif
+     case PreUnloadPolicy::RelieveFilament:
+         extruder_move(
+ #if defined(USE_TRY_LOAD) || HAS_BOWDEN()
+@@ -941,7 +982,16 @@ void MMU2::UnloadInner(PreUnloadPolicy preUnloadPolicy) {
+     for (;;) {
+         Disable_E0();
+ #if HAS_BOWDEN()
+-        logic.FilamentReleased();
++        if (extruderFed) {
++            // The MMU has finished an older command in the meantime and the filament is back in the gears
++            released = BowdenRelease();
++        }
++        if (planner_draining()) {
++            break; // aborted, the filament has stopped somewhere on the way
++        }
++        if (released) {
++            logic.FilamentReleased();
++        }
+ #endif
+         logic.UnloadFilament();
+         if (manage_response(false, true)) {
+@@ -949,6 +999,9 @@ void MMU2::UnloadInner(PreUnloadPolicy preUnloadPolicy) {
+         }
+         IncrementMMUFails();
+     }
++#if HAS_BOWDEN()
++    logic.FilamentNotReleased();
++#endif
+     MakeSound(Confirm);
+ 
+     // no active tool
+@@ -1226,11 +1279,19 @@ void MMU2::CheckUserInput() {
+         SERIAL_ECHOLN(buttons_to_uint8t(btn));
+         ResumeHotendTemp(); // Recover the hotend temp before we attempt to do anything else...
+ 
++#if HAS_BOWDEN()
++        // Takes longer than the MMU is going to wait -> has to be done before sending the button
++        if (lastErrorCode == ErrorCode::FSENSOR_DIDNT_SWITCH_OFF || lastErrorCode == ErrorCode::FSENSOR_TOO_EARLY) {
++            HelpUnloadToFinda();
++        }
++#endif
++
+         if (mmu2.MMULastErrorSource() == ErrorSourceMMU) {
+             // Do not send a button to the MMU unless the MMU is in error state
+             Button(buttons_to_uint8t(btn));
+         }
+ 
++#if !HAS_BOWDEN()
+         // A quick hack: for specific error codes move the E-motor every time.
+         // Not sure if we can rely on the fsensor.
+         // Just plan the move, let the MMU take over when it is ready
+@@ -1242,6 +1303,7 @@ void MMU2::CheckUserInput() {
+         default:
+             break;
+         }
++#endif
+         break;
+     case Buttons::TuneMMU:
+         Tune();
+@@ -1612,13 +1674,30 @@ bool MMU2::OnMMUProgressMsgChanged(ProgressCode pc) {
+         } else {
+             // We're likely recovering from an MMU error
+             planner_synchronize();
++#if !HAS_BOWDEN()
+             unloadFilamentStarted = true;
++#endif
+             HelpUnloadToFinda();
+         }
+         break;
++#if HAS_BOWDEN()
++    case ProgressCode::FeedingToFinda:
++        logic.FilamentNotReleased();
++        break;
++    case ProgressCode::FeedingToNozzle:
++        if (!extruderFed) {
++            // FeedingToFSensor got lost in the communication, the MMU is already pushing the filament into the extruder
++            logic.FilamentNotReleased();
++            extruderFed = true;
++            marlin_resetE();
++            extruder_move(logic.ExtraLoadDistance() + MMU2_EXTRA_EXTRUDER_TURN, logic.PulleySlowFeedRate());
++        }
++        break;
++#endif
+     case ProgressCode::FeedingToFSensor:
+ #if HAS_BOWDEN()
+         logic.FilamentNotReleased();
++        extruderFed = true;
+ #endif
+         // prepare for the movement of the E-motor
+         // make sure we start at the same position every time - better for debugging.
+@@ -1644,9 +1723,12 @@ bool MMU2::OnMMUProgressMsgChanged(ProgressCode pc) {
+ }
+ 
+ void __attribute__((noinline)) MMU2::HelpUnloadToFinda() {
+-    extruder_move(-MMU2_RETRY_UNLOAD_TO_FINDA_LENGTH, MMU2_RETRY_UNLOAD_TO_FINDA_FEED_RATE);
+ #if HAS_BOWDEN()
+-    logic.FilamentReleased();
++    if (BowdenRelease()) {
++        logic.FilamentReleased();
++    }
++#else
++    extruder_move(-MMU2_RETRY_UNLOAD_TO_FINDA_LENGTH, MMU2_RETRY_UNLOAD_TO_FINDA_FEED_RATE);
+ #endif
+ }
+ 
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+index ac67de2b..dfba4ddc 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.h
+@@ -390,6 +390,9 @@ private:
+     void BowdenLoad();
+     /// Plans pulling the filament from the hotend out of the extruder gears
+     void BowdenUnload();
++    /// Pulls the filament from the hotend out of the extruder gears, waits until done
++    /// @returns false if the gears may still hold the filament (cold hotend, aborted print)
++    [[nodiscard]] bool BowdenRelease();
+ #endif
+ 
+     enum class ToolChangeTarget {
+@@ -447,6 +450,11 @@ private:
+     bool loadFilamentStarted;
+     bool unloadFilamentStarted;
+ 
++#if HAS_BOWDEN()
++    /// The extruder has been feeding the filament since it was unloaded from the gears
++    bool extruderFed = false;
++#endif
++
+     uint16_t toolchange_counter;
+     uint16_t tmcFailures;
+ 
+diff --git a/tests/unit/lib/Marlin/MMU2/CMakeLists.txt b/tests/unit/lib/Marlin/MMU2/CMakeLists.txt
+index fd17725d..f75213e3 100644
+--- a/tests/unit/lib/Marlin/MMU2/CMakeLists.txt
++++ b/tests/unit/lib/Marlin/MMU2/CMakeLists.txt
+@@ -5,6 +5,7 @@ function(add_mmu2_tests name variant)
+     ${name}
+     ${CMAKE_CURRENT_SOURCE_DIR}/mmu2-printer_test.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/mmu2_protocol_logic_test.cpp
++    ${CMAKE_CURRENT_SOURCE_DIR}/mmu2_fake_mmu_test.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/mmu2_percentage_test.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/stubs/mmu2_marlin2.cpp
+     ${CMAKE_CURRENT_SOURCE_DIR}/stubs/mmu2_reporting.cpp
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+new file mode 100644
+index 00000000..d8767843
+--- /dev/null
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
+@@ -0,0 +1,324 @@
++/// @file
++/// Tests of the printer's side against a simple model of the MMU, which reacts to whatever the printer sends.
++#include <catch2/catch_test_macros.hpp>
++#include <catch2/generators/catch_generators.hpp>
++
++#include <algorithm>
++#include <format>
++#include <mmu2_mk4.h>
++#include "stubs/stub_interfaces.h"
++
++namespace {
++
++using enum ProgressCode;
++using Events = std::vector<std::string>;
++
++/// Executes a single command at a time as a list of steps, reports every step once
++struct FakeMMU {
++    struct Step {
++        ProgressCode code;
++        std::function<void()> action = [] {}; ///< executed when the step gets reported
++    };
++    using Steps = std::deque<Step>;
++
++    std::string command = "X0"; ///< currently running or the last finished command
++    Steps steps; ///< remaining steps of the running command
++    ErrorCode error = ErrorCode::OK; ///< waiting for the user if set
++    bool fsensor = false; ///< state of the filament sensor as reported by the printer
++    bool connected = true;
++
++    /// Steps of the commands to come
++    std::vector<std::pair<std::string, Steps>> program;
++
++    /// Extruder moves (joined together) and messages from the printer except for the periodic ones
++    Events events;
++    float move = 0;
++
++    FakeMMU() {
++        mmu2SerialSim.responder = [this](std::string_view rq) { return respond(std::string(rq)); };
++        MMU2::on_extruder_move = [this](float distance) {
++            if (distance > 0 && MMU2::fs == MMU2::FilamentState::NOT_PRESENT) {
++                return; // just turning and waiting for the filament
++            }
++            if (move * distance < 0) {
++                flush_move();
++            }
++            move += distance;
++        };
++    }
++
++    void flush_move() {
++        if (move != 0) {
++            events.push_back(std::format("E{:.0f}", move));
++            move = 0;
++        }
++    }
++
++    void event(const std::string &s) {
++        flush_move();
++        events.push_back(s);
++    }
++
++    std::string respond(const std::string &rq) {
++        if (!connected) {
++            return {};
++        }
++        switch (rq[0]) {
++        case 'S':
++            return rq + " A" + std::array { "3", "0", "4", "390" }[rq[1] - '0'];
++        case 'W':
++            if (rq[1] != 'b' && rq[1] != '1') {
++                event(rq);
++            }
++            return rq.substr(0, rq.find(' ')) + " A";
++        case 'R':
++            return rq + " A0";
++        case 'f':
++            if (fsensor != (rq[1] == '1')) {
++                fsensor = !fsensor;
++                event(rq);
++            }
++            return rq + " A";
++        case 'B':
++            event(rq);
++            error = ErrorCode::OK;
++            return rq + " A";
++        case 'Q':
++            if (error != ErrorCode::OK) {
++                return std::format("{} E{:x}", command, static_cast<uint16_t>(error));
++            }
++            if (steps.empty()) {
++                return command + " F0";
++            } else {
++                const Step step = steps.front();
++                steps.pop_front();
++                step.action();
++                return std::format("{} P{:x}", command, static_cast<uint8_t>(step.code));
++            }
++        default: // commands
++            if (!steps.empty() || error != ErrorCode::OK) {
++                event(rq + " rejected");
++                return rq + " R";
++            }
++            event(rq);
++            command = rq;
++            if (!program.empty()) {
++                CHECK(program.front().first == rq);
++                steps = program.front().second;
++                program.erase(program.begin());
++            }
++            return rq + " A1";
++        }
++    }
++
++    static void sensor_on() {
++        MMU2::fs = MMU2::FilamentState::AT_FSENSOR;
++    }
++    static void sensor_off() {
++        MMU2::fs = MMU2::FilamentState::NOT_PRESENT;
++    }
++
++    Steps unloading {
++        { UnloadingToFinda },
++        { UnloadingToFinda, sensor_off },
++        { RetractingFromFinda },
++    };
++    Steps loading {
++        { FeedingToFinda },
++        { FeedingToFSensor },
++        { FeedingToFSensor, sensor_on },
++        { FeedingToNozzle },
++        { DisengagingIdler },
++    };
++    Steps toolchange = [this] {
++        Steps result = unloading;
++        result.insert(result.end(), loading.begin(), loading.end());
++        return result;
++    }();
++
++    /// Connects the MMU to the printer
++    void start() {
++        MMU2::mmu2.Start();
++        while (MMU2::mmu2.State() != MMU2::xState::Active) {
++            MMU2::mmu2.mmu_loop();
++        }
++        clear();
++    }
++
++    void clear() {
++        events.clear();
++        move = 0;
++        mockLog.Clear();
++    }
++
++    const Events &finish() {
++        flush_move();
++        return events;
++    }
++};
++
++size_t logged(std::string_view what) {
++    return std::ranges::count(mockLog.log, what);
++}
++
++} // namespace
++
++TEST_CASE("Marlin::MMU2::FakeMMU busy with an older command", "[Marlin][MMU2]") {
++    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
++    FakeMMU mmu;
++    mmu.start();
++
++    // The print has been aborted in the middle of a toolchange, the MMU goes on
++    mmu.command = "T1";
++    mmu.steps = { { FeedingToFinda }, { FeedingToFinda } };
++
++    MMU2::mmu2.unload();
++    const auto &events = mmu.finish();
++    CHECK(std::ranges::count(events, "U0 rejected") == 1);
++    CHECK(events.back() == "U0");
++    CHECK(MMU2::mmu2.State() == MMU2::xState::Active);
++}
++
++TEST_CASE("Marlin::MMU2::FakeMMU not responding while accessing registers", "[Marlin][MMU2]") {
++    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
++    FakeMMU mmu;
++    mmu.connected = false;
++    MMU2::mmu2.Start();
++
++    // The user has to see why nothing happens, the only way out is to connect the MMU or to disable it
++    MMU2::on_error = [] { MMU2::mmu2.Stop(); };
++    MMU2::mmu2.WriteRegister(0x19, 5);
++    CHECK(MMU2::mmu2.State() == MMU2::xState::Stopped);
++    CHECK(logged("BeginReport(H, 1)") == 1);
++    CHECK(logged("EndReport(H, 0)") == 1);
++}
++
++#if HAS_BOWDEN()
++
++TEST_CASE("Marlin::MMU2::FakeMMU Bowden toolchange", "[Marlin][MMU2]") {
++    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
++    SetMarlinIsPrinting(true);
++    FakeMMU mmu;
++    mmu.start();
++
++    mmu.program = { { "T0", mmu.loading } };
++    MMU2::mmu2.tool_change(0);
++    CHECK(MMU2::mmu2.get_current_tool() == 0);
++    CHECK(mmu.finish() == Events { "T0", "E122", "f1", "E243" });
++
++    SECTION("next slot") {
++        mmu.clear();
++        mmu.program = { { "T1", mmu.toolchange } };
++        MMU2::mmu2.tool_change(1);
++        CHECK(MMU2::mmu2.get_current_tool() == 1);
++        // The MMU must not get the filament before the extruder lets go of it
++        CHECK(mmu.finish() == Events { "E-370", "T1", "f0", "E122", "f1", "E243" });
++    }
++
++    SECTION("printer restarted with the filament loaded") {
++        mmu.start();
++        CHECK(MMU2::mmu2.get_current_tool() == MMU2::FILAMENT_UNKNOWN);
++
++        const uint8_t slot = GENERATE(0, 1);
++        const std::string cmd = std::format("T{}", slot);
++        mmu.program = { { "U0", mmu.unloading }, { cmd, mmu.loading } };
++        MMU2::mmu2.tool_change(slot);
++        CHECK(MMU2::mmu2.get_current_tool() == slot);
++
++        const auto &events = mmu.finish();
++        const auto unload = std::ranges::find(events, "U0");
++        REQUIRE(unload > events.begin());
++        CHECK(std::stof(std::prev(unload)->substr(1)) <= -370);
++        CHECK(Events(unload, events.end()) == Events { "U0", "f0", cmd, "E122", "f1", "E243" });
++    }
++
++    SECTION("aborted before the filament leaves the extruder") {
++        mmu.clear();
++        MMU2::on_extruder_move = [](float) { MMU2::draining = true; };
++        MMU2::mmu2.tool_change(1);
++        CHECK(mmu.finish() == Events {}); // the MMU must not pull
++        CHECK(MMU2::mmu2.get_current_tool() == MMU2::FILAMENT_UNKNOWN);
++    }
++
++    SECTION("unloading aborted") {
++        mmu.clear();
++        MMU2::on_extruder_move = [](float) { MMU2::draining = true; };
++        MMU2::mmu2.unload();
++        CHECK(mmu.finish() == Events {}); // the MMU must not pull
++        CHECK(MMU2::mmu2.get_current_tool() == MMU2::FILAMENT_UNKNOWN);
++    }
++
++    SECTION("unloading while the MMU still finishes loading") {
++        MMU2::fs = MMU2::FilamentState::NOT_PRESENT;
++        mmu.clear();
++        mmu.command = "T1";
++        mmu.steps = mmu.loading;
++        mmu.program = { { "U0", mmu.unloading } };
++        MMU2::mmu2.unload();
++        // The extruder has caught the filament again and has to let go of it before the MMU pulls
++        const auto &events = mmu.finish();
++        const auto rejected = std::ranges::find(events, "U0 rejected");
++        REQUIRE(rejected != events.end());
++        CHECK(Events(std::next(rejected), events.end()) == Events { "f0", "E122", "f1", "E-370", "U0", "f0" });
++    }
++
++    SECTION("unloading with a cold hotend") {
++        mmu.clear();
++        MMU2::too_cold = true;
++        mmu.program = { { "U0", {} } };
++        MMU2::mmu2.unload();
++        // The planner has dropped all the moves, the MMU must not get told that the extruder has let go
++        CHECK(std::ranges::count(mmu.finish(), "f0") == 0);
++    }
++
++    SECTION("filament stuck in the extruder") {
++        mmu.clear();
++        // The MMU gives up pulling
++        auto steps = mmu.unloading;
++        steps.insert(steps.begin(), { UnloadingToFinda, [&] { mmu.error = ErrorCode::FSENSOR_DIDNT_SWITCH_OFF; } });
++        steps.insert(steps.end(), mmu.loading.begin(), mmu.loading.end());
++        mmu.program = { { "T1", steps } };
++        MMU2::on_error = [] { MMU2::mmu2.lastButton = MMU2::Buttons::Middle; }; // Retry
++        MMU2::mmu2.tool_change(1);
++        CHECK(MMU2::mmu2.get_current_tool() == 1);
++        // The extruder has to let go of the filament before the MMU tries again
++        CHECK(mmu.finish() == Events { "E-370", "T1", "f0", "E-370", "B1", "E122", "f1", "E243" });
++    }
++
++    SECTION("filament stuck in the filament sensor after unloading") {
++        mmu.clear();
++        mmu.program = { { "U0", { { UnloadingToFinda } } } };
++        MMU2::mmu2.unload();
++        CHECK(!mmu.fsensor);
++        // The MMU has to get to know before it tries to load anything
++        MMU2::mmu2.load_filament(1);
++        CHECK(mmu.fsensor);
++    }
++}
++
++TEST_CASE("Marlin::MMU2::FakeMMU Bowden lost progress", "[Marlin][MMU2]") {
++    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
++    SetMarlinIsPrinting(true);
++    FakeMMU mmu;
++    mmu.start();
++
++    SECTION("feeding to the filament sensor") {
++        mmu.program = { { "T0", { { FeedingToFinda }, { FeedingToFinda, mmu.sensor_on }, { FeedingToNozzle }, { DisengagingIdler } } } };
++        MMU2::mmu2.tool_change(0);
++        CHECK(mmu.finish() == Events { "T0", "f1", "E365" });
++    }
++
++    SECTION("everything") {
++        // The extruder has not been turning at all, the filament cannot be in
++        mmu.program = {
++            { "T0", { { FeedingToFinda, mmu.sensor_on } } },
++            { "U0", mmu.unloading },
++            { "T0", mmu.loading },
++        };
++        MMU2::mmu2.tool_change(0);
++        CHECK(mmu.finish() == Events { "T0", "f1", "E-370", "U0", "f0", "T0", "E122", "f1", "E243" });
++    }
++    CHECK(MMU2::mmu2.get_current_tool() == 0);
++}
++
++#endif
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+index 5f38fa82..b2611b8c 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+@@ -27,9 +27,15 @@ namespace MMU2 {
+ 
+ float extruder_position = 0;
+ static float last_extruder_move = 0;
++std::function<void(float)> on_extruder_move;
++bool draining = false;
++bool too_cold = false;
+ 
+ void extruder_move(float distance, float feed_rate) {
+     //    mockLog_RecordFn();
++    if (on_extruder_move) {
++        on_extruder_move(distance);
++    }
+     extruder_position += distance;
+     last_extruder_move = distance;
+ }
+@@ -42,6 +48,10 @@ float extruder_gears_to_nozzle() {
+ uint8_t fsensor_to_extruder_gears() {
+     return 100;
+ }
++
++bool extruder_too_cold() {
++    return too_cold;
++}
+ #endif
+ 
+ void extruder_schedule_turning(float feed_rate) {
+@@ -78,7 +88,7 @@ uint8_t planner_moves_planned_count() {
+ }
+ 
+ bool planner_draining() {
+-    return false;
++    return draining;
+ }
+ 
+ void planner_abort_queued_moves() {
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_reporting.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_reporting.cpp
+index 3b60ec7c..7d5aa16a 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_reporting.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_reporting.cpp
+@@ -27,8 +27,13 @@ void CheckErrorScreenUserInput() {
+ /// and allow the MMU and printer to communicate with each other.
+ /// @param[in] ec error code
+ /// @param[in] es error source
++std::function<void()> on_error;
++
+ void ReportErrorHook(ErrorData d) {
+     mockLog_RecordFnCipEc(d.rawCommandInProgress, d.errorCode);
++    if (on_error) {
++        on_error();
++    }
+ }
+ 
+ /// Called when the MMU sends operation progress update
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_serial.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_serial.cpp
+index bd9ef9e2..b5f19d0d 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_serial.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_serial.cpp
+@@ -1,5 +1,6 @@
+ #include "stub_interfaces.h"
+ #include <mmu2_serial.h>
++#include <protocol_logic.h>
+ #include <typeinfo>
+ #include <catch2/catch_test_macros.hpp>
+ 
+@@ -99,6 +100,14 @@ int MMU2Serial::read() {
+ 
+ size_t MMU2Serial::write(const uint8_t *buffer, size_t size) {
+     mmu2SerialSim.txbuffQ.emplace_back(std::string(buffer, buffer + size));
++    if (mmu2SerialSim.responder) {
++        const std::string_view msg(reinterpret_cast<const char *>(buffer), size);
++        const std::string response = mmu2SerialSim.responder(msg.substr(0, msg.find('*')));
++        if (!response.empty()) {
++            mmu2SerialSim.rxbuff += AppendCRC(response);
++        }
++        SetTimeoutCountdown(linkLayerTimeout_ms + 1);
++    }
+     return size;
+ }
+ 
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
+index 9a5b830a..67f3d15e 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mock_log.cpp
+@@ -56,6 +56,12 @@ void InitEnvironment(MMU2::FilamentState fsensor) {
+     marlinLogSim.log.clear();
+     ioSim.clear();
+     ioSimI = ioSim.cend();
++    mmu2SerialSim.responder = nullptr;
++    MMU2::draining = false;
++    MMU2::too_cold = false;
++    MMU2::on_extruder_move = nullptr;
++    MMU2::on_error = nullptr;
++    SetMarlinIsPrinting(false);
+     SetMillis(0);
+     SetHotendTargetTemp(0);
+     SetHotendCurrentTemp(0);
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
+index 3ee2a73f..16572ff1 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
++++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
+@@ -3,6 +3,7 @@
+ #include <deque>
+ #include <vector>
+ #include <array>
++#include <functional>
+ #include "mmu2_fsensor.h"
+ 
+ std::string AppendCRCWrite(const std::string_view src);
+@@ -94,6 +95,9 @@ struct MMU2SerialSim {
+     void SetAutomagic() {
+         automagic = true;
+     }
++
++    /// If set, answers every message immediately (messages are without the CRC)
++    std::function<std::string(std::string_view)> responder;
+ };
+ extern MMU2SerialSim mmu2SerialSim;
+ 
+@@ -108,7 +112,11 @@ extern MarlinLogSim marlinLogSim;
+ 
+ namespace MMU2 {
+ extern FilamentState fs;
++extern std::function<void(float)> on_extruder_move;
++extern std::function<void()> on_error; ///< called when an error screen shows up
+ extern float extruder_position; ///< sum of all moves of the extruder
++extern bool draining; ///< the print has been aborted, the planner throws everything away
++extern bool too_cold; ///< cold extrusion prevention is active
+ }
+ 
+ // stubbed external C-interfaces to play with

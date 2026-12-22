@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:01:01 +0000
-Subject: [PATCH 05/10] mmu: Add menu items for tuning
+Subject: [PATCH 05/13] mmu: Add menu items for tuning
 
 Registers the MMU keeps in its EEPROM and the dimensions of the Bowden tube.
 
@@ -16,12 +16,12 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  src/common/marlin_vars.hpp                    |  7 ++
  src/gui/MItem_menus.cpp                       |  4 +-
  src/gui/MItem_mmu.hpp                         |  7 ++
- .../menu_item/specific/menu_items_hw_mmu.cpp  | 83 ++++++++++++++++++-
- .../menu_item/specific/menu_items_hw_mmu.hpp  | 42 ++++++++++
+ .../menu_item/specific/menu_items_hw_mmu.cpp  | 86 ++++++++++++++++++-
+ .../menu_item/specific/menu_items_hw_mmu.hpp  | 42 +++++++++
  src/gui/screen/screen_hw_mmu.hpp              | 36 +++++++-
- src/mmu2/mmu2_tuning.hpp                      | 28 +++++++
+ src/mmu2/mmu2_tuning.hpp                      | 28 ++++++
  .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 12 ++-
- 13 files changed, 258 insertions(+), 16 deletions(-)
+ 13 files changed, 261 insertions(+), 16 deletions(-)
  create mode 100644 src/mmu2/mmu2_tuning.hpp
 
 diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
@@ -242,13 +242,14 @@ index 080d3b1d..00ec20d3 100644
  
  public:
 diff --git a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
-index 5516bce4..4ce67c84 100644
+index 5516bce4..f875aa9e 100644
 --- a/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
 +++ b/src/gui/menu_item/specific/menu_items_hw_mmu.cpp
-@@ -2,10 +2,17 @@
+@@ -2,10 +2,18 @@
  #include "menu_items_hw_mmu.hpp"
  
  #include <MItem_tools.hpp>
++#include <Marlin/src/feature/prusa/MMU2/mmu2_mk4.h>
 +#include <Marlin/src/feature/prusa/MMU2/registers.h>
  #include <array>
  #include <common/marlin_vars.hpp>
@@ -263,8 +264,11 @@ index 5516bce4..4ce67c84 100644
  
  static_assert(HAS_MMU2());
  
-@@ -23,10 +30,78 @@ MI_MMU_FRONT_PTFE_LENGTH::MI_MMU_FRONT_PTFE_LENGTH()
+@@ -21,12 +29,82 @@ MI_MMU_FRONT_PTFE_LENGTH::MI_MMU_FRONT_PTFE_LENGTH()
+         mmu_bowden_limits,
+         _("Front PTFE Length"),
      } {
++    set_enabled(MMU2::mmu2.Enabled()); // stored in the MMU
  }
  
 -void MI_MMU_FRONT_PTFE_LENGTH::OnClick() {
@@ -340,6 +344,7 @@ index 5516bce4..4ce67c84 100644
 +        _(MMU2::tuning_registers[index].label),
 +    }
 +    , index_(index) {
++    set_enabled(MMU2::mmu2.Enabled()); // stored in the MMU
 +}
 +
 +void MI_MMU_TUNING_BASE::OnClick() {

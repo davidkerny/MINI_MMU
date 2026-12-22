@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:29:28 +0000
+Subject: [PATCH 12/13] mmu: Let the user know about a dead MMU
+
+Accessing a register waits for the MMU as well.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h |  3 +++
+ .../Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp     |  6 ++++++
+ lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp  | 10 +++++++++-
+ tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp       |  2 +-
+ tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp      |  4 ++++
+ 5 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
+index 30e84e62..86860c58 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin.h
+@@ -87,6 +87,9 @@ bool all_axes_homed();
+ 
+ void enqueue_gcode(const char *gcode);
+ 
++/// Runs M600 right after the current gcode, before the gcodes which are already waiting in the queue
++void inject_filament_change();
++
+ void marlin_resetE();
+ 
+ #if HAS_BOWDEN()
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+index 2caece48..4c4ac18e 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_marlin2.cpp
+@@ -216,6 +216,12 @@ void enqueue_gcode(const char *gcode) {
+     marlin_server::enqueue_gcode(gcode);
+ }
+ 
++void inject_filament_change() {
++    if (!marlin_server::inject(GCodeLiteral("M600"))) {
++        marlin_server::print_pause();
++    }
++}
++
+ void marlin_resetE() {
+     sync_e_position_to(0);
+ }
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+index c344f47f..1011ac04 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
+@@ -705,6 +705,9 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+                 // - the PrematureFinish-exit from manage_response brought a nasty edge case
+                 // - but since this is "just" error recovery, it can wait a bit longer
+             }
++            if (planner_draining() || State() == xState::Stopped) {
++                return false;
++            }
+ 
+             UnloadInner(PreUnloadPolicy::ExtraRelieveHotFilament);
+             if (retries == 2 && cutter_enabled()) {
+@@ -725,7 +728,7 @@ void MMU2::ToolChangeCommon(uint8_t slot, [[maybe_unused]] ToolChangeTarget targ
+         if (State() == xState::Stopped) {
+             // The user has disabled the MMU on the error screen and has to load the filament by hand
+             if (marlin_printingIsActive()) {
+-                enqueue_gcode("M600");
++                inject_filament_change();
+             }
+             return;
+         }
+@@ -1278,6 +1281,7 @@ bool MMU2::manage_response(const bool move_axes, const bool turn_off_nozzle) {
+     MARLIN_KEEPALIVE_STATE_IN_PROCESS;
+ 
+     LongTimer nozzleTimeout;
++    std::optional<CommandInProgressGuard> connectingGuard;
+ 
+     for (;;) {
+         // in our new implementation, we know the exact state of the MMU at any moment, we do not have to wait for a timeout
+@@ -1295,6 +1299,10 @@ bool MMU2::manage_response(const bool move_axes, const bool turn_off_nozzle) {
+             ResumeUnpark();
+             return true;
+         }
++        if (State() == xState::Connecting && !commandInProgressManager.isCommandInProgress()) {
++            // Accessing registers blocks as well, let the user see why
++            connectingGuard.emplace(CommandInProgress::Homing, commandInProgressManager);
++        }
+ 
+         // @@TODO Ugly hack to prevent starting the cooling timer after being stopped
+         bool recoveringError = false;
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+index 8a518100..8ee920d1 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
+@@ -584,7 +584,7 @@ TEST_CASE("Marlin::MMU2::MMU2 disabled during toolchange", "[Marlin][MMU2]") {
+     MMU2::mmu2.tool_change(0); // must not wait for the MMU forever
+     CHECK(MMU2::mmu2.State() == MMU2::xState::Stopped);
+     CHECK(MMU2::mmu2.get_current_tool() == MMU2::FILAMENT_UNKNOWN);
+-    CHECK(std::ranges::count(mockLog.log, "enqueue_gcode(M600)") == 1); // load the filament by hand
++    CHECK(std::ranges::count(mockLog.log, "inject_filament_change") == 1); // load the filament by hand
+ }
+ 
+ TEST_CASE("Marlin::MMU2::MMU2 unload with preheat", "[Marlin][MMU2]") {
+diff --git a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+index 0c658207..5f38fa82 100644
+--- a/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
++++ b/tests/unit/lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp
+@@ -158,6 +158,10 @@ void enqueue_gcode(const char *gcode) {
+     mockLog.Record(std::string("enqueue_gcode(") + gcode + ")");
+ }
+ 
++void inject_filament_change() {
++    mockLog_RecordFn();
++}
++
+ bool marlin_is_retracted() {
+     return false; // @@TODO probably also subject to set/reset for unit tests in the future
+ }

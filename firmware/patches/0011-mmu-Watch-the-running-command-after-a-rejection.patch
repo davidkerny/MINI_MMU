@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 10:29:28 +0000
+Subject: [PATCH 11/13] mmu: Watch the running command after a rejection
+
+The MMU rejects a command while it is busy with an older one, e.g. of an aborted
+print. Repeating the command at once hides errors of the older one.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ .../src/feature/prusa/MMU2/protocol_logic.cpp      |  8 ++++----
+ .../lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp   | 14 ++++++++++----
+ 2 files changed, 14 insertions(+), 8 deletions(-)
+
+diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+index 4e298c4d..97c969cb 100644
+--- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
++++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/protocol_logic.cpp
+@@ -583,6 +583,7 @@ StepStatus ProtocolLogic::ProcessCommandQueryResponse() {
+             return Finished;
+         } else {
+             // got response to some other command - the originally issued command was interrupted!
++            scopeState = ScopeState::Ready;
+             return Interrupted;
+         }
+     default:
+@@ -1061,11 +1062,10 @@ StepStatus ProtocolLogic::Step() {
+         }
+     } break;
+     case CommandRejected:
+-        // we have to repeat it - that's the only thing we can do
+-        // no change in state
+-        // @@TODO wait until Q0 returns command in progress finished, then we can send this one
++        // The MMU is still busy with some older command (e.g. of an aborted print) and may even wait for the user.
++        // Watch that command, once it finishes, it gets reported as Interrupted and the upper layer repeats this one.
+         LogError(PSTR("Command rejected"));
+-        CommandRestart();
++        SendQuery();
+         break;
+     case CommandError:
+         LogError(PSTR("Command Error"));
+diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp
+index 1b616ad9..8fd40082 100644
+--- a/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp
++++ b/tests/unit/lib/Marlin/MMU2/mmu2_protocol_logic_test.cpp
+@@ -411,9 +411,11 @@ void SimCommandRejected(MMU2::ProtocolLogic &pl) {
+     auto sr = pl.Step();
+ 
+     // we should end up in a CommandRejected state
+-    // and the state machine immediately tries to retry the command
++    // and the state machine starts watching the command the MMU is busy with
+     REQUIRE(sr == CommandRejected);
+     REQUIRE(pl.currentScope == PSC::Command);
++    REQUIRE(mmu2SerialSim.TxBuffMatchesCRC("Q0"));
++    mmu2SerialSim.txbuffQ.clear();
+ }
+ 
+ /// Verify the protocol_logic layer - command rejected
+@@ -425,14 +427,18 @@ TEST_CASE("Marlin::MMU2::ProtocolLogic CommandRejected", "[Marlin][MMU2]") {
+     InitCommunication(pl);
+ 
+     pl.ToolChange(0);
++    REQUIRE(mmu2SerialSim.TxBuffMatchesCRC("T0"));
++    mmu2SerialSim.txbuffQ.clear();
+ 
+     SimCommandRejected(pl);
+ 
+     IncMillis();
+ 
+-    // receive a response
+-    mmu2SerialSim.SetRxBuffCRC("T0 A");
+-    REQUIRE(pl.Step() == Processing);
++    // the older command finishes, it is up to the upper layer to repeat the rejected one
++    mmu2SerialSim.SetRxBuffCRC("U0 F0");
++    REQUIRE(pl.Step() == Interrupted);
++    pl.ToolChange(0);
++    REQUIRE(mmu2SerialSim.TxBuffMatchesCRC("T0"));
+ }
+ 
+ void SimCommandError(MMU2::ProtocolLogic &pl, std::string cmdRq) {

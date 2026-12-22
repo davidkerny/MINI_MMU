@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:01:02 +0000
-Subject: [PATCH 08/10] gui: Add error screens without QR codes
+Subject: [PATCH 08/13] gui: Add error screens without QR codes
 
 The space is used for saying what has happened and what to do.
 
@@ -15,9 +15,9 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  src/gui/screen_error.cpp                      |  67 ++++++++++-
  src/gui/screen_error.hpp                      |  13 +++
  src/gui/screen_menu_system.hpp                |   3 +
- src/gui/standard_frame/frame_qr_prompt.cpp    |  26 ++++-
+ src/gui/standard_frame/frame_qr_prompt.cpp    |  25 +++-
  src/gui/standard_frame/frame_qr_prompt.hpp    |   4 +
- 9 files changed, 259 insertions(+), 14 deletions(-)
+ 9 files changed, 259 insertions(+), 13 deletions(-)
  create mode 100644 lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 
 diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
@@ -477,7 +477,7 @@ index 2b3a7bb0..6762986f 100644
  #if HAS_E2EE_SUPPORT()
      MI_E2EE,
 diff --git a/src/gui/standard_frame/frame_qr_prompt.cpp b/src/gui/standard_frame/frame_qr_prompt.cpp
-index 8d7e5579..d505eaa0 100644
+index 8d7e5579..fb4193f7 100644
 --- a/src/gui/standard_frame/frame_qr_prompt.cpp
 +++ b/src/gui/standard_frame/frame_qr_prompt.cpp
 @@ -6,15 +6,17 @@
@@ -500,7 +500,7 @@ index 8d7e5579..d505eaa0 100644
  
  static constexpr std::array layout_no_footer {
      StackLayoutItem {
-@@ -35,17 +37,22 @@ static_assert(layout_no_footer.size() + 1 == layout_with_footer.size(), "Layout
+@@ -35,15 +37,21 @@ static_assert(layout_no_footer.size() + 1 == layout_with_footer.size(), "Layout
  FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, const string_view_utf8 &info_text)
      : inner_frame(parent, parent->GetRect())
      , info(&inner_frame, {}, is_multiline::yes, is_closed_on_click_t::no, info_text)
@@ -512,20 +512,18 @@ index 8d7e5579..d505eaa0 100644
      , link(&inner_frame, {})
      , radio(parent, {}, fsm_phase) //
  {
--    qr.SetAlignment(Align_t::CenterTop());
++#if !HAS_PLAIN_ERROR_SCREENS()
+     qr.SetAlignment(Align_t::CenterTop());
++#endif
      parent->CaptureNormalWindow(radio);
 -#if HAS_LARGE_DISPLAY()
 +#if HAS_PLAIN_ERROR_SCREENS()
 +    // No QR code
 +#elif HAS_LARGE_DISPLAY()
-+    qr.SetAlignment(Align_t::CenterTop());
      scan_me.SetAlignment(Align_t::CenterTop());
  #else // MINI
-+    qr.SetAlignment(Align_t::CenterTop());
      scan_me.SetAlignment(Align_t::LeftCenter());
- #endif
-     details.SetAlignment(Align_t::LeftBottom());
-@@ -69,17 +76,24 @@ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, cons
+@@ -69,17 +77,24 @@ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, cons
          .check();
      link.SetText(string_view_utf8::MakeRAM(link_buffer.data()));
  
@@ -551,7 +549,7 @@ index 8d7e5579..d505eaa0 100644
      // Two columns: text on the left, QR on the right.
      const int16_t left_w = f.Width() - qr_size - spacing;
      const int16_t right_x = f.Left() + left_w + spacing;
-@@ -115,7 +129,9 @@ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, ErrC
+@@ -115,7 +130,9 @@ FrameQRPrompt::FrameQRPrompt(window_frame_t *parent, FSMAndPhase fsm_phase, ErrC
      // link's internal buffer is used instead of link_buffer
      link.set_error_code(err_code);
  

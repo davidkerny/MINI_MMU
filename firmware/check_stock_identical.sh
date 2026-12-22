@@ -1,7 +1,7 @@
 #!/bin/bash
 # Proves that a MINI without the MMU gets the same firmware as from Prusa: builds the stock configuration from the
 # original and from the patched sources with the same compiler and compares them. Allowed to differ: numbers of source
-# lines in the error reports, and the date of the build.
+# lines in the error reports, the date of the build and the hash of the commit.
 # usage: check_stock_identical.sh [work directory]      environment variables: see build.sh
 set -e
 here=$(dirname "$(realpath "$0")")
