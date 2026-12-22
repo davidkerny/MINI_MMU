@@ -35,6 +35,7 @@
 #include "modules/idler.h"
 #include "modules/leds.h"
 #include "modules/motion.h"
+#include "modules/protocol.h"
 #include "modules/pulley.h"
 #include "modules/selector.h"
 #include "modules/serial.h"
@@ -129,6 +130,7 @@ constexpr double uart_byte_s = 10.0 / 115200;
 std::string uart_tx, uart_rx;
 int uart_muted = 0; ///< The cable is disconnected
 int uart_noise = 0; ///< Every n-th byte for the printer is broken
+char uart_answer[8] = "-"; ///< What the printer gets when it asks about the running command, "-" = the truth
 double uart_tx_s = 0, uart_rx_s = 0;
 
 void uart_step() {
@@ -217,7 +219,8 @@ int selector_slot() {
 }
 
 // ---- Filaments ------------------------------------------------------------------------------------------------------
-double tip[config::toolCount]; ///< position of the end of the filament
+double tip[config::toolCount]; ///< position of the front end of the filament
+double length[config::toolCount]; ///< how much of the filament is left, infinite if not told otherwise
 double extruder_mm = 0; ///< position of the extruder motor in the simulator
 double extruded_mm = 0; ///< total length of filament that went through the nozzle
 double conflict_mm = 0; ///< how much both motors disagreed while both were holding the filament
@@ -225,11 +228,15 @@ bool finda_state = false, fsensor_state = false;
 int finda_override = -1; ///< for simulating errors: -1 = real, 0/1 = stuck
 int bad_gears = 0; ///< for simulating errors: 1 = the extruder does not catch the filament, 2 = does not let go of it
 
+/// @returns position of the rear end of the filament
+double tail(int slot) { return tip[slot] - length[slot]; }
+
 void move_tip(int slot, double delta) {
     double &t = tip[slot];
     t += delta;
     if (t > nozzle_x) {
         extruded_mm += t - nozzle_x;
+        length[slot] -= t - nozzle_x;
         t = nozzle_x;
     }
 }
@@ -237,7 +244,7 @@ void move_tip(int slot, double delta) {
 /// @returns slot of the filament which is held by the extruder, -1 if none
 int slot_in_extruder() {
     for (int i = 0; i < config::toolCount; i++) {
-        if (tip[i] > gears_x) {
+        if (tip[i] > gears_x && tail(i) < gears_x) {
             return i;
         }
     }
@@ -247,9 +254,10 @@ int slot_in_extruder() {
 void pulley_moved(double delta) {
     bool fully = false;
     const int slot = idler_slot(fully);
-    if (slot < 0) {
-        return;
+    if (slot < 0 || tail(slot) > 0) {
+        return; // nothing to hold
     }
+    delta = std::min(delta, -tail(slot));
     if (tip[slot] > gears_x) {
         // The extruder holds the filament, the pulley slips
         if (fully) {
@@ -261,7 +269,7 @@ void pulley_moved(double delta) {
         return;
     }
     if (selector_slot() != slot && tip[slot] + delta > 33) {
-        event("ERROR slot %d: filament hits a wrongly positioned selector", slot);
+        event("slot %d: filament sticks out of the MMU, the selector is elsewhere", slot);
         return;
     }
     // Standing gears are an obstacle, the filament bends a little in the PTFE tube
@@ -291,7 +299,7 @@ void update_sensors() {
     const int slot = selector_slot();
     bool finda = false;
     for (int i = 0; i < config::toolCount; i++) {
-        finda |= (i == slot || slot < 0) && tip[i] >= finda_x;
+        finda |= (i == slot || slot < 0) && tip[i] >= finda_x && tail(i) < finda_x;
     }
     if (finda_override >= 0) {
         finda = finda_override;
@@ -303,8 +311,8 @@ void update_sensors() {
     hal::gpio::WritePin(FINDA_PIN, finda ? hal::gpio::Level::high : hal::gpio::Level::low);
 
     bool fsensor = false;
-    for (double t : tip) {
-        fsensor |= t >= fsensor_x;
+    for (int i = 0; i < config::toolCount; i++) {
+        fsensor |= tip[i] >= fsensor_x && tail(i) < fsensor_x;
     }
     if (fsensor != fsensor_state) {
         fsensor_state = fsensor;
@@ -379,11 +387,15 @@ void control_step() {
             script_queue.push_back(line.substr(4));
         } else {
             if (sscanf(line.c_str(), "tip %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
-                tip[slot] = value;
+                tip[slot] = value; // a new filament
+                length[slot] = INFINITY;
+            } else if (sscanf(line.c_str(), "left %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
+                length[slot] = tip[slot] + value; // the spool is empty, this much is left in front of the MMU
             } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
             } else if (sscanf(line.c_str(), "gears %d", &bad_gears) == 1) {
             } else if (sscanf(line.c_str(), "mute %d", &uart_muted) == 1) {
             } else if (sscanf(line.c_str(), "noise %d", &uart_noise) == 1) {
+            } else if (sscanf(line.c_str(), "answer %7s", uart_answer) == 1) {
             } else if (sscanf(line.c_str(), "button %d", &slot) == 1) {
                 button_adc = slot * 85 + 5;
                 button_release_s = now_s() + 0.3;
@@ -416,11 +428,13 @@ namespace cpu {
     void Reset() {
         event("MMU reset");
         // The filaments survive a reset
-        std::string tips;
-        for (double t : tip) {
-            tips += std::to_string(t) + " ";
+        std::string tips, lengths;
+        for (int i = 0; i < config::toolCount; i++) {
+            tips += std::to_string(tip[i]) + " ";
+            lengths += std::to_string(length[i]) + " ";
         }
         setenv("MMU_TIPS", tips.c_str(), 1);
+        setenv("MMU_LENGTHS", lengths.c_str(), 1);
         setenv("MMU_MOTORS", (std::to_string(motors[config::Selector].steps) + " " + std::to_string(motors[config::Idler].steps)).c_str(), 1);
         close(uart.fd);
         close(script.fd);
@@ -504,6 +518,15 @@ namespace serial {
     bool WriteToUSART(const uint8_t *src, uint8_t len) {
         if (uart_muted) {
             return true;
+        }
+        uint8_t fake[32];
+        char command, status[2];
+        unsigned param, value;
+        if (sscanf(std::string(reinterpret_cast<const char *>(src), len).c_str(), "%c%x %1[PEF]", &command, &param, status) == 3
+            && sscanf(uart_answer, "%c%x", status, &value) == 2) {
+            using namespace modules::protocol;
+            len = Protocol::EncodeResponseQueryOperation(RequestMsg(RequestMsgCodes(command), param), ResponseCommandStatus(ResponseMsgParamCodes(status[0]), value), fake);
+            src = fake;
         }
         static int sent = 0;
         for (uint8_t i = 0; i < len; ++i) {
@@ -620,11 +643,13 @@ int main(int argc, char **argv) {
     start_s = now_s();
 
     // Filaments are ready in all slots, 13 mm in front of the cutting edge like after preloading
-    for (double &t : tip) {
-        t = 20;
-    }
+    std::fill(std::begin(tip), std::end(tip), 20);
+    std::fill(std::begin(length), std::end(length), INFINITY);
     if (const char *tips = getenv("MMU_TIPS")) {
         sscanf(tips, "%lf %lf %lf %lf %lf", &tip[0], &tip[1], &tip[2], &tip[3], &tip[4]);
+    }
+    if (const char *lengths = getenv("MMU_LENGTHS")) {
+        sscanf(lengths, "%lf %lf %lf %lf %lf", &length[0], &length[1], &length[2], &length[3], &length[4]);
     }
     if (const char *steps = getenv("MMU_MOTORS")) {
         sscanf(steps, "%d %d", &motors[config::Selector].steps, &motors[config::Idler].steps);

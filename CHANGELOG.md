@@ -10,6 +10,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - **`MMU NOT RESPONDING` is really shown.** The original firmware throws it away and waits at 0 % forever. Plug the cable back and the print goes on by itself.
 - `DISABLE MMU` pressed during a print asks for a filament to be loaded by hand and the print goes on. The original firmware waits for the dead MMU forever.
 - Buttons of the MMU errors have whole labels (`DISABLE MMU`, not `DISAB`).
+- **Electrical errors of the MMU get their right names**: 24 V dropped, 5 V too low, too hot, short circuit. The original firmware calls most of them `TMC DRIVER ERROR`.
 - Unload works also with the filament still in the nozzle, e.g. a new print over a loaded filament, or after a restart of the printer.
 - The MMU never pulls a filament which the extruder still holds: after an aborted print, with a cold nozzle, after `RETRY`.
 - A command sent to a busy MMU waits for its turn, errors of the running one are shown. The original firmware repeats it in a loop.

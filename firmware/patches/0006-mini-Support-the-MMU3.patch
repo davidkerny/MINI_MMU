@@ -1,24 +1,24 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:01:01 +0000
-Subject: [PATCH 06/17] mini: Support the MMU3
+Subject: [PATCH 06/18] mini: Support the MMU3
 
 Optional, enabled by HAS_MMU2.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
- include/common/printer_model_data.hpp         | 10 ++++++++
- include/guiconfig/GuiDefaults.hpp             |  4 ++--
- include/marlin/Configuration_MINI.h           |  7 +++++-
- include/marlin/Configuration_MINI_adv.h       | 10 ++++++++
+ include/common/printer_model_data.hpp         | 10 +++++++
+ include/guiconfig/GuiDefaults.hpp             |  4 +--
+ include/marlin/Configuration_MINI.h           |  7 ++++-
+ include/marlin/Configuration_MINI_adv.h       | 10 +++++++
  lib/AddPrusaErrorCodes.cmake                  |  9 ++++++-
- .../yaml/buddy-error-codes.yaml               | 10 ++++----
+ .../yaml/buddy-error-codes.yaml               | 10 +++----
  src/gui/res/MINI_MMU_used_imgs.txt            |  2 ++
- src/gui/screen/screen_filament_change.cpp     | 24 +++++++++++++++----
- src/resources/QoiGenerator.cmake              |  7 ++++--
- utils/qoi_packer.py                           | 13 ++++++----
- 10 files changed, 75 insertions(+), 21 deletions(-)
+ src/gui/screen/screen_filament_change.cpp     | 27 +++++++++++++++----
+ src/resources/QoiGenerator.cmake              |  7 +++--
+ utils/qoi_packer.py                           | 13 +++++----
+ 10 files changed, 78 insertions(+), 21 deletions(-)
  create mode 100644 src/gui/res/MINI_MMU_used_imgs.txt
 
 diff --git a/include/common/printer_model_data.hpp b/include/common/printer_model_data.hpp
@@ -182,10 +182,19 @@ index 00000000..210da92b
 +finda_16x16.png
 +spool_white_16x16.png
 diff --git a/src/gui/screen/screen_filament_change.cpp b/src/gui/screen/screen_filament_change.cpp
-index 11e99254..6bfe091a 100644
+index 11e99254..b06083cc 100644
 --- a/src/gui/screen/screen_filament_change.cpp
 +++ b/src/gui/screen/screen_filament_change.cpp
-@@ -104,12 +104,15 @@ static const constexpr int PROGRESS_TOP = GuiDefaults::EnableDialogBigLayout ? 1
+@@ -14,6 +14,8 @@
+ #include "screen_fsm.hpp"
+ #include <gui/standard_frame/frame_prompt.hpp>
+ 
++#include <algorithm>
++
+ #include <option/has_mmu2.h>
+ #include <option/has_nozzle_cleaner.h>
+ #include <option/has_extruder_fsensor.h>
+@@ -104,12 +106,15 @@ static const constexpr int PROGRESS_TOP = GuiDefaults::EnableDialogBigLayout ? 1
  static const constexpr int LABEL_TOP = GuiDefaults::EnableDialogBigLayout ? 180 : PROGRESS_TOP + PROGRESS_H;
  static const constexpr int PROGRESS_BAR_X_PAD = GuiDefaults::EnableDialogBigLayout ? 24 : 10;
  
@@ -203,7 +212,7 @@ index 11e99254..6bfe091a 100644
  
  constexpr size_t color_size { 16 };
  constexpr size_t text_height { 21 };
-@@ -316,9 +319,11 @@ public:
+@@ -316,9 +321,11 @@ public:
          , notice_title(parent, GuiDefaults::MMUNoticeTitleRect, is_multiline::no)
          , notice_text(parent, GuiDefaults::MMUNoticeTextRect, is_multiline::yes)
          , notice_link(parent, notice_link_rect, ErrCode::ERR_UNDEF)
@@ -215,7 +224,7 @@ index 11e99254..6bfe091a 100644
          , radio_button(parent, GuiDefaults::GetButtonRect_AvoidFooter(parent->GetRect()), phase) {
  
          notice_title.set_font(GuiDefaults::FontBig);
-@@ -329,7 +334,8 @@ public:
+@@ -329,7 +336,8 @@ public:
      }
  
  protected:
@@ -225,7 +234,7 @@ index 11e99254..6bfe091a 100644
          switch (type) {
          case ErrType::ERROR:
              notice_icon_type.SetRes(&img::error_48x48);
-@@ -345,20 +351,23 @@ protected:
+@@ -345,20 +353,23 @@ protected:
              break;
          }
  
@@ -251,16 +260,17 @@ index 11e99254..6bfe091a 100644
      RadioButtonFSM radio_button;
  };
  #if HAS_MMU2()
-@@ -382,7 +391,12 @@ private:
+@@ -382,7 +393,13 @@ private:
              MMU2::ButtonOperationToResponse(ptr_desc->buttons[2])
          };
  
-+#if HAS_MINI_DISPLAY()
-+        // "DISABLE MMU" does not fit in a third of the width
++    #if HAS_MINI_DISPLAY()
++        // "DISABLE MMU" does not fit in a third of the width, so the buttons do not copy the positions of those on the MMU
++        std::fill(std::remove(responses.begin(), responses.end(), Response::_none), responses.end(), Response::_none);
 +        radio_button.set_fixed_width_buttons_count(0);
-+#else
++    #else
          radio_button.set_fixed_width_buttons_count(3);
-+#endif
++    #endif
          radio_button.set_fsm_and_phase(Phase::MMU_ERRWaitingForUser, responses);
          notice_update(std::to_underlying(ptr_desc->err_code), ptr_desc->err_title, ptr_desc->err_text, ptr_desc->type);
      }

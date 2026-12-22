@@ -26,9 +26,18 @@ mmu_emulator/build.sh mmu-fw mmu_emulator.elf
 SIM=mini404/build/qemu-system-buddy MMU_EMULATOR=$PWD/mmu_emulator.elf mmu_emulator/simrun.sh run/ firmware 3600
 ```
 
-`run/usb/` is the USB stick. `mmu_emulator/simctl.py run/ push "wait 5" "shot menu.png"` turns the knob, pulls the filament (`mmu tip 0 20`),
-disconnects the cable (`mmu mute 1`), makes the extruder gears miss the filament (`mmu gears 1`) or hold it forever (`mmu gears 2`), repairs them
-(`mmu gears 0`) and takes screenshots. `--sensor-to-gears 0` at the end of the `simrun.sh` line puts the filament sensor right to the gears.
+`run/usb/` is the USB stick. `--sensor-to-gears 0` at the end of the `simrun.sh` line puts the filament sensor right to the gears.
+`mmu_emulator/simctl.py run/ push "wait 5" "shot menu.png"` presses the knob, takes a screenshot, `twist -1` turns the knob. Trouble on demand:
+
+| Command | What happens |
+|---|---|
+| `mmu tip 0 20` | new filament ready in slot 1, `-50` = the slot is empty |
+| `mmu left 0 40` | the spool ends, 40 mm of filament is left in front of the MMU |
+| `mmu gears 1`, `2`, `0` | extruder gears miss the filament, never let go of it, are fine again |
+| `mmu mute 1`, `mmu noise 7` | cable disconnected, every 7th byte broken |
+| `mmu answer E8001`, `mmu answer -` | the MMU reports the error 0x8001, tells the truth again |
+
+`mmu_emulator/errors.py run/ pictures/` takes pictures of all errors of the MMU and checks that each has a button.
 
 **4. Network**
 

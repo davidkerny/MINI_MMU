@@ -27,12 +27,14 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 5d | The same, the gears did not let go of the filament | the MMU did not pull, the printer tried again by itself and went on |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
+| 7b | All 44 errors of the MMU, one after another | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours | **finished, 100 %**, 21 unloads and 22 loads, not a single MMU error, everything back in the MMU at the end |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
 | 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |
+| 10e | Power cut during a load, the filament in the tube and later on the sensor | the next print offers to unload it, loads again without an error |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
 | 13 | The same, `DISABLE MMU` pressed | the printer asks for a filament to be loaded by hand and the print goes on |
@@ -49,4 +51,4 @@ let go. Nothing failed in the simulator, but a simulated filament does not grind
 
 ## Not tested
 
-Real MMU, real printer, adapter board, Wi-Fi, the real server of Prusa Connect, power loss during a toolchange.
+Real MMU, real printer, adapter board, Wi-Fi, the real server of Prusa Connect.

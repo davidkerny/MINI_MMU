@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Buza engineering <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 10:29:28 +0000
-Subject: [PATCH 11/17] mmu: Watch the running command after a rejection
+Subject: [PATCH 11/18] mmu: Watch the running command after a rejection
 
 The MMU rejects a command while it is busy with an older one, e.g. of an aborted
 print. Repeating the command at once hides errors of the older one.

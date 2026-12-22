@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:00:26 +0000
+Subject: [PATCH 18/18] mmu: Show the right text of electrical errors
+
+All error codes have the top bit set, so any trouble with a motor driver
+matched the first condition and was shown as TMC DRIVER ERROR. The low
+voltage of the MMU had no text at all.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/mmu2/mmu2_error_converter.cpp | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/mmu2/mmu2_error_converter.cpp b/src/mmu2/mmu2_error_converter.cpp
+index 88e94d07..6abaf59e 100644
+--- a/src/mmu2/mmu2_error_converter.cpp
++++ b/src/mmu2/mmu2_error_converter.cpp
+@@ -33,10 +33,14 @@ constexpr ErrorCode operator&(ErrorCode a, ErrorCode b) {
+     return (ErrorCode)((uint16_t)a & (uint16_t)b);
+ }
+ 
++/// Ignores the top bit, every error has it set
+ constexpr bool ContainsBit(ErrorCode ec, ErrorCode mask) {
+-    return (uint16_t)ec & (uint16_t)mask;
++    return (uint16_t)ec & (uint16_t)mask & 0x7fffU;
+ }
+ 
++static_assert(ContainsBit(ErrorCode::TMC_RESET, ErrorCode::TMC_RESET));
++static_assert(!ContainsBit(ErrorCode::TMC_RESET, ErrorCode::TMC_IOIN_MISMATCH));
++
+ uint8_t PrusaErrorCodeIndex(ErrorCode ec) {
+     switch (ec) {
+     case ErrorCode::FINDA_DIDNT_SWITCH_ON:
+@@ -86,6 +90,8 @@ uint8_t PrusaErrorCodeIndex(ErrorCode ec) {
+         return FindErrorIndex(ErrCode::ERR_SYSTEM_FW_RUNTIME_ERROR);
+     case ErrorCode::FINDA_VS_EEPROM_DISREPANCY:
+         return FindErrorIndex(ErrCode::ERR_SYSTEM_UNLOAD_MANUALLY);
++    case ErrorCode::MCU_UNDERVOLTAGE_VCC:
++        return FindErrorIndex(ErrCode::ERR_ELECTRO_MCU_UNDERVOLTAGE_VCC);
+     default:
+         break;
+     }
