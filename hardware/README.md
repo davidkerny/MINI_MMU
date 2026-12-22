@@ -1,0 +1,49 @@
+# Adapter board
+
+Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the UART,
+make 5 V from 24 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
+
+**State: schematic done, netlist checked by a script, PCB not routed, nothing built or measured.**
+
+| File | What |
+|---|---|
+| [mini_mmu_adapter.pdf](adapter/mini_mmu_adapter.pdf) | the schematic to look at |
+| `adapter/mini_mmu_adapter.kicad_sch` | KiCad 7 or newer, open this one to route the board |
+| [bom_jlc.csv](adapter/bom_jlc.csv) | parts with LCSC numbers for the assembly at JLC |
+| `make_schematic.py` | generates all of the above and compares the netlist with the expected one |
+
+Wiring and pinouts of the cables: [docs/WIRING.md](../docs/WIRING.md).
+
+## How it works
+
+| Block | Parts | Why like this |
+|---|---|---|
+| printer → MMU | U1 74AHCT125 at 5 V | 3.3 V is a valid high for AHCT inputs. The output drives RESET with a full 5 V edge, which the MMU needs, its reset input is AC-coupled |
+| MMU → printer | U2 74LVC1G17 at 3.3 V **from the printer** | input takes 5 V. With the printer off the chip is off as well and lets nothing through to the processor |
+| idle levels | R1, R2, R7 | reset and both UART lines rest high also when the other side is dead, so the MMU does not restart when the printer boots |
+| input | J2, F1, D1, D2 | resettable fuse 2 A, reverse polarity, spikes from the motors |
+| 5 V | U3 XL1509-5.0, L1, D3, C3, C4 | good for 1 A and more, the MMU logic needs about 100 mA. Cheap as a rohlík |
+| LEDs | D4 red, D5 green | printer is on, MMU supply is on |
+
+The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, about 2 mA of the 50 mA J23 can give.
+
+## Before you send it to JLC
+
+1. **J5 (CLIK-Mate 503148-1290) has no footprint in the KiCad library** and I did not find it at LCSC. Draw it from the
+   Molex drawing, or leave J5 out and use the MK3 cable with J3 and J4. I did not invent the pads, guessed pads are
+   scrap metal.
+2. Check pads and pin order of every part against its datasheet, above all **J2** (jack), **J4** (terminal), **L1** and **F1**. The footprints
+   are the closest ones from the KiCad library, not drawings of the exact part.
+3. LCSC numbers were found by web search on 2026-12-22. Not checked against a listing: C14663, C25804, C21190, C23138, C22775,
+   C4190, C2286, C72043 (all common 0603 parts) and C46641168 (F1). Stock changes daily.
+4. J3 has no LCSC number, any 1x5 2.54 mm pin header will do.
+
+## Routing notes
+
+- 24 V and its GND: at least 2 mm wide, short, from J2 through F1 and D1 to J4 and J5.
+- C2 right at pins 1 and 5 of U3. Keep the loop U3 pin 2 - D3 - C1 small, that is where the noise lives.
+- L1 away from U2. The feedback track (U3 pin 3) goes to C4, not to the inductor pad.
+- Copper under U3 pins 5 to 8, it is the heatsink.
+- C6 next to U1 pin 14, C7 next to U2 pin 5.
+- Ground plane on the bottom without cuts. One ground, no split.
+- Write pin 1 and the pin names of J1, J3 and J4 on the silkscreen. A swapped plug at 24 V is a one-time experience.

@@ -6,7 +6,7 @@ SMBJ26A,D2,D_SMB,C10216,
 "red, printer on",D4,LED_0603_1608Metric,C2286,
 "green, MMU on",D5,LED_0603_1608Metric,C72043,
 2A 30V,F1,Fuse_1812_4532Metric,C46641168,SMD1812-200-30
-BUDDY J23,J1,IDC-Header_2x05_P2.54mm_Vertical,C5665,2.54-2*5P box header
+BUDDY J23,J1,JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical,C144400,JST B10B-XH-A(LF)(SN)
 24 V DC,J2,BarrelJack_Horizontal,C381116,XKB DC-005-5A-2.0
 "MMU signals, MK3 cable",J3,PinHeader_1x05_P2.54mm_Vertical,,pin header 1x5 2.54 mm
 "MMU 24 V, MK3 cable",J4,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C474952,KF128-5.08-2P

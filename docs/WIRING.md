@@ -1,0 +1,112 @@
+# Wiring: MINI+ to MMU3
+
+**TL;DR**
+
+1. The MMU3 gets its own **24 V 2 A** power brick. The printer's supply stays as it is.
+2. **Six wires** leave the Buddy board through **J23**: reset, TX, RX, 3.3 V and GND, plus one spare.
+3. Between the printer (3.3 V) and the MMU (5 V) sits the [adapter board](../hardware/README.md). Never wire them directly.
+4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
+5. Plug and unplug only with **both** supplies off.
+
+> Not tested on real hardware yet. The pinouts come from the board files, the behaviour from a simulator.
+
+```
+ 24 V 2 A brick ──► [J2 jack]                          ┌── CLIK-Mate cable (MK4) ──► MMU3
+                       ADAPTER ── J5 ──────────────────┘
+ Buddy J23 ── 1:1 ──► [J1]     ── J3 (5 pins) + J4 (24 V) ── MK3 cable ───────────► MMU3
+                                   use one of the two, never both
+```
+
+## 1. Buddy board, J23
+
+Molex MicroClasp, one row of 10 pins, 2.0 mm. **Pin 1 is next to the USB-A port.**
+Mating parts: housing `51382-1000`, crimp terminals of the `56134` series.
+
+| J23 pin | Signal | Direction | Adapter J1 |
+|---|---|---|---|
+| **1** | RESET of the MMU (PE0) | printer → MMU | 1 |
+| 2 | PB5, spare | - | 2 (optional) |
+| **3** | TX (PB6, USART1) | printer → MMU | 3 |
+| **4** | RX (PB7, USART1) | MMU → printer | 4 |
+| 5 | EEPROM clock | **leave empty** | **leave empty** |
+| 6 | EEPROM data | **leave empty** | **leave empty** |
+| **7** | +3.3 V, 50 mA at most | from the printer | 7 |
+| 8 | the same as pin 7 | - | 8 (optional) |
+| **9** | GND | - | 9 |
+| 10 | GND | - | 10 (optional) |
+
+The cable is **1:1**: J23 pin N goes to J1 pin N. J1 on the adapter is a JST XH, 2.5 mm, 10 pins.
+Everything else about J23 is in the [I/O bible](BUDDY_IO_BIBLE.md#31-j23-free-expansion-connector).
+
+## 2. MMU3
+
+The signal connector P1 on the MMU board (5 pins, 2.54 mm) and what comes to it:
+
+| MMU P1 | Signal | Adapter J3 (MK3 cable) | Adapter J5 (MK4 cable) |
+|---|---|---|---|
+| 1 | +5 V in | 1 | 5 |
+| 2 | RX of the MMU | 2 | 1 |
+| 3 | TX of the MMU | 3 | 3 |
+| 4 | not connected on the MMU | 4 (GND) | - |
+| 5 | RESET, needs a 5 V edge | 5 | 6 |
+
+The power connector P2 (4 pins):
+
+| MMU P2 | Signal | Adapter J4 (MK3 cable) | Adapter J5 (MK4 cable) |
+|---|---|---|---|
+| 1, 2 | +24 V | 1 | 10, 12 |
+| 3, 4 | GND | 2 | 7, 9, 11 |
+
+**P1 has no GND.** The MMU gets its ground only through the 24 V cable, so the UART does not work without it.
+
+## 3. Step by step
+
+1. Switch off and unplug the printer. Open the cover of the electronics.
+2. Look at the Buddy board near J23: the place **R83** should be empty. If there is a resistor, stop, it joins TX and RX.
+3. Make the J23 cable. Beep every wire with a multimeter: 1-1, 3-3, 4-4, 7-7, 9-9, and nothing on 5 and 6.
+4. Before you connect anything, plug the 24 V brick into the adapter alone and measure:
+
+   | Where | Right | Wrong means |
+   |---|---|---|
+   | J4 pin 1 to 2 | 23 to 24 V | polarity of the brick, has to be plus in the middle |
+   | J3 pin 1 to 4 | 4.8 to 5.2 V | do not connect the MMU, it would be cooked like a guláš |
+   | J1 pin 7 to 9 | 0 V | there is a short between the two sides |
+
+5. Unplug the brick. Connect J23, then the MMU with **one** of the two cables.
+6. Plug in the brick (the MMU blinks), then switch on the printer.
+7. MMU firmware has to be **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
+8. On the printer: `Settings > Hardware > MMU` switches the MMU on. It is off after the installation, the MINI is then a plain MINI.
+
+## 4. Questions that will come up
+
+**Does the MMU need an external 24 V?** Strictly no, sensibly yes. The MINI brick has the watts (the MMU takes roughly
+5 to 15 W when moving), but the board has no spare output with 24 V and GND together: you would have to cut the cable of
+the printer. A separate brick needs no cutting and a motor glitch of the MMU does not reach the printer.
+
+**Ground loop?** Not a problem here. The two grounds meet in one wire (J23 pin 9). The current of the MMU motors returns to its
+own brick, not through the printer. A loop exists only when both bricks have the minus tied to the mains earth; at
+115200 Bd the UART does not care. If you **do** feed the MMU from the printer's supply, the adapter gets GND twice: keep the
+24 V and GND wires short and thick and leave out J23 pins 9 and 10.
+
+**The MMU3 has its own power board with 5 V. Two 5 V sources?** Fine. The +5 V input on P1 has a diode, the power board
+cannot push current back to the adapter.
+
+**What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the
+MMU off the printer reports that it does not answer; switch the MMU off in the menu and print as before.
+
+**Which cable?** Whatever lies in your drawer. The MK3 cable: 5-pin plug to J3, two power wires to J4. The MK4 cable: J5.
+
+## 5. No adapter board yet?
+
+For the first tests on the table a common 4-channel BSS138 level shifter does the job:
+
+```
+J23.7 +3V3 ─────────────► LV            HV ◄──────── +5 V of the MMU
+J23.3 TX   ─[1k]────────► LV1 <─> HV1 ─────────────► P1.2 RX
+J23.4 RX   ─[1k]────────  LV2 <─> HV2 ◄───────────── P1.3 TX
+J23.1      ─[1k]────────► LV3 <─> HV3 ─────────────► P1.5 RESET
+J23.9 GND  ─────────────► GND ─────────────────────── GND of the MMU
+24 V brick ─[fuse 2 A]──► P2.1 or P2.2, minus to P2.3 or P2.4
+```
+
+Good for a test, not for a printer that should run overnight.

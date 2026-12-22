@@ -1,0 +1,34 @@
+#!/bin/bash
+# Builds the firmware of the MINI with the MMU3 support.
+#
+# usage: build.sh [source directory]        default: ./src, cloned and patched when it does not exist
+#   RELEASE=1             part of the version string, 9.2.0+17496.MMU3.<RELEASE>
+#   STOCK=YES             the same sources without the MMU, for check_stock_identical.sh
+#   TOOLCHAIN_FILE=...    another compiler than the official one (cmake/AnyGccArmNoneEabi.cmake = the one in PATH)
+#   ESP_NIC_PREBUILT_DIR  directory with the images for the Wi-Fi module, when dl.espressif.com is not reachable
+#                         (tools/bbf_tool.py takes them out of the official .bbf)
+# The result is <source directory>/build/products/*.bbf
+set -e
+here=$(dirname "$(realpath "$0")")
+src=$(realpath -m "${1:-$here/src}")
+{ read -r url; read -r tag; read -r build_number; } < "$here/UPSTREAM"
+
+if [ ! -d "$src" ]; then
+  git clone --depth 1 --branch "$tag" "$url" "$src"
+  git -C "$src" -c user.name=build -c user.email=build@localhost am -q "$here"/patches/*.patch
+fi
+
+args=(-D "BUILD_NUMBER:STRING=$build_number")
+if [ "${STOCK:-NO}" = YES ]; then
+  preset=mini-en-cs suffix=+$build_number
+else
+  preset=mini suffix=+$build_number.MMU3.${RELEASE:-1}
+  args+=(-D HAS_MMU2:BOOL=YES)
+fi
+[ -n "$ESP_NIC_PREBUILT_DIR" ] && args+=(-D "ESP_NIC_PREBUILT_DIR:PATH=$ESP_NIC_PREBUILT_DIR")
+[ -n "$TOOLCHAIN_FILE" ] && args+=(--toolchain "$TOOLCHAIN_FILE")
+
+cd "$src"
+python3 utils/build.py --preset "$preset" --build-type release --bootloader yes --generate-bbf \
+  --version-suffix "$suffix" --version-suffix-short "$suffix" "${args[@]}"
+ls -l build/products/*.bbf

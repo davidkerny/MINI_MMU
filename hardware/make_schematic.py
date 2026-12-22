@@ -47,23 +47,26 @@ def ground(ref, pin, dx=0.0, dy=0.0):
 
 # --- Buddy board -------------------------------------------------------------------------------------------------
 s.box(12.7, 15.24, 92.71, 86.36)
-s.text('1  PRINTER: Buddy board J23, ribbon cable 2x5, 1:1', (14, 16.6), 1.8, True)
-s.place('Connector_Generic:Conn_02x05_Odd_Even', 'J1', 'BUDDY J23', 48.26, 40.64, footprint='Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical',
-        ref_at=(-1.27, -10.16), value_at=(-1.27, -7.874), LCSC='C5665', MPN='2.54-2*5P box header')
-stub('J1', 1, 'RESET_3V3', 7.62, True)
-stub('J1', 3, 'TX_3V3', 7.62, True)
+s.text('1  PRINTER: Buddy board J23, 1:1 cable, pin N to pin N', (14, 16.6), 1.8, True)
+s.place('Connector_Generic:Conn_01x10', 'J1', 'BUDDY J23', 53.34, 38.1, footprint='Connector_JST:JST_XH_B10B-XH-A_1x10_P2.50mm_Vertical',
+        ref_at=(2.54, -1.27), value_at=(2.54, 1.27), LCSC='C144400', MPN='JST B10B-XH-A(LF)(SN)')
+for pin, net in ((1, 'RESET_3V3'), (2, 'PB5'), (3, 'TX_3V3'), (4, 'RX_3V3'), (7, '+3V3_BUDDY')):
+    stub('J1', pin, net, 7.62, True)
 s.no_connect(s.pin('J1', 5), s.pin('J1', 6))
-stub('J1', 2, 'PB5')
-stub('J1', 4, 'RX_3V3')
-stub('J1', 7, '+3V3_BUDDY', 7.62, True)
-stub('J1', 8, '+3V3_BUDDY')
-ground('J1', 9, -2.54, 5.08)
-ground('J1', 10, 2.54, 5.08)
+x, y = s.pin('J1', 8)
+s.wire((x, y), (x - 2.54, y), (x - 2.54, y - 2.54))
+s.junction((x - 2.54, y - 2.54))
+x, y = s.pin('J1', 10)
+s.wire(s.pin('J1', 9), (x - 2.54, y - 2.54), (x - 2.54, y))
+s.wire((x, y), (x - 2.54, y), (x - 2.54, y + 1.27))
+s.junction((x - 2.54, y))
+s.power('GND', (x - 2.54, y + 1.27))
 s.place('Connector:TestPoint', 'TP1', 'PB5 spare', 80.01, 35.56, footprint='TestPoint:TestPoint_Pad_D2.0mm', ref_at=(2.54, -3.81), value_at=(2.54, -1.524))
 stub('TP1', 1, 'PB5', 5.08, True)
-s.text('Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\n'
+s.text('JST XH 2.5 mm here, Molex MicroClasp 51382-1000 (2.0 mm) at the Buddy end.\n'
+       'Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\n'
        'Pins 7 and 8 are one 3.3 V output, 50 mA at most. The adapter takes about 2 mA.\n'
-       'R83 on the Buddy board (between pins 3 and 4) must not be fitted.', (14, 57.15), 1.1)
+       'R83 on the Buddy board (between pins 3 and 4) must not be fitted.', (14, 58.42), 1.1)
 resistor('R1', '10k', 26.67, 74.93, 'C25804', False)
 resistor('R2', '10k', 41.91, 74.93, 'C25804', False)
 for ref, net in (('R1', 'RESET_3V3'), ('R2', 'TX_3V3')):
@@ -74,7 +77,7 @@ for ref, net in (('R1', 'RESET_3V3'), ('R2', 'TX_3V3')):
     s.wire((x, y), (x, y + 2.54))
     s.label(net, (x, y + 2.54), 0)
 s.place('Device:LED', 'D4', 'red, printer on', 76.2, 78.74, 180, footprint='LED_SMD:LED_0603_1608Metric', LCSC='C2286',
-        ref_at=(-2.54, -2.794), value_at=(-10.16, 3.302))
+        ref_at=(2.54, -2.794), value_at=(7.62, 3.302), justify='right')
 resistor('R9', '1k', 64.77, 78.74, 'C21190')
 s.wire(s.pin('R9', 2), s.pin('D4', 2))
 x, y = s.pin('R9', 1)
@@ -86,7 +89,7 @@ ground('D4', 1, 2.54, 1.27)
 s.box(95.25, 15.24, 189.23, 115.57)
 s.text('2  LEVEL SHIFTER: either side may be without power', (96.5, 16.6), 1.8, True)
 AHCT = dict(footprint='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm', LCSC='C155176', MPN='SN74AHCT125DR')
-for unit, y, source, resistor_ref, out in ((1, 30.48, 'TX_3V3', 'R3', 'MMU_RX'), (2, 50.8, 'RESET_3V3', 'R4', 'MMU_RESET')):
+for unit, y, source, resistor_ref, out in ((1, 30.48, 'TX_3V3', 'R3', 'MMU_RX'), (2, 52.07, 'RESET_3V3', 'R4', 'MMU_RESET')):
     s.place('74xx:74LS125', 'U1', '74AHCT125', 127, y, unit=unit, ref_at=(-2.54, -7.62), value_at=(-2.54, -5.334), **AHCT)
     oe, i, o = {1: (1, 2, 3), 2: (4, 5, 6)}[unit]
     stub('U1', i, source, 5.08, True)
@@ -238,7 +241,7 @@ s.power('PWR_FLAG', (222.885, RAIL))
 s.junction((162.56, RAIL), (190.5, RAIL), (198.12, RAIL), (206.375, RAIL), (214.63, RAIL), (222.885, RAIL), (231.14, RAIL))
 resistor('R8', '2k2', 246.38, RAIL, 'C4190')
 s.place('Device:LED', 'D5', 'green, MMU on', 256.54, 144.78, 90, footprint='LED_SMD:LED_0603_1608Metric', LCSC='C72043',
-        ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
+        ref_at=(2.54, -1.27), value_at=(2.54, 1.27), justify='right')
 s.wire(s.pin('R8', 2), (256.54, RAIL), s.pin('D5', 2))
 s.wire(s.pin('D5', 1), (256.54, BOTTOM))
 s.power('GND', (256.54, BOTTOM))
