@@ -1,6 +1,6 @@
 # HANDOFF
 
-_Rewritten at every stop. Last: 2026-12-22, after the release `MMU3.1` (alpha). No new `.bbf` until the list below is done._
+_Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
 
 ## State
 

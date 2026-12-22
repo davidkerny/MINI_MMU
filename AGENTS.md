@@ -34,6 +34,7 @@ board, without breaking anything the printer can do today.
 | Path | What |
 |---|---|
 | `firmware/patches/` | our changes as `git am` patches on top of the upstream tag in `firmware/UPSTREAM` |
+| `firmware/VERSION` | number of our version in work, `MMU3.<n>` |
 | `firmware/build.sh` | clone upstream, apply patches, build, pack, verify the `.bbf` |
 | `firmware/release/` | released `.bbf` files + SHA-256 |
 | `hardware/` | KiCad projects, BOM, PDFs |
@@ -66,6 +67,12 @@ not "later" (later is where knowledge goes to die).
 - Code follows upstream's `doc/contributing.md`. Commit subjects: English, imperative,
   `module: Do the thing`.
 
+## Versions
+
+- One number, one home: `firmware/VERSION`. The build, the changelog and the test report use it.
+- Every change of the firmware = patch + line in `CHANGELOG.md` under that version + push, in one commit.
+- After a release the number goes up **at once**. Two different firmwares never carry the same number.
+
 ## Firmware release checklist
 
 - [ ] patches apply cleanly on the tag in `firmware/UPSTREAM`
@@ -74,4 +81,4 @@ not "later" (later is where knowledge goes to die).
 - [ ] upstream unit tests + our tests pass
 - [ ] simulator: boot, single-material scenario with MMU off, all MMU scenarios
 - [ ] `bbf_tool.py info`: real ESP images, bootloader digest, printer type MINI
-- [ ] `CHANGELOG.md`, `HANDOFF.md`, `docs/TEST_REPORT.md` updated
+- [ ] `CHANGELOG.md`, `HANDOFF.md`, `docs/TEST_REPORT.md` updated, then `firmware/VERSION` + 1

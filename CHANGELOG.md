@@ -1,9 +1,10 @@
 # Changelog
 
 Version = Prusa version + build number + our number: `9.2.0+17496.MMU3.<n>`. The printer shows it on the home screen and in `Info`.
+The number in work is in [`firmware/VERSION`](firmware/VERSION), it goes up right after a release.
 The file and its SHA-256 are in `firmware/release/`, the sources are the patches in `firmware/patches/` of the same commit.
 
-## Next, not released yet
+## 9.2.0+17496.MMU3.2, in development, no `.bbf` yet
 
 - **Errors say what to do.** No QR codes, no "we are working on it": what happened, what to check, what to press. A crash shows what crashed and where.
 - **`MMU NOT RESPONDING` is really shown.** The original firmware throws it away and waits at 0 % forever. Plug the cable back and the print goes on by itself.

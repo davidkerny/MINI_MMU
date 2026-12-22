@@ -5,11 +5,11 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 
 <img src="docs/img/screens.png" width="492" alt="Home screen and Filament MMU menu on the Prusa MINI">
 
-> **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), the sources are further.
+> **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), `MMU3.2` with the fixes is in the works.
 
 | Piece | State |
 |---|---|
-| [Firmware 9.2.0 + MMU3](firmware/release/) | first build `MMU3.1`, works in the simulator, 12 KB of flash to spare |
+| [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1`, in development `MMU3.2`, 10 KB of flash to spare |
 | [Adapter board](hardware/) | schematic and parts list done, not routed, not built |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
 | [Wiring guide](docs/WIRING.md) | done |

@@ -1,4 +1,4 @@
-# Test report: 9.2.0+17496, state after MMU3.1
+# Test report: 9.2.0+17496.MMU3.2, in development
 
 **TL;DR:** toolchanges, unloading, error screens, tuning menu and plain single-material printing work in the simulator. Real hardware: **zero hours**.
 
