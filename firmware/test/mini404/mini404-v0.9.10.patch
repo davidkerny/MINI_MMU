@@ -239,10 +239,19 @@ index df9a26b..cc7ebe3 100644
      /* Indicates whether the USART is currently receiving a byte. */
      bool receiving;
 diff --git a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
-index 40e21f1..016293d 100644
+index 40e21f1..a7cf45a 100644
 --- a/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
 +++ b/hw/arm/prusa/stm32f407/stm32f2xx_tim.c
-@@ -176,8 +176,19 @@ static void f2xx_tim_update_ccr_timer(f2xx_tim *s, int n, uint32_t when)
+@@ -164,6 +164,8 @@ f2xx_tim_ccmr1(void *arg)
+     f2xx_tim *s = arg;
+ 	if (!s->defs.CR1.CEN)
+ 		return;
++	// The counter matches again in the next period, unless the compare register changes in the meantime
++	timer_mod(s->ccrtimer[0], qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + f2xx_tim_period(s, (uint64_t)s->defs.ARR + 1));
+ 	s->defs.SR.CC1IF |= 1;
+    if (s->defs.DIER.CC1IE)
+    {
+@@ -176,8 +178,19 @@ static void f2xx_tim_update_ccr_timer(f2xx_tim *s, int n, uint32_t when)
  {
  	// Calculate timer tick for CCR event:
  	int64_t current_time = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
@@ -264,7 +273,7 @@ index 40e21f1..016293d 100644
  }
  
  // Called if there's an update to ARR without buffering (ARPE=0)
-@@ -288,6 +299,9 @@ static void f2xx_tim_update_pwm(f2xx_tim *s, int n)
+@@ -288,6 +301,9 @@ static void f2xx_tim_update_pwm(f2xx_tim *s, int n)
  	if (!s->defs.CR1.CEN)
  		return;
  	int ratio = -1;

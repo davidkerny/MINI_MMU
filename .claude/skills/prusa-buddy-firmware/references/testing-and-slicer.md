@@ -32,6 +32,8 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
   full power on any PWM and never switched off -> MAXTEMP), the serial port asking the DMA twice for one byte (one byte in ~100
   doubled or replaced by 0, the MMU link restarted every second and the screen blamed the wiring).
 - Fix that in the UART, not in the DMA: the ADC needs every single request. One lost sample shifts all channels, the bed then reads the nozzle -> `MAXTEMP`.
+- Print stops, screen says `PRINTING`, no error: the step timer (TIM14) lost its compare event, the original simulator never matches again. Real chip: again in 65 ms.
+  Proof: write a new `CCR1` from inside the firmware (`call memcpy` in gdb, plain `set` does not reach peripherals) and the print goes on.
 - Error screen that makes no sense? Break on `ProtocolLogic::SuppressShortDropOuts`, print `r0` (reason) and the DMA buffer. Then fix the layer that lies.
 - Give the USB stick as a real FAT32 image. The virtual one (`fat:rw:dir`) fails to read the ends of some files, the printer then complains about a file that is fine.
 - More than two simulators at once on 4 cores -> false `motor driver communication error`.
