@@ -27,4 +27,5 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 - `DEVELOPMENT_ITEMS_ENABLED` defaults to YES in CMake and costs 31 KB. Official builds do not have it.
 - "Snake" in the source is the calibration sequence, not a game.
 - J23 is one row of 10 pins, 2.0 mm. Pins 5 and 6 are the EEPROM of the printer, hands off.
+- Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
 - Simulator: one at a time. On a busy computer it loses the USB stick (`USB drive or file error`) and only a restart helps, a real printer would switch the stick off and on.
