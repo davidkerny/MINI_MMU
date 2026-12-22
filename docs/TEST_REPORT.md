@@ -23,7 +23,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
 | 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
 | 3d | First layer calibration, MMU **on**, nothing loaded | loads slot 1, prints the pattern, finished. The heater test before it was skipped, the simulated bed heats too slowly |
-| 3e | `MMU Unit` switched on for the first time | asks for the place of the sensor, `YES` sets 0 mm |
+| 3e | `MMU Unit` switched on for the first time | asks for the place of the sensor, `YES` = 0, `NO` = 165 mm. Switched off and on again, it does not ask any more |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor at the gears (0 mm) | finished, no error, every load proved by a trip through the tube and back |
 | 5 | The same with the sensor on the tube (165 mm) and in the extruder (10 mm) | finished, no error. Nothing gets proved here, the sensor can't see it |
 | 5b | Sensor at the gears, the filament got **stuck in the middle of the tube**, the gears were grinding it | found out, unloaded and loaded three times, then `LOAD TO EXTR. FAILED` with what to do. Tube freed, `CONTINUE` pressed, the print went on |
@@ -41,8 +41,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
 | 9b | One toolchange from pulling out the old filament to the new one at the hotend | 38 s, the same with the sensor at the gears (with the check) and on the tube (without it) |
-| 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours | **finished, 100 %**, 21 unloads and 22 loads, not a single MMU error, everything back in the MMU at the end |
-| 10a | The same file with the sensor at the gears (0 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
+| 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours, sensor at the gears | **finished, 100 %**, 21 unloads and 22 loads, every load proved, not a single MMU error, everything back in the MMU at the end |
+| 10a | The same file with the sensor on the tube (165 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
 | 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |
@@ -59,9 +59,9 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there |
 | 20 | Memory after all that, MMU + Connect + PrusaLink | at least 3.0 KB of the stack of the print task and 20 KB of the heap never used |
 
-**Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), 24 toolchanges, sensor at 165 and 0 mm:
+**Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), over 40 toolchanges, sensor at 0 and 165 mm:
 
-- while both hold the filament, they differ by **0.9 mm at most** at the moment the idler lets go
+- while both hold the filament, they differ by **1.1 mm at most** at the moment the idler lets go
 - every toolchange ends with the tip **74 to 77 mm from the nozzle**, the slicer expects 75
 
 A simulated filament does not grind, does not bend and the tube has no play. **Watch this first on the real thing.**

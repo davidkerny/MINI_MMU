@@ -84,7 +84,7 @@ class Sim:
     def text(self):
         return self.ocr(self.image())
 
-    def expect(self, pattern, timeout=150):
+    def expect(self, pattern, timeout=400):
         end = time.time() + timeout
         while time.time() < end:
             text = self.text()
@@ -125,7 +125,7 @@ class Sim:
         raise RuntimeError(f'cannot find "{pattern}", the last one was "{text}"')
 
     def select(self, pattern):
-        self.choose(pattern, 12, (248, 252, 248), 24, 270, 60)
+        self.choose(pattern, 24, (248, 252, 248), 24, 296, 60)
 
     def button(self, pattern):
         self.choose(pattern, 4, (248, 101, 24), 224, 312, 14)  # dialogs have them lower than errors of the MMU

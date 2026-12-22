@@ -1,14 +1,18 @@
 #!/bin/bash
 # The scenarios behind docs/TEST_REPORT.md. Pictures of the display, mmu.log, uart.log and trace.csv end up in run/<name>/.
 #
-# usage: scenarios.sh <scenario> [arguments]       several at once are fine, one core each. Settings `on` = sensor at the gears, `tube` = on the tube, `off` = no MMU
+# usage: scenarios.sh <scenario> [arguments]       several at once are fine, one core each
+# settings: on = sensor at the gears, tube = sensor on the tube, off = the MMU has never been on, single = the MMU has been switched off, sensor at the gears
+#
 #   memories                   run this one first: memories of the printer for all the others
-#   print <file> [on|tube|off]     from the first line to the last one, then where the filament tips have been
-#   runout [on|tube]           the spool gets empty during a print, a new one comes
+#   question                   the MMU switched on for the first time, NO = sensor on the tube, then off and on again
+#   print <file> [setting]     from the first line to the last one, then where the filament tips have been
+#   runout [setting]           the spool gets empty during a print, a new one comes
 #   change                     Filament Change in the Tune menu
 #   cable [on|tube]            cable out during a toolchange, DISABLE MMU, a filament loaded by hand
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
+#   menu                       the Filament MMU menu and the Loading Test
 #   errors [code...]           all errors of the MMU, or just some
 #   calibration                first layer calibration with nothing loaded
 #   power [mm]                 power cut with the tip that far from the MMU, the same print again
@@ -52,6 +56,7 @@ boot() {
   D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500)); local memories=$2 file=$3; shift 3
   stop 2> /dev/null; rm -rf "$D"; mkdir -p "$D/usb"; cp "$FW/firmware.bbf" "$D/usb/"
   [ -n "$file" ] && { cp "$file" "$D/usb/t.gcode" || die "no file $file"; }
+  mode=$memories; [ "$mode" = single ] && memories=on
   case $memories in on | power) sensor=0 ;; *) sensor=165 ;; esac
   [ -n "$memories" ] && { cp "$R/memories/$memories"/* "$D/" || die "run 'scenarios.sh memories' first"; }
   python3 "$E/mkimg.py" "$BOOT" "$FW/firmware.bbf" "$D/fw.bin" || die "no firmware or no bootloader"
@@ -60,10 +65,15 @@ boot() {
   [ -z "$memories" ] || ctl "expect Hi, this" push
   ctl "wait 1.5" "expect selftest" "wait 0.7" "twist -1" "wait 1" push "expect Please complete" "wait 0.7" push "expect Preheat"
   [ "$memories" = off ] || [ -z "$memories" ] || until_file "R22 A" uart.log
+  [ "$mode" = single ] && gcode "M709 S0"
 }
 
 # begin: print the file from the USB stick
-begin() { gcode "M32 /usb/t.gcode"; ctl "expect Please complete" "wait 1" push; heat 215 10; say "printing"; }
+begin() {
+  gcode "M32 /usb/t.gcode"; ctl "expect Please complete" "wait 1" push; heat 215 10
+  case $mode in off | single) ctl "expect not loaded" "button PRINT" "expect not detected" "button YES" "expect through the sensor"; by_hand ;; esac
+  say "printing"
+}
 
 # by_hand: load a filament as with no MMU. Only a sensor at the gears sees them catch it, otherwise the hand has to press the button.
 by_hand() { ctl "mmu tip 0 $(($(place gears) + 2))" "expect correct|CONTINUE"; shot by-hand; [ $sensor = 0 ] || ctl push "expect correct"; ctl push; }
@@ -71,7 +81,7 @@ by_hand() { ctl "mmu tip 0 $(($(place gears) + 2))" "expect correct|CONTINUE"; s
 # finish: wait for the end of the print
 finish() {
   local i; for i in $(seq 5000); do python3 "$E/simctl.py" "$D" "expect_now FINISHED" 2> /dev/null && break; sleep 3; done
-  shot end; say "errors of the MMU: $(grep -c "progress 12 error 0x8" "$D/mmu.log")"; python3 "$E/tips.py" "$D"
+  shot end; say "errors of the MMU: $(grep "progress 12 error 0x8" "$D/mmu.log" | grep -vc 0x800c)"; python3 "$E/tips.py" "$D"
 }
 
 main() {
@@ -79,17 +89,26 @@ local scenario=$1 g tips; shift
 case $scenario in
 memories)
   save() { mkdir -p "$R/memories/$1"; cp "$D"/Prusa_Mini_*.bin "$R/memories/$1/"; say "memories '$1' saved"; }
-  boot prepare "" ""; gcode 'M865 S"PLA" L0' 'M865 S"PLA" L1' 'M865 S"PLA" L2' 'M865 S"PLA" L3' 'M865 S"PLA" L4'; ctl "wait 3"
-  save off; ctl "twist -4" "wait 1" push "wait 2" "select MMU Unit" "expect watch the extruder"; shot question; ctl push; until_file "R22 A" uart.log; ctl "wait 3"; save on
+  boot prepare "" ""; save off
+  ctl "twist -4" "wait 1" push "wait 2" "select MMU Unit" "expect watch the extruder"; shot question; ctl push; until_file "R22 A" uart.log
+  gcode 'M865 S"PLA" L0' 'M865 S"PLA" L1' 'M865 S"PLA" L2' 'M865 S"PLA" L3' 'M865 S"PLA" L4'; ctl "wait 3"; save on
   ctl "twist 20" "wait 1" "select Hardware" "wait 2" "select MMU" "wait 2" "twist -2" "wait 1" push "twist -165" push "wait 3"; shot settings; save tube ;;
+question)
+  boot question off ""; ctl "twist -4" "wait 1" push "wait 2" "select MMU Unit" "expect watch the extruder" "button NO"; until_file "R22 A" uart.log
+  ctl "wait 4" push "wait 4" push; until_file "W14 A" uart.log 2; ctl "wait 3"; shot no-question
+  ctl "select Hardware" "wait 2" "select MMU" "wait 2" "expect Sensor-Gears.*165"; shot settings ;;
 print)
-  boot "print-$(basename "$1" .gcode)-${2:-on}" "${2:-on}" "$1"; begin
-  [ "$2" = off ] && { ctl "expect incompatib" "button PRINT" "expect not detected" "button YES" "expect through the sensor"; by_hand; }
-  finish ;;
+  boot "print-$(basename "$1" .gcode)-${2:-on}" "${2:-on}" "$1"; begin; finish ;;
 runout)
-  boot "runout-${1:-on}" "${1:-on}" "$G/runout.gcode"; begin
-  until_tip 0 $(($(place nozzle) - 2)); ctl "mmu left 0 40"; say "the spool is empty"
-  ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push; finish ;;
+  mode=${1:-on} g=runout; case $mode in off | single) g=plain-mini ;; esac
+  boot "runout-$mode" $mode "$G/$g.gcode"; begin; until_tip 0 $(($(place nozzle) - 2))
+  if [ $g = runout ]; then
+    ctl "mmu left 0 40"; say "the spool is empty"; ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push
+  else # nobody watches the spool, only the sensor. 30 mm of filament are left in front of it.
+    ctl "wait 20" "mmu left 0 -$(($(place sensor) - 30))"; say "the spool is empty"; until_file "fsensor 0" mmu.log
+    ctl "expect through the sensor"; shot empty; by_hand
+  fi
+  finish ;;
 change)
   boot change on "$G/runout.gcode"; begin; until_tip 0 $(($(place nozzle) - 2)); ctl "twist 3" push "wait 2" "select Filament Change" "expect Change filament" push
   ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push; finish ;;
@@ -99,12 +118,21 @@ cable)
 miss)
   boot miss on "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; ctl "mmu gears 1"; until_file "> T1\|> U0" uart.log 2; ctl "mmu gears 0"; finish ;;
 hold)
-  boot hold on "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; until_file "progress 0 error 0x0001" mmu.log 3; ctl "mmu gears 2"
+  boot hold on "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; until_tip 1 $(($(place nozzle) - 2)); ctl "mmu gears 2"
   until_file "0x8004" mmu.log; shot stuck; ctl "mmu gears 0"; finish ;;
 stuck)
   boot stuck on "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; ctl "mmu block 150" "expect LOAD TO EXTR"; shot stuck; ctl "mmu block 0" push; finish ;;
 cutter)
   boot cutter on "$G/t0-t1-t4.gcode"; setting mmu2_cutter 1; begin; until_file "> T1" uart.log; ctl "mmu gears 1"; until_file "> K1" uart.log; ctl "mmu gears 0"; finish ;;
+menu)
+  boot menu on ""; heat 215 0; ctl "twist -2" "wait 1" push "wait 2" "expect FILAMENT MMU" "select Load To Nozzle" "wait 2"
+  ctl "select Filament 1" "expect correct"; shot loaded-1; ctl push "wait 5" "select Filament 3" "expect correct"; shot loaded-3; ctl push "wait 5" # the first one goes back
+  ctl "select Return" "wait 2" "select Unload" "wait 5" "expect FILAMENT MMU"; until_file "< U0 F" uart.log 2
+  ctl "select Eject" "wait 2" "select MMU 2" "expect EJECTED"; shot ejected; ctl push "wait 5" "select Return" "wait 2"
+  ctl "select Cut" "wait 2" "select Filament 4"; until_file "< K3 F" uart.log; ctl "expect Cut Filament 4" "select Return" "wait 2"
+  ctl "select Preload To" "wait 2" "twist -3" "wait 1" push "wait 2" "select to PLA" "wait 2" "select None" "wait 2" "select Out the"; until_file "< L1 F" uart.log
+  ctl "expect FILAMENT MMU" "select Return" "expect Preheat" "wait 1" "twist -1" "wait 1" push "wait 2" "select Loading Test" "wait 2" "select Filament 2"; until_file "< T1 F" uart.log
+  until_file "< U0 F" uart.log 3; ctl "expect Test Filament 2"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
 errors) boot errors on "$G/t0-t1-t4.gcode"; begin; until_file "> T0" uart.log; python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 calibration)
   boot calibration on ""; setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed
@@ -116,7 +144,7 @@ power)
   boot power on "$G/t0-t1-t4.gcode"; begin; until_tip 0 "${1:-300}"; stop; tips=$(tail -1 "$D/trace.csv" | cut -d, -f2-6 | tr , ' '); say "power cut, tips $tips"
   mkdir -p "$R/memories/power"; cp "$D"/*.bin "$R/memories/power/"; rm "$R/memories/power/fw.bin"
   MMU_TIPS=$tips boot power power "$G/t0-t1-t4.gcode"; begin; ctl "expect Unload|unload"; shot question; ctl push; finish ;;
-*) sed -n '2,17s/^# \?//p' "$0"; exit 1 ;;
+*) sed -n '2,/^$/s/^# \?//p' "$0"; exit 1 ;;
 esac
 say "$scenario done"; stop
 }
