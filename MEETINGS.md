@@ -7,6 +7,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 | # | Question | Default until answered |
 |---|---|---|
 | Q2 | Which other MMU parameters deserve a menu item? | none until the first tests on the real thing; until then `M708` from a G-code file |
+| Q3 | Filament sensor watching the gears open: what lever, what ratio, how to calibrate it? | firmware counts with it (`Sensor-Gears` = 0), mechanics later |
 
 ---
 
@@ -74,3 +75,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   old code. Schematic: LITE had no common ground with the MMU supply, fixed. -> `CHANGELOG.md`, `hardware/README.md`
 - **CEO: no races with the clock of the MMU.** The toolchange used to save one second by sending the command during the last move of the extruder. Once in
   a while it came too late. Now the filament is out first, then the MMU gets the command.
+- **SH: count on a filament sensor that watches the feeding gears open**, like the classic MMU chimney. How to build it and make it adjustable: later.
+  -> Q3, [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md) variant A, `Sensor-Gears` = 0.

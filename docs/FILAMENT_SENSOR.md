@@ -17,13 +17,19 @@
 
 ## Two ways to build it
 
-| | A: chimney | B: idler lever |
+| | A: the gears themselves, like the classic MMU chimney | B: ball or lever above the gears |
 |---|---|---|
-| How | a short printed tower on the filament inlet. Filament pushes a ball or a lever, the lever moves in front of the IR sensor, like on the MK3S | the sensor watches the idler: filament between the gears moves it by a fraction of a millimetre |
-| Proves | filament is 5 to 20 mm above the gears | filament **is between the gears** |
-| Difficulty | easy, tolerant | needs a precise lever, ratio about 1:5 |
-| `Sensor-Gears` in the menu | measured distance, 5 to 20 mm | 0 |
-| Verdict | **start here** | when A works and you want more |
+| How | the sensor watches the idler: filament between the gears opens them by a fraction of a millimetre | filament pushes a ball or a lever on its way in |
+| Proves | filament **is between the gears** | filament is 5 to 20 mm above the gears |
+| Difficulty | needs a precise lever, ratio about 1:5, and a way to calibrate it | easy, tolerant |
+| `Sensor-Gears` in the menu | **0** | measured distance, 5 to 20 mm |
+| State | **the firmware counts with it**, mechanics and calibration are still to be invented | plan B, if A does not want to behave |
+
+For whoever draws the lever of A:
+
+- Without filament the light has to pass, open gears have to block it. **The chimney of the MK3S and MK3.5 does it the other way round**, so a plain copy of
+  its lever will say "filament" when there is none.
+- Take a filament of 1.65 mm as the thinnest one that still has to switch the sensor, and give the lever a screw to set it.
 
 Somebody already fought this battle. Candidates to print and measure first, before drawing our own:
 
