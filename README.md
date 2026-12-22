@@ -1,6 +1,9 @@
 # MINI_MMU
 
-**Five filaments on a Prusa MINI+.** An MMU3 hangs off the one connector on the Buddy board that
+**Five filaments on a Prusa MINI+.** MINI owners have been begging for an MMU for years and never got one.
+Well, šmytec, its time has come.
+
+An MMU3 hangs off the one connector on the Buddy board that
 nobody ever used, and with the MMU switched off the printer prints single-material as before.
 
 <img src="docs/img/screens.png" width="492" alt="Home screen and Filament MMU menu on the Prusa MINI">
