@@ -71,6 +71,17 @@ side**; the non-plated peg hole and the "J23" label are at pin 10.
 | J3 | Ethernet RJ45 (LAN8742 PHY) |
 | J8 | display, IDC 2x7 |
 
+## 4b. Config EEPROM = NFC chip (ST25DV64K)
+
+- 8192 B. The configuration of the printer lives from **0x0500** up, never write there from outside. 0x0000 to 0x04FF is open for NFC and unused on the MINI.
+- `Factory reset` fills all 8192 B with 0xFF (old 4.4.x wiped only the first 2 KB). Anything a foreign firmware (e.g. Prusa Arcade) stores there is gone.
+- It is a **tag, not a reader**. It cannot read OpenPrintTag spools; an external reader can set the filament of a slot by `M865`.
+
+## 4c. Old secrets
+
+- The board used to be called A3IDES, useful when searching the history of the firmware.
+- J23 was used by the production test: `?uart` checked a TX-RX loop on USART1, `?gpup` the GPIO, `!i2c` the bus. Removed in 4.4.0-beta2.
+
 ## 5. MMU board MM-control rev 0.3 (MMU2S / MMU3 electronics)
 
 ATmega32U4 (U4), 3x TMC2130, 2x 74HC595. **No 5 V regulator on the board**: logic 5 V

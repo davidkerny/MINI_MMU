@@ -16,20 +16,24 @@
 - Text fitting of translated/English texts into layouts:
   `tests/unit/lang/text_fit` (`mini_display_tests.cpp`, `large_display_tests.cpp`).
 
+- `lib/Marlin/MMU2` tests compare every UART message in both directions. After changing the code **rebuild both variants** before claiming they pass
+  (`ninja Marlin_MMU2_tests Marlin_MMU2_Bowden_tests`), a stale binary passes happily.
+
 ## 2. MINI404 simulator (VintagePC fork of QEMU)
 
-- Dependency `mini404` 0.9.10 from bootstrap: `.dependencies/mini404-*/qemu-system-buddy`.
-- Wrapper: `python utils/simulator [BUILD_DIR] --printer MINI|MK4|XL`
-  `--buddy-extra-opt/-X <one qemu token>` repeated for extra QEMU options; it adds
-  machine, kernel, icount, USB CDC console, optional script console, USB stick
-  (`fat:rw:` dir), xflash/EEPROM images, port-forward for HTTP.
-- Expose a free UART to the host, e.g. MINI USART1 (chardev id `stm32uart0`, numbering
-  is zero-based: USART1 = 0) as a pty:
-  `-X -chardev -X pty,id=stm32uart0` and attach a protocol emulator to the pty.
-- MINI404's built-in MMU bridge exists only for the MK4/Core One machine models; for
-  MINI use an MMU3 protocol emulator (115200 8N1, MMU3 request/response frames as in
-  `lib/Prusa-Firmware-MMU/src/modules/protocol.*`).
-- Verify the exact chardev ids / pty paths against the MINI404 version in use.
+The working setup with a **real MMU3 firmware compiled for a PC** on the other end of the UART is in MINI_MMU, `firmware/test/` (README there).
+`simctl.py` turns the knob, takes screenshots, waits for a text, pulls filament, mutes the cable. Use it instead of writing another one.
+
+- MINI404's own MMU exists only for the MK4 and Core One machines. USART1 of the MINI is the chardev `stm32uart0`.
+- 0.9.10 needs patches for the MINI: ADC factory calibration (division by zero), TMC2209 answering too fast, heaters driven by hardware PWM (they went to
+  full power on any PWM and never switched off -> MAXTEMP).
+- Give the USB stick as a real FAT32 image. The virtual one (`fat:rw:dir`) fails to read the ends of some files, the printer then complains about a file that is fine.
+- More than two simulators at once on 4 cores -> false `motor driver communication error`.
+- `twist -1` = next item, `twist 1` = previous one. A screenshot during a redraw is black, take another one.
+- Debugging: start with `-gdb tcp::PORT`, then `gdb-multiarch` with **the same ELF the simulator runs**. A new build during the run makes the symbols lie.
+  A printer that hangs: `bt` of the marlin task shows it in seconds. A crash: pull `dump.bin` out of the xflash image and read the registers of the task.
+- Test the unhappy paths: cable out (also in the middle of a command), noise on the line, empty slot, filament left loaded, every button of every error screen,
+  the MMU disabled during a print. That is where all the serious bugs were.
 
 ## 3. Regression rules (what "nothing may break" means in practice)
 

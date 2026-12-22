@@ -5,9 +5,8 @@ description: Know-how and tools for Prusa Buddy firmware (github.com/prusa3d/Pru
 
 # Prusa Buddy firmware
 
-Practical knowledge gathered while preparing MMU3 support for the Prusa MINI
-(Buddy FW v9.1.0, Dec 2026). Facts tied to a version say so; re-check them with grep
-when the user is on a different tag.
+Practical knowledge from putting an MMU3 on the Prusa MINI (github.com/davidkerny/MINI_MMU, firmware 9.1.0 and 9.2.0, Dec 2026).
+Facts tied to a version say so; re-check them with grep when the user is on a different tag.
 
 ## Ground rules
 
@@ -72,10 +71,10 @@ Everything else - presets, switches, known errors, the ESP SDK stub - is in
 
 ## MINI hardware in one breath
 
-STM32F407VGT6; USART2 = TMC, USART6 = ESP, **USART1 free on J23**. J23 (Molex
-MicroClasp 55932-1010, 2.0 mm, pin 1 next to USB-A): 1 PE0, 2 PB5, 3 PB6 TX, 4 PB7 RX,
-5/6 PB8/PB9 = config-EEPROM I2C (never use), 7/8 +3.3 V via ferrite, 9/10 GND.
-Details, power input, MMU board pinout: `references/mini-hardware.md`.
+STM32F407VGT6; USART2 = TMC, USART6 = ESP, **USART1 free on J23**. J23 (Molex MicroClasp 55932-1010, **one row**, 2.0 mm, pin 1 next to USB-A):
+1 PE0, 2 PB5, 3 PB6 TX, 4 PB7 RX, 5/6 PB8/PB9 = config-EEPROM I2C (never use), 7/8 +3.3 V via ferrite, 9/10 GND.
+The published schematic is rev 1.0.0 only, real boards carry higher numbers: measure pins 1 to 4 (MCU legs 97, 91, 92, 93) before wiring.
+Details: `references/mini-hardware.md`, everything else about the board: `docs/BUDDY_IO_BIBLE.md` in MINI_MMU.
 
 ## References - read when the task needs them
 
@@ -84,8 +83,8 @@ Details, power input, MMU board pinout: `references/mini-hardware.md`.
 | `references/build-in-container.md` | building, toolchain problems, CMake switches, build errors |
 | `references/flash-budget.md` | anything about flash size: numbers, method, savings catalogue, what does not help |
 | `references/mini-hardware.md` | Buddy/MINI pinouts, connectors, power, MMU board (MM-control) pinout |
-| `references/mmu-integration.md` | MMU code structure, porting the MMU to another board, MINI MMU plan and wiring |
-| `references/testing-and-slicer.md` | unit tests, MINI404 simulator, regression rules, PrusaSlicer MMU profile keys |
+| `references/mmu-integration.md` | MMU code structure, porting the MMU to another board, how the MINI port works, MMU behaviour nobody documents |
+| `references/testing-and-slicer.md` | unit tests, running MINI404 with an MMU, debugging it with gdb, regression rules, PrusaSlicer MMU profile keys |
 
 ## Scripts
 

@@ -6,7 +6,7 @@ Code facts are from tag v9.1.0. Re-check with grep before relying on line-level 
 1. How MMU support is switched on
 2. Where the code lives
 3. Things hard-wired to xBuddy / large display
-4. MINI port plan (prepared, not implemented yet)
+4. The MINI port (done) and undocumented behaviour of the MMU
 5. Wiring summary for MINI
 
 ## 1. Feature options (`ProjectOptions.cmake`)
@@ -57,24 +57,24 @@ Reset sequence (`src/mmu2/mmu2_power.cpp`, over-UART variant): activate ext rese
 - `mmu2_mk4.cpp` uses `spool_join` unconditionally - guard it with `HAS_SPOOL_JOIN()`
   when spool join is turned off.
 
-## 4. MINI port plan (status: prepared, waiting for the user's go)
+## 4. The MINI port (done, simulator only so far)
 
-Goal: MINI + MMU3, single-material behaviour unchanged, nothing that works may break.
+Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHAS_MMU2=YES`; costs about 44 KB, over 20 KB of it saved elsewhere (`flash-budget.md`).
 
-- New build: preset `mini_release_boot` + `-DHAS_MMU2=YES` (+ chosen flash cuts in own
-  options). The stock MINI build must stay byte-identical (compare symbol tables / size).
-- `HAS_MMU2_OVER_UART` for BUDDY: `UART_MMU = USART1` (PB6/PB7), MSP + DMA2 Stream2 Ch4
-  already exist.
-- `ext_reset` = PE0 push-pull, idle HIGH; no power switch (MMU has its own 24 V):
-  `power_on()` = reset pulse, `power_off()` = stop talking.
-- No tool mapping / spool join / MMU FW update on MINI (saves ~20 KB); flash MMU FW
-  3.0.4 via the MMU's USB + PrusaSlicer.
-- MMU disabled by default in the config store -> unchanged single-material behaviour.
-- `mmu2_config.h` MINI block; start values from `include/marlin/Configuration_MINI_adv.h`
-  (FILAMENT_CHANGE_FAST_LOAD 320, SLOW_LOAD 40, UNLOAD 400 mm), tune on hardware.
-- MINI+ filament sensor (PB4) acts as the printer-side sensor for the MMU.
-- Flash: see `flash-budget.md` (MMU ~40-47 KB; with dev items off MINI has ~33 KB free).
-- Deliverables: .bbf, wiring doc (Czech, TL;DR), PrusaSlicer bundle "MINI+ MMU3".
+**Bowden toolchange.** MMU printers expect the filament sensor behind the extruder gears and a short way to the nozzle. The MINI has it the other way round.
+- Load: the MMU pushes `sensor-to-gears + 20 mm` past the sensor (register Extra_Load_Distance, 8 bits), then the extruder feeds the tube.
+  The tip ends 75 mm from the nozzle, exactly where an MK3.5 leaves it, so the slicer profile does not know about the tube.
+- Unload: always retract the whole way **from the nozzle** plus 30 mm. Nothing tells whether the filament has been parked by the G-code.
+- The MMU starts pulling only when the sensor turns off (4 s timeout), but here only the MMU can pull the filament out of the sensor. The printer reports
+  "off" as soon as the extruder has let go, and the truth again if the MMU pulls in vain (its pulley position is register 0x1A).
+
+**Things about the MMU that nobody documents**
+- MMU3 firmware has to be exactly the version the printer expects (3.0.4).
+- Only registers 0x17 to 0x19 (StallGuard thresholds) and 0x22 (Bowden length) survive a restart of the MMU. Set the others from the G-code by `M708`.
+- Upstream drops `MMU_NOT_RESPONDING`: with a silent MMU the printer waits at 0 % forever. The same after `DISABLE MMU` on an error screen.
+  `manage_response()` never returns when the state is `Stopped`.
+- After `Reset` the state goes through `Bootloader` for about 10 s before the MMU gets connected.
+- Printing with the MMU on a W240H320 display: no tool mapping, no spool join, error screens need their own layout (24 characters x 9 lines).
 
 ## 5. Wiring summary for MINI
 

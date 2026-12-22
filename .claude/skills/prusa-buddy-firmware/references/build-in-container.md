@@ -95,6 +95,9 @@ cd ../build-mini && ninja -j$(nproc) firmware
 | MK3.5 with `-DHAS_MMU2=NO`: `'unload_ptfe' is not a member of 'PhasesColdPull'` in `src/marlin_stubs/M1702.cpp` | upstream: PTFE phases exist only with toolchanger/MMU, `unload_ptfe()`/`load_ptfe()` are unguarded. For a measurement wrap them in `#if HAS_TOOLCHANGER() \|\| HAS_MMU2()` and revert afterwards (`git checkout -- <file>`). MINI has no cold pull, so it is unaffected. |
 | ESP build step fails, SDK missing | real SDK via bootstrap, or `scripts/esp_stub.sh` for size measurement only |
 
+- Firmware 9.2 with our patches needs no `--defsym` and no ESP SDK: `-DESP_NIC_PREBUILT_DIR=<dir>` takes the images cut out of the official `.bbf`
+  (`tools/bbf_tool.py` in MINI_MMU). `utils/build.py` has no `--generate-bbf` any more, the `.bbf` is always built.
+
 ## 6. Hygiene after measurement builds
 
 - `scripts/esp_stub.sh remove <repo>` - a firmware built with the stub carries zeroed
