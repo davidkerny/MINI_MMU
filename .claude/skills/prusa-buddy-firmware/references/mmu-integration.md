@@ -68,6 +68,10 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - The MMU starts pulling only when the sensor turns off (4 s timeout), but here only the MMU can pull the filament out of the sensor. The printer reports
   "off" as soon as the extruder has let go, and the truth again if the MMU pulls in vain (its pulley position is register 0x1A).
 
+- Sensor watching the gears themselves (distance 0, like the MK3S chimney): no lie needed, the sensor turns off when the gears let go. A load is proved
+  by pulling the filament 15 mm back and returning it (`TryLoad()`, upstream the way of the MK3.5, printers with a loadcell watch the E stall instead).
+- The MINI reads **blocked light = filament**, the MK3S and MK3.5 the other way round. Mind it when borrowing their mechanics.
+
 - **Never tell the MMU "released" unless the extruder has really turned.** The planner silently drops moves when the hotend is cold (`tooColdToExtrude`) and
   when the print is being aborted (`planner.draining()`). After an abort forget the active slot, the tip is somewhere in the tube.
 - `extruder` (the active slot) is lost by a restart of the printer, the MMU remembers its own in the EEPROM. Sensor on + no known slot = unload first.
@@ -75,6 +79,8 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - After `RETRY` the MMU waits just 4 s for the sensor to turn off, unloading a Bowden tube takes longer -> unload before sending the button.
 
 **Things about the MMU that nobody documents**
+- With the MMU on, only FINDA watches for a runout. A flickering extruder sensor does not stop the print.
+- A single move after `planner_abort_queued_moves()` starts 200 ms late (`BLOCK_DELAY_FOR_1ST_MOVE`), the MMU pushes in the meantime. `planner.start_moving()` skips the wait.
 - A busy MMU rejects commands (`U0 R`). Ask `Q0` what it is doing, do not repeat the command in a loop.
 - `marlin_server::enqueue_gcode()` ends with a red screen when the queue is full. From inside of a running G-code use `inject()`.
 - MMU3 firmware has to be exactly the version the printer expects (3.0.4).

@@ -20,6 +20,7 @@
   a stale binary passes happily.
 - The upstream `IOSim` tests only replay answers of the MMU. What the printer **sends** is not compared, those checks are commented out.
   Test the order of extruder moves, commands and sensor states with the model of the MMU in `mmu2_fake_mmu_test.cpp` (MINI_MMU patch 0013).
+- Catch2 runs the tests in a random order. Try a few hundred seeds (`--rng-seed`); a mock which leaves its hooks behind crashes only in some of them.
 - Prove a new test: compile the old source next to it (`ninja -t commands`, replace the path) and see the test fail.
 
 ## 2. MINI404 simulator (VintagePC fork of QEMU)
@@ -34,6 +35,8 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 - Fix that in the UART, not in the DMA: the ADC needs every single request. One lost sample shifts all channels, the bed then reads the nozzle -> `MAXTEMP`.
 - Print stops, screen says `PRINTING`, no error: the step timer (TIM14) lost its compare event, the original simulator never matches again. Real chip: again in 65 ms.
   Proof: write a new `CCR1` from inside the firmware (`call memcpy` in gdb, plain `set` does not reach peripherals) and the print goes on.
+- **Do not judge speed and pulling from it.** The CPU and the main loop of QEMU share one lock, step interrupts come late: the extruder does 10 to 17 mm/s
+  instead of 20 while the MMU is feeding. Logic and order of the steps are right.
 - Error screen that makes no sense? Break on `ProtocolLogic::SuppressShortDropOuts`, print `r0` (reason) and the DMA buffer. Then fix the layer that lies.
 - Give the USB stick as a real FAT32 image. The virtual one (`fat:rw:dir`) fails to read the ends of some files, the printer then complains about a file that is fine.
 - More than two simulators at once on 4 cores -> false `motor driver communication error`.

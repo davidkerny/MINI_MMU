@@ -66,6 +66,9 @@ A plain microswitch works as well: switch between signal and GND, **closed witho
 2. `Front PTFE Length`: length of the tube from the MMU to the **sensor**.
 3. `Gears-Nozzle` stays as it is, the tube to the hotend has not moved.
 
+**With 0 the printer proves every load:** it pulls the filament 15 mm back and returns it. When the gears have missed it, the sensor lets go, the printer
+unloads and tries again by itself. When the gears do not let go during unloading, the MMU does not pull.
+
 How to measure number 1: switch the motors off, push the filament in by hand until the sensor in the `Info` menu changes, mark it at the edge of the extruder, push on until it
 stops at the gears. The difference is your number.
 

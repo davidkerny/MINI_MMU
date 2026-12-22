@@ -14,6 +14,8 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - The MMU never pulls a filament which the extruder still holds: after an aborted print, with a cold nozzle, after `RETRY`.
 - A command sent to a busy MMU waits for its turn, errors of the running one are shown. The original firmware repeats it in a loop.
 - The MMU gets the command after the extruder lets go of the filament, not during the last move. No more race with its 4 s limit.
+- **Filament sensor right at the extruder gears** (`Sensor-Gears` = 0): every load is proved by a short pull back, a missed one is repeated.
+- The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
 - MMU settings are greyed out while the MMU is off, they used to disappear silently.
 - `Device Hash In QR` left the menu, there is no QR code for it any more.
 
