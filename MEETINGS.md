@@ -6,7 +6,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 
 | # | Question | Default until answered |
 |---|---|---|
-| Q1 | Are there green menu items on a MINI with official firmware? | no |
+| Q2 | Which other MMU parameters deserve a menu item? | none until the first tests on the real thing; until then `M708` from a G-code file |
 
 ---
 
@@ -32,3 +32,22 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: patches, not a fork.** The repository stays small and upstream updates stay a rebase.
 - **CEO: ESP Wi-Fi images are taken from Prusa's official 9.2.0 `.bbf`**: the ESP source did not
   change, so there is no point in building our own and hoping.
+- **SH: mind the tokens**, spread the work over the usage windows, no agents arguing with each other
+  -> `SWARM.md`, rule 6.
+- **CEO: the Bowden tube is hidden inside the toolchange.** The MINI has its filament sensor in front
+  of the extruder and a long tube behind it, MMU printers have it the other way round. The firmware
+  hands the filament over at the same positions as an MK3.5, so the slicer profile stays standard.
+- **CEO: the MMU gets told a white lie.** It refuses to pull until the filament sensor turns off (4 s
+  timeout), but on a MINI only the MMU itself can pull the filament out of that sensor. The firmware
+  therefore reports "off" once the extruder has let go, and the truth again after a limited length.
+
+## 2026-12-22
+
+- **SH: Q1 answered: no green menu items on a MINI with official firmware.** The numbers agree: the
+  official 9.2.0 image is 872 436 B, a build with those development items is far bigger.
+- **SH: count on a few more MMU tuning items in the menu besides StallGuard, to be determined later.**
+  First test how it behaves, then decide what earns a place in the precious flash.
+- **CEO: consequences.** Tuning items are one table (`src/mmu2/mmu2_tuning.hpp`), one line per item.
+  The release keeps a flash reserve for them. During the tests any MMU register can be changed without
+  a new firmware by `M708 A<register> X<value>`; the MMU itself remembers only 0x17 to 0x19 and 0x22,
+  the rest is gone after its restart.

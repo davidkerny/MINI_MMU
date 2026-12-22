@@ -21,13 +21,17 @@ back. No worker edits a file somebody else owns; no worker pushes.
 3. The coordinator verifies numbers and pinouts against the source before they land in `docs/`.
 4. The Inspector is a fresh agent. An author reviewing himself finds only typos.
 5. Long builds run in the background; nobody sits and stares at `ninja`.
+6. **Token budget** (SH, 2026-12-21: "tokeny to žere solidně"): agents only for work that is truly
+   separate; routine jobs (extraction, tables, formatting) go to a cheaper model; no debates between
+   agents, exactly one independent review of the firmware and one of the schematic. Work is ordered by
+   value, so a usage window that ends early always leaves the most important thing pushed.
 
 ## Board
 
 | Work | Who | State |
 |---|---|---|
 | Firmware port, StallGuard menu, flash diet | CEO | running |
-| Buddy I/O bible | Archivist | queued |
+| Buddy I/O bible | Archivist | written, checked by the CEO |
 | Adapter schematic + BOM | CEO | queued |
 | Independent firmware review | Inspector | waits for the port |
 | Independent schematic review | Inspector | waits for the schematic |
