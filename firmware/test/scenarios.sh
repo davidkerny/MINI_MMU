@@ -16,6 +16,8 @@
 #   names [setting]            a file with Czech letters in its name
 #   czech [code...]            the menu switched to Czech, then all errors of the MMU, or just some
 #   errors [code...]           all errors of the MMU, or just some
+#   network                    PrusaLink and our stand-in for Prusa Connect: files, a print, pause, an error of the MMU solved from there
+#   crash [czech]              an instruction that does not exist, a mistake the firmware finds in itself, a broken thermistor
 #   calibration                first layer calibration with nothing loaded
 #   sensor [setting]           filament sensor calibration, the extruder pulls the filament in when the sensor watches its gears
 #   power [mm]                 power cut with the tip that far from the MMU, the same print again
@@ -28,7 +30,7 @@ FW=${FW:-$here/../src/build/mini-en-cs_release_boot} BOOT=${BOOT:-$(ls "$here"/.
 say() { echo "$(date +%T) $*"; }
 die() { say "FAILED: $*, see failed.png"; python3 "$E/simctl.py" "$D" "shot $D/failed.png"; stop; exit 1; }
 ctl() { python3 "$E/simctl.py" "$D" "$@" || die "$1"; }
-stop() { pkill -f -- "-gdb tcp::$port " ; sleep 0.5; }
+stop() { pkill -f -- "-gdb tcp::$port "; pkill -f "fake_connect.py $((port + 1000)) "; sleep 0.5; }
 shot() { ctl "shot $D/$1.png"; say "picture $1.png"; }
 heat() { ctl "wait ${2:-0}" "thermistor::Set(60)" "wait 1" "thermistor::Set(130)" "wait 1" "thermistor::Set($1)"; }
 # until_file <pattern> <file> [count]
@@ -59,17 +61,28 @@ boot() {
   D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500)); local memories=$2 file=$3; shift 3
   stop 2> /dev/null; rm -rf "$D"; mkdir -p "$D/usb"; cp "$FW/firmware.bbf" "$D/usb/"
   [ -n "$file" ] && { cp "$file" "$D/usb/${NAME:-t}.gcode" || die "no file $file"; }
+  local network=""; if [ "$scenario" = network ]; then
+    printf '[service::connect]\r\nhostname = 10.0.2.2\r\nport = %s\r\ntls = false\r\ntoken = 12345678901234567890\r\n' $((port + 1000)) > "$D/usb/prusa_printer_settings.ini"
+    setsid python3 "$here/net/fake_connect.py" $((port + 1000)) "$D" > "$D/connect.err" 2>&1 &
+    network="-netdev user,id=mini-eth,hostfwd=tcp:127.0.0.1:$((port + 2000))-:80 -global stm32f4xx-ethernet.connected=true"
+  fi
   mode=$memories; [ "$mode" = single ] && memories=on
   case $memories in on | power) sensor=0 ;; *) sensor=165 ;; esac
   [ -n "$memories" ] && { cp "$R/memories/$memories"/* "$D/" || die "run 'scenarios.sh memories' first"; }
   python3 "$E/mkimg.py" "$BOOT" "$FW/firmware.bbf" "$D/fw.bin" || die "no firmware or no bootloader"
-  SIM_ARGS="-gdb tcp::$port " setsid "$E/simrun.sh" "$D" fw.bin 20000 --sensor-to-gears $sensor "$@" > /dev/null 2>&1 &
+  SIM_ARGS="-gdb tcp::$port $network" setsid "$E/simrun.sh" "$D" fw.bin 20000 --sensor-to-gears $sensor "$@" > /dev/null 2>&1 &
   sleep 5; [ -n "$memories" ] || ctl "expect SELECT LANGUAGE" "select English" "expect Hi, this" push "wait 2" "select Done" "expect No network" "button OK"
   [ -z "$memories" ] || ctl "expect Hi, this" push
   ctl "wait 1.5" "expect selftest" "wait 0.7" "twist -1" "wait 1" push "expect Please complete" "wait 0.7" push "expect Preheat"
   [ "$memories" = off ] || [ -z "$memories" ] || until_file "R22 A" uart.log
   [ "$mode" = single ] && gcode "M709 S0"
 }
+
+# speak_czech: switch the language in the menu
+speak_czech() { ctl "twist -4" "wait 1" push "wait 2" "select Language" "wait 2" "select Language" "wait 2" "select tina" "wait 3"; }
+
+# jump <gdb command>...: break something in the task of Marlin
+jump() { local a=() c; for c in "$@"; do a+=(-ex "$c"); done; debug -ex "tbreak *'manage_inactivity()'" -ex c "${a[@]}" > "$D/gdb.log"; }
 
 # begin: print the file from the USB stick
 begin() {
@@ -154,11 +167,29 @@ menu)
   until_file "< U0 F" uart.log 3; ctl "expect Test Filament 1"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
 names) NAME="Držák žárovky, šňůra" boot names "${1:-on}" "$G/t0-t1-t4.gcode"; ctl "twist 20" "wait 1" push "wait 3"; shot files; ctl push "wait 5"; shot preview ;;
 czech)
-  chosen() { ctl "twist -4" "wait 1" push "wait 2" "select Language" "wait 2" "select Language" "wait 2" "select tina" "wait 3"; }
-  boot czech-menu off ""; chosen; shot time; ctl "twist 20" "wait 1" push "wait 2"; ctl "select MMU jednotka" "expect Hl.d. senzor"; shot question; ctl push; until_file "R22 A" uart.log
+  boot czech-menu off ""; speak_czech; shot time; ctl "twist 20" "wait 1" push "wait 2"; ctl "select MMU jednotka" "expect Hl.d. senzor"; shot question; ctl push; until_file "R22 A" uart.log
   ctl "wait 3"; shot menu; ctl "select Hardware" "wait 2" "select MMU" "wait 2"; shot settings; stop
-  boot czech on "$G/t0-t1-t4.gcode"; chosen; gcode "M32 /usb/t.gcode"; ctl "expect kalibrac" "wait 1" push; heat 215 10; until_file "> T0" uart.log; ctl "wait 2"; shot loading
+  boot czech on "$G/t0-t1-t4.gcode"; speak_czech; gcode "M32 /usb/t.gcode"; ctl "expect kalibrac" "wait 1" push; heat 215 10; until_file "> T0" uart.log; ctl "wait 2"; shot loading
   python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
+network)
+  connect() { echo "{\"command\": $1}" >> "$D/connect.cmd"; }
+  answer() { connect '"DIALOG_ACTION", "kwargs": {"dialog_id": '"$(grep -o '"dialog_id":[0-9]*' "$D/connect.log" | tail -1 | cut -d: -f2)"', "button": "'"$1"'"}'; }
+  state() { until_file "\"state\":\"$1\"" connect.log $(($(grep -c "\"state\":\"$1\"" "$D/connect.log") + 1)); say "Prusa Connect sees $1"; }
+  link() { local path=$1; shift; echo "PrusaLink $path $(curl -s -m 60 --digest -u "maker:$password" -o "$D/link.out" -w "%{http_code} %{size_download} B" "$@" "http://127.0.0.1:$((port + 2000))$path")"; }
+  boot network on "$G/t0-t1-t4.gcode"
+  ctl "twist -4" "wait 1" push "wait 2" "select Network" "wait 2" "select Prusa Connect" "wait 2" "select Load" "wait 3"; shot loaded; ctl push "wait 2" "select Enabled"; until_file '"event":"INFO"' connect.log; shot connect; password=$(grep -o '"api_key":"[^"]*' "$D/connect.log" | head -1 | cut -d'"' -f4)
+  link /api/version -u maker:wrong
+  for path in / /api/version /api/v1/info /api/v1/status /api/v1/storage /api/v1/job; do link $path; done
+  seq -f "G1 X%.0f E.1 ; something to upload" 9000 > "$D/part.gcode"; link /api/v1/files/usb/part.gcode -T "$D/part.gcode"; link "/usb/PART~1.GCO"; cmp "$D/part.gcode" "$D/link.out" && say "the uploaded file came back the same"
+  connect '"START_PRINT", "kwargs": {"path": "/usb/T~1.GCO"}'; state ATTENTION; answer Ignore; heat 215 10; until_file "> T0" uart.log
+  connect '"PAUSE_PRINT"'; state PAUSED; ctl "mmu tip 1 -1000"; connect '"RESUME_PRINT"'; state PRINTING; state ATTENTION; shot error; ctl "mmu tip 1 20"; answer Retry; state PRINTING; finish; state FINISHED
+  link "/api/v1/files/usb/PART~1.GCO" -X DELETE; link "/usb/PART~1.GCO" ;; # busy for a while after the upload
+crash)
+  restart() { debug -ex "set \$pc = (long)&'sys_reset()'" > "$D/gdb.log"; ctl "wait 20"; }
+  boot "crash${1:+-$1}" off ""; [ -z "$1" ] || speak_czech
+  jump "set {short}0x1000ff80 = 0xde00" 'set $pc = 0x1000ff80'; ctl "expect at 0x"; shot instruction; restart
+  jump 'set {char[24]}0x1000ff80 = "Something is wrong"' 'set {char[24]}0x1000ffa0 = "file.cpp"' 'set $r0 = 0x1000ff80' 'set $r1 = 0x1000ffa0' 'set $r2 = 123' "set \$pc = (long)&'_bsod(char const*, char const*, int, ...)'"
+  ctl "expect file.cpp"; shot mistake; restart; ctl "thermistor::Set(330)" "expect MAXTEMP"; shot thermistor ;;
 errors) boot errors on "$G/t0-t1-t4.gcode"; begin; until_file "> T0" uart.log; python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 calibration)
   boot calibration on ""; setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed

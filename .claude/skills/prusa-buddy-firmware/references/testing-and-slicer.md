@@ -49,6 +49,9 @@ The working setup with a **real MMU3 firmware compiled for a PC** on the other e
 - `twist -1` = next item, `twist 1` = previous one. A screenshot during a redraw is black, take another one.
 - Debugging: start with `-gdb tcp::PORT`, then `gdb-multiarch` with **the same ELF the simulator runs**. A new build during the run makes the symbols lie.
   A printer that hangs: `bt` of the marlin task shows it in seconds. A crash: pull `dump.bin` out of the xflash image and read the registers of the task.
+- Crash on purpose (`scenarios.sh crash`): stop the marlin task in `manage_inactivity()`, set `$pc` to a word `0xde00` in the CCM RAM, or to `_bsod()` with `r0`-`r2` = text, file, line.
+  The knob does not leave the crash screen, `$pc` = `sys_reset()` does. Wrong temperature: `thermistor::Set(330)`; a low one matters only with the heater on.
+- The password of PrusaLink (user `maker`) is the `api_key` which the printer sends to Connect in its first `INFO`.
 - Settings live in RAM as one struct: `ptype /o config_store_ns::CurrentStore` gives the offsets, a unique value finds the base. That way a test can switch
   an option on or mark a selftest as passed (the simulated bed heats too slowly for the real one).
 - An item equal to its default is not stored at all -> a new default changes the setting of everybody who has never touched it. When that hurts, make the default
