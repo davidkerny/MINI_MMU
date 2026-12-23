@@ -41,7 +41,7 @@ until_file() { local i n; for i in $(seq 1500); do n=$(grep -cs -- "$1" "$D/$2")
 until_tip() { local i; for i in $(seq 1500); do tail -1 "$D/trace.csv" | awk -F, -v c=$(($1 + 2)) -v mm="$2" '{exit !($c > mm)}' && return; sleep 0.2; done; die "the filament has not got to $2 mm"; }
 # place <nozzle|gears|sensor>: its distance from the start of the path [mm]
 place() { sed -n "s/.*$1 at \([0-9]*\).*/\1/p" "$D/mmu.log"; }
-debug() { timeout 60 gdb-multiarch -q -batch -ex "set confirm off" -ex "target remote :$port" "$@" -ex detach "$FW/firmware" 2>&1; }
+debug() { timeout 60 gdb-multiarch -q -batch -ex "set confirm off" -ex "set language c++" -ex "target remote :$port" "$@" -ex detach "$FW/firmware" 2>&1; }
 
 # gcode <line>...: put them into the queue, right in the task of Marlin
 gcode() {
@@ -62,7 +62,7 @@ setting() {
 boot() {
   D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500)); local memories=$2 file=$3; shift 3
   stop 2> /dev/null; rm -rf "$D"; mkdir -p "$D/usb"; cp "$FW/firmware.bbf" "$D/usb/"
-  [ -n "$file" ] && { cp "$file" "$D/usb/${NAME:-t}.gcode" || die "no file $file"; }
+  t=${NAME:-t}.${file##*.}; [ -n "$file" ] && { cp "$file" "$D/usb/$t" || die "no file $file"; }
   local network=""; if [ "$scenario" = network ] || [ "$scenario" = abort ]; then
     printf '[service::connect]\r\nhostname = 10.0.2.2\r\nport = %s\r\ntls = false\r\ntoken = 12345678901234567890\r\n' $((port + 1000)) > "$D/usb/prusa_printer_settings.ini"
     setsid python3 "$here/net/fake_connect.py" $((port + 1000)) "$D" > "$D/connect.err" 2>&1 &
@@ -103,8 +103,8 @@ jump() { local a=() c; for c in "$@"; do a+=(-ex "$c"); done; debug -ex "tbreak 
 # begin: print the file from the USB stick
 begin() {
   local first=215; case $mode in off | single) first=250 ;; esac # for a load with nothing known about the previous filament
-  gcode "M32 /usb/t.gcode"; ctl "expect Please complete" "wait 1" push; heat $first 10
-  if [ $first = 250 ] && grep -q "^G1.* E" "$D/usb/t.gcode"; then
+  gcode "M32 /usb/$t"; ctl "expect Please complete" "wait 1" push; heat $first 10
+  if [ $first = 250 ] && grep -q "^G1.* E" "$D/usb/$t"; then
     ctl "expect not loaded" "button PRINT" "expect not detected" "button YES" "expect through the sensor"; by_hand; ctl "thermistor::Set(215)"
   fi
   say "printing"
@@ -204,6 +204,7 @@ network)
   link /api/version -u maker:wrong
   for path in / /api/version /api/v1/info /api/v1/status /api/v1/storage /api/v1/job; do link $path; done
   seq -f "G1 X%.0f E.1 ; something to upload" 9000 > "$D/part.gcode"; link /api/v1/files/usb/part.gcode -T "$D/part.gcode"; link "/usb/PART~1.GCO"; cmp "$D/part.gcode" "$D/link.out" && say "the uploaded file came back the same"
+  connect '"START_PRINT", "kwargs": {"path": "/usb/T~1.GCO", "tool_mapping": {"1": [2]}}'; until_file "mapping not supported" connect.log; say "a print with swapped slots refused"
   begin_remotely; until_file "> T0" uart.log; connect '"PAUSE_PRINT"'; state PAUSED; ctl "mmu tip 1 -1000"
   connect '"RESUME_PRINT"'; state PRINTING; state ATTENTION; shot error; ctl "mmu tip 1 20"; answer Retry; state PRINTING; finish; state FINISHED
   link "/api/v1/files/usb/PART~1.GCO" -X DELETE; link "/usb/PART~1.GCO" ;; # busy for a while after the upload
