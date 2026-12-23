@@ -12,6 +12,7 @@ make 5 V from 24 V, be the place where all the cables meet. No processor, no fir
 | [mini_mmu_adapter.pdf](adapter/mini_mmu_adapter.pdf) | the schematic to look at |
 | `adapter/mini_mmu_adapter.kicad_sch` | KiCad 7 or newer, open this one to route the board |
 | [bom_jlc.csv](adapter/bom_jlc.csv) | parts with LCSC numbers for the assembly at JLC |
+| `adapter/MINI_MMU.pretty` | the footprint of J5, KiCad has none |
 | `make_schematic.py` | generates all of the above and compares the netlist with the expected one |
 
 **One board, two builds:**
@@ -44,9 +45,9 @@ The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, abou
 
 ## Before you send it to JLC
 
-1. **J5 (CLIK-Mate 503148-1290) has no footprint in the KiCad library** and I did not find it at LCSC. Draw it from the
-   Molex drawing, or leave J5 out and use the MK3 cable with J3 and J4. I did not invent the pads, guessed pads are
-   scrap metal. Compare the pin numbers with J6 of the xBuddy board and beep the whole cable before an MMU meets it, there are 24 V in it.
+1. **J5 (CLIK-Mate 503148-1290) is not at LCSC.** Buy it elsewhere (RS, Arrow) and solder it by hand, or leave it out and use the MK3 cable with J3 and J4.
+   The pads come from the 3D model of Molex, the pin order from J6 of the xBuddy. Two other libraries and a Prusa XL board probed with a meter
+   say the same. The xBuddy has the standing sister, 503154-1290, the cable fits both. **Beep the whole cable before an MMU meets it, there are 24 V in it.**
 2. The pads and pin numbers of J2, J4, L1, F1, U2 and U3 were compared with the datasheets on 2026-12-23, they fit. J4 is a different brand than its footprint, the hole of 1.4 mm
    and the pitch are the same.
 3. Every LCSC number in [bom_jlc.csv](adapter/bom_jlc.csv) was opened at LCSC on 2026-12-23: right part, right package, at least 600 pieces there. JLC has its own stock and stock changes

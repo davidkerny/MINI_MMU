@@ -100,3 +100,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   letters, the texts live in the external chip. So the update takes nothing away from a plain MINI and file names keep their háčky.
 - **CEO: second independent review, only of what is new in `MMU3.2`.** The toolchange is right. Three mistakes in what happens without the MMU, all fixed: with nobody around the gears
   turned and the nozzle stayed hot forever, a filament stuck in the nozzle was taken for one that is gone, after `DISABLE MMU` the gears could grab the old filament.
+- **SH: take J5 of the adapter from the xBuddy.** -> Pin order as its J6, proven on Prusa's photos: pin 1 is marked on the board and the colours of the cable fit the table. The lying
+  version of the connector stays, the cable leaves sideways and SH got its exact pads from Molex.

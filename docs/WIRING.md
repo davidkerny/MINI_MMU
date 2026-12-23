@@ -124,6 +124,7 @@ cannot push current back to the adapter. An older MMU without that board simply 
 MMU off the printer reports that it does not answer; switch the MMU off in the menu and print as before.
 
 **Which cable?** Whatever lies in your drawer. The MK3 cable: 5-pin plug to J3, two power wires to J4. The MK4 cable: J5.
+Colours of the MK4 cable on the photos of Prusa: 1 white, 3 green, 6 brown, 7, 9 and 11 black, 10 and 12 red, the rest is empty. A meter beats colours.
 
 ## 6. No adapter board yet?
 
