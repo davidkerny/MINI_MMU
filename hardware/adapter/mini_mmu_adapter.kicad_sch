@@ -4312,6 +4312,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1002T5E"
+      (at 22.86 74.93 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid f6dd1501-e21e-57a7-8dcc-2fa3c51982e3))
     (pin "2"
@@ -4356,6 +4361,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1002T5E"
+      (at 36.83 74.93 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid b4d91c22-c1ca-5e6d-a552-e63101c32d3a))
     (pin "2"
@@ -4396,6 +4406,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C25804"
+      (at 50.8 74.93 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1002T5E"
       (at 50.8 74.93 0)
       (effects
         (font
@@ -4479,6 +4494,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "KENTO KT-0603R"
+      (at 80.01 78.74 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 3b7e3580-b845-5788-a1f6-efc229f66583))
     (pin "2"
@@ -4519,6 +4539,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C21190"
+      (at 68.58 78.74 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1001T5E"
       (at 68.58 78.74 90)
       (effects
         (font
@@ -4602,7 +4627,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SN74AHCT125DR"
+    (property "MPN" "TI SN74AHCT125DR"
       (at 127 30.48 0)
       (effects
         (font
@@ -4649,6 +4674,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C22775"
+      (at 149.86 30.48 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1000T5E"
       (at 149.86 30.48 90)
       (effects
         (font
@@ -4732,7 +4762,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SN74AHCT125DR"
+    (property "MPN" "TI SN74AHCT125DR"
       (at 127 52.07 0)
       (effects
         (font
@@ -4779,6 +4809,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C22775"
+      (at 149.86 52.07 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1000T5E"
       (at 149.86 52.07 90)
       (effects
         (font
@@ -4862,7 +4897,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SN74AHCT125DR"
+    (property "MPN" "TI SN74AHCT125DR"
       (at 113.03 97.79 0)
       (effects
         (font
@@ -4983,7 +5018,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SN74AHCT125DR"
+    (property "MPN" "TI SN74AHCT125DR"
       (at 157.48 97.79 0)
       (effects
         (font
@@ -5102,6 +5137,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "YAGEO CC0603KRX7R9BB104"
+      (at 172.72 97.79 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid d92cd845-d2d8-58bf-8ecd-28d85d440720))
     (pin "2"
@@ -5146,7 +5186,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SN74LVC1G17DBVR"
+    (property "MPN" "TI SN74LVC1G17DBVR"
       (at 129.54 71.12 0)
       (effects
         (font
@@ -5201,6 +5241,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF3300T5E"
+      (at 111.76 71.12 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 14f60ae3-fb10-5e2b-b23c-1559832829c2))
     (pin "2"
@@ -5245,6 +5290,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1001T5E"
+      (at 151.13 71.12 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 0df405ae-c98f-5c75-975c-650301b8c021))
     (pin "2"
@@ -5285,6 +5335,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C25804"
+      (at 160.02 64.77 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF1002T5E"
       (at 160.02 64.77 0)
       (effects
         (font
@@ -5399,6 +5454,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C14663"
+      (at 173.99 77.47 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "YAGEO CC0603KRX7R9BB104"
       (at 173.99 77.47 0)
       (effects
         (font
@@ -5781,7 +5841,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "KF128-5.08-2P"
+    (property "MPN" "Cixi Kefa KF128-5.08-2P-AA"
       (at 233.68 96.52 0)
       (effects
         (font
@@ -5951,7 +6011,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SMD1812-200-30"
+    (property "MPN" "R+O SMD1812-200-30"
       (at 44.45 134.62 90)
       (effects
         (font
@@ -6035,6 +6095,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "MDD SS54"
+      (at 60.96 134.62 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 48e5da52-ef47-534f-8c9b-d3fb855f6915))
     (pin "2"
@@ -6075,6 +6140,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C10216"
+      (at 76.2 144.78 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "RUILON SMBJ26A"
       (at 76.2 144.78 90)
       (effects
         (font
@@ -6158,6 +6228,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "Chengx RVT1H101M0810"
+      (at 95.25 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 29f9d015-20e2-533b-9236-1cb72044876f))
     (pin "2"
@@ -6198,6 +6273,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C14663"
+      (at 113.03 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "YAGEO CC0603KRX7R9BB104"
       (at 113.03 144.78 0)
       (effects
         (font
@@ -6386,7 +6466,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "XL1509-5.0E1"
+    (property "MPN" "XLSEMI XL1509-5.0E1"
       (at 144.78 137.16 0)
       (effects
         (font
@@ -6517,6 +6597,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "MDD SS54"
+      (at 162.56 144.78 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid dadbfd04-5e18-564a-86c0-b3f0bc2d1daf))
     (pin "2"
@@ -6596,7 +6681,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "YNR1050-680M"
+    (property "MPN" "YJYCOIN YNR1050-680M"
       (at 177.8 134.62 90)
       (effects
         (font
@@ -6645,6 +6730,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "Chengx RVT1H101M0810"
+      (at 198.12 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 4848b529-d0bc-56c3-9558-2754fc26e276))
     (pin "2"
@@ -6689,6 +6779,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "Chengx RVT1H101M0810"
+      (at 214.63 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid 6eccc772-ecbb-51d2-a9fa-4bb6077bdede))
     (pin "2"
@@ -6729,6 +6824,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C14663"
+      (at 231.14 144.78 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "YAGEO CC0603KRX7R9BB104"
       (at 231.14 144.78 0)
       (effects
         (font
@@ -6952,6 +7052,11 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF2201T5E"
+      (at 246.38 134.62 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
     (pin "1"
       (uuid eb137209-b564-5cb7-8b95-d0d34bb023ac))
     (pin "2"
@@ -6992,6 +7097,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C72043"
+      (at 256.54 144.78 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "Everlight 19-217/GHC-YR1S2/3T"
       (at 256.54 144.78 90)
       (effects
         (font
@@ -7145,7 +7255,7 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "SN74AHCT125DR"
+    (property "MPN" "TI SN74AHCT125DR"
       (at 40.64 180.34 0)
       (effects
         (font
@@ -7227,6 +7337,11 @@
         (font
           (size 1.27 1.27)) hide))
     (property "LCSC" "C23138"
+      (at 57.15 180.34 90)
+      (effects
+        (font
+          (size 1.27 1.27)) hide))
+    (property "MPN" "UNI-ROYAL 0603WAF3300T5E"
       (at 57.15 180.34 90)
       (effects
         (font
