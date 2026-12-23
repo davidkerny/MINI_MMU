@@ -48,6 +48,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours, sensor at the gears | **finished, 100 %**, 21 unloads and 22 loads, every load proved, not a single MMU error, everything back in the MMU at the end |
 | 10a | The same file with the sensor on the tube (165 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
 | 10a2 | A small `.bgcode` straight from PrusaSlicer 2.9.4, PLA and PETG, 7 loads, the nozzle between 170 and 230 °C, sensor at 0 and 165 mm | **finished, 100 %**, not a single MMU error |
+| 10a3 | A file for PETG, the slot is set to PLA | `Wrong filament type` before the print, `ABORT` or `PRINT`. Slot corrected, or with no material set: not a word |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print stopped from Prusa Connect in the middle of a load | everything goes back into the MMU by itself. The printer asks only when it does not know the material |
 | 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |

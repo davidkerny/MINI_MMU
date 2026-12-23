@@ -28,6 +28,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 2. The firmware is unsigned, so the board needs its appendix broken off. **There is no way back and it is bad for the warranty.**
 3. Copy the `.bbf` from [firmware/release/](firmware/release/) to a USB stick, plug it in, restart the printer.
 4. `Settings > MMU Unit > On`, it asks where the filament sensor is. Then `Settings > Hardware > MMU` for the distances.
-5. Load the [slicer bundle](slicer/).
+5. `Filament > Preload To MMU`: pick a material for every slot, the MMU pulls the filament in.
+6. Load the [slicer bundle](slicer/).
 
 Unofficial community project, not affiliated with Prusa Research. Your printer, your fingers, your risk.
