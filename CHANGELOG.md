@@ -34,6 +34,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - A print sent from Prusa Connect with swapped slots is refused and Connect gets the reason. It used to print from the original slots.
 - MMU settings are greyed out while the MMU is off, they used to disappear silently.
 - `Device Hash In QR` left the menu, there is no QR code for it any more.
+- Built with the compiler Prusa uses, ARM GNU 13.3.rel1: 20 KB of flash to spare, not 8. `build.sh` left the development items on and nothing fitted, fixed.
 
 ## 9.2.0+17496.MMU3.1 (alpha), 2026-12-22
 

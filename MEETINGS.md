@@ -92,3 +92,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: the tension screw of the idler carries the flag.** It slides 3 mm when a filament opens the gears, so no lever and no ratio are needed, and nothing of the extruder has to be
   printed again. The sensor sits on the left side: on the right one the print head passes 2 mm from the extruder at X = -2.
 - **SH: bugs of the original firmware are not reported to Prusa without SH's OK.** First show what the bug is about, which printers have it and whether it matters in real life. -> `AGENTS.md`, rule 8.
+- **SH: the bugs found in the original firmware do not matter in real life**, nothing goes to Prusa. Driver errors came from the weak 5 V of the MMU2S, the MMU3 does not have them; `Disable MMU`
+  is not in the menu during a print; an MMU that stops answering ends in `COMMUNICATION ERROR`. Our fixes stay.
+- **CEO: we build with the compiler Prusa uses**, ARM GNU 13.3.rel1. Their own 9.2.0 comes out of it byte for byte the same, so we start from the same place as they do.
+  And 12 KB of flash for free, the C library of the one from Ubuntu is built for speed, not for size.

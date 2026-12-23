@@ -4,7 +4,7 @@
 "the gears **hold** the filament and **can move it**". Two small printed parts and one new screw move the same sensor to the gears, like on the MK3S and MK4
 with an MMU. It is set by a screw.
 
-> State: drawn, checked against the CAD of the original extruder (nothing collides, the light gets covered), sliced. **Not printed yet, never been on a real extruder.**
+> State: drawn, checked against the CAD of the original extruder (nothing collides, the light gets covered) and Prusa's photos of it, sliced. **Not printed yet, never been on a real extruder.**
 > The firmware is ready for it and tested in the simulator.
 
 <img src="img/sensor.png" width="600" alt="Sensor on the left side of the extruder: flag on the tension screw, bracket with the IR board and the calibration screw">
@@ -30,14 +30,17 @@ Both parts print the way they lie in the file, no supports, 6 g in total. Source
 
 Filament out, printer off.
 
-1. Take the extruder off the printer: two screws M3x25 from the front, the motor stays on it.
+1. Take the extruder off the printer: two screws M3x25 from the front, top left (it holds the inspection door as well) and bottom left. The motor stays on it.
+   Leave the top right one alone, that is the axis of the idler.
 2. The tube from the MMU goes 28 mm deep into the extruder, in place of the original one. The screw M3x12 on the back of the extruder clamps it.
 3. Take out the tension screw with its spring.
 4. Screw the IR board to the bracket with the M2x8: connector up, light gate in the window of the frame.
-5. Put the extruder back. The upper screw is the original one, the lower one is the M3x40 and holds the bracket as well.
+5. Put the extruder back. The upper screw is the original one, with the inspection door on it, tightened only so much that the door still opens.
+   The lower one is the M3x40 and holds the bracket as well.
 6. M3x25 into the side of the bracket. This is the calibration screw, it cuts its own thread.
 7. Screw M3x50, on it the flag, then the spring, back into the hole of the tension screw. The blade of the flag goes into the groove of the bracket.
-   Tighten it until there are **6 mm between the flag and the extruder**, without filament. That is the original tension.
+   Tighten it until there are **6 mm between the flag and the extruder**, without filament. That is the
+   [original tension](https://help.prusa3d.com/article/idler-screw-tension_177367), head flush with the plastic.
 8. Cable to J9 as before. It is 40 cm long: try it with the extruder all the way up.
 
 ## Setting it

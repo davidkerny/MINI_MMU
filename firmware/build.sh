@@ -20,7 +20,8 @@ if [ ! -d "$src" ]; then
   git -C "$src" -c user.name=build -c user.email=build@localhost am -q "$here"/patches/*.patch
 fi
 
-args=(-D "BUILD_NUMBER:STRING=$build_number")
+# The development items are on by default, official releases do not have them. They cost 31 KB and the MMU would not fit
+args=(-D "BUILD_NUMBER:STRING=$build_number" -D DEVELOPMENT_ITEMS_ENABLED:BOOL=NO)
 if [ "${STOCK:-NO}" = YES ]; then
   preset=mini-en-cs suffix=+$build_number
 else
