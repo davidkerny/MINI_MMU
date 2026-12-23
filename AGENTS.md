@@ -28,6 +28,8 @@ board, without breaking anything the printer can do today.
 5. **Measured beats guessed.** A number in the docs names its build configuration.
 6. **No mirrors around blocked hosts.** Ask the stakeholder to allow the host.
 7. Public repository: no e-mail addresses, tokens, serial numbers or anything personal.
+8. **Nothing goes to Prusa without the stakeholder's OK**: no issues, no pull requests, no comments in their repositories. First show the stakeholder what the bug is about,
+   which printers have it and what it does to a real print.
 
 ## Map
 
@@ -37,7 +39,7 @@ board, without breaking anything the printer can do today.
 | `firmware/VERSION` | number of our version in work, `MMU3.<n>` |
 | `firmware/build.sh` | clone upstream, apply patches, build, pack, verify the `.bbf` |
 | `firmware/release/` | released `.bbf` files + SHA-256 |
-| `hardware/` | KiCad projects, BOM, PDFs |
+| `hardware/` | adapter board (KiCad, BOM, PDF), printed parts of the filament sensor |
 | `docs/` | deep docs: Buddy I/O bible, wiring, flash diet, test report |
 | `slicer/` | PrusaSlicer config bundle |
 | `tools/` | `bbf_tool.py`, simulator harness, virtual MMU |

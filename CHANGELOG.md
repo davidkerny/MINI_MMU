@@ -23,7 +23,8 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - **Slicer profile:** a toolchange counts for 38 s, not 27. The remaining time was too optimistic. Import the bundle again.
 - **The same sensor with the MMU off**: the gears turn during a manual load and grab the filament. After the end of the spool the new filament pushes the
   rest out of the tube at 3 mm/s, not at 80.
-- `Filament Sensor Calibration` works with the sensor at the gears: they turn and pull the filament in. Good for setting the lever.
+- `Filament Sensor Calibration` works with the sensor at the gears: they turn and pull the filament in.
+- **Printed parts for the sensor at the gears**: a flag, a bracket and one new screw, set by a screw. Drawn, not printed yet: [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
 - A plain MINI file printed with the MMU on, right after the power-on: the filament stopped 75 mm in front of the nozzle, the print would start with nothing.
 - **First layer calibration with the MMU.** The type of the filament chosen in the menu got lost, the printer had no temperature to print with and stood there.

@@ -1,6 +1,6 @@
 # HANDOFF
 
-_Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
+_Rewritten at every stop. Last: 2026-12-23, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
 
 ## State
 
@@ -9,8 +9,8 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 | Upstream | `v9.2.0` (official build `9.2.0+17496`) |
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
-| Filament sensor | `Sensor-Gears` = 0, watches the gears. 165 = the original one on the tube, emergency only ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)) |
-| Adapter board | schematic rev A reviewed, FULL and LITE build, not routed |
+| Filament sensor | `Sensor-Gears` = 0, watches the gears. Printed parts drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
+| Adapter board | schematic rev A reviewed, FULL and LITE build, parts not checked against datasheets, not routed |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -19,10 +19,10 @@ _Rewritten at every stop. Last: 2026-12-22, `MMU3.2` in development, `MMU3.1` (a
 
 ## Next steps, in this order
 
-1. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
-2. The sensor at the gears: how to build it and make it adjustable (Q3 in [MEETINGS.md](MEETINGS.md)). Without it nothing can prove a load.
-   The firmware helps with setting the lever: `Filament Sensor Calibration` turns the gears empty and with a filament.
-3. Only then more tuning items for the menu, 8 KB of flash wait for them.
+1. Print the sensor and try it on the extruder, it needs no MMU for that. Watch: how far the flag really moves, whether the sleeve slides in the hole.
+2. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
+3. Adapter board: check the parts of `bom_jlc.csv` ([hardware/README.md](hardware/README.md)). Needs lcsc.com, jlcpcb.com and molex.com allowed in the environment.
+4. Only then more tuning items for the menu, 8 KB of flash wait for them.
 
 ## Traps
 

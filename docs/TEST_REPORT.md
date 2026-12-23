@@ -52,6 +52,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 13 | The same, `DISABLE MMU` pressed, sensor at 165 and 0 mm | the printer asks for a filament to be loaded by hand and the print goes on |
 | 13b | Filament sensor switched off in the settings | the MMU goes off with it. It can't be switched on without the sensor, the screen says why |
 | 13c | `Filament Sensor Calibration`, sensor at the gears, on the tube and with the MMU off | passed. A lever that does not see the filament: it comes out again after 5 cm |
+| 13d | Printed parts of the sensor in the CAD of the original extruder, on a PC ([check.py](../hardware/extruder-sensor/check.py)) | nothing collides, the light gets covered at every position of the calibration screw. **Not printed** |
 | 14 | Every 7th byte on the cable broken | screen `COMMUNICATION ERROR` |
 | 15 | Crashes and red screens, provoked on purpose | each says what has happened and what to do |
 | 16 | 25× homing in a row, MMU off | finished |
@@ -69,4 +70,4 @@ A simulated filament does not grind, does not bend and the tube has no play. **W
 
 ## Not tested
 
-Real MMU, real printer, adapter board, Wi-Fi, the real server of Prusa Connect.
+Real MMU, real printer, printed sensor, adapter board, Wi-Fi, the real server of Prusa Connect.

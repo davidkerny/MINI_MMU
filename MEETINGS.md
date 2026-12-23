@@ -7,7 +7,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 | # | Question | Default until answered |
 |---|---|---|
 | Q2 | Which other MMU parameters deserve a menu item? | none until the first tests on the real thing; until then `M708` from a G-code file |
-| Q3 | Filament sensor watching the gears open: what lever, what ratio, how to calibrate it? | firmware counts with it (`Sensor-Gears` = 0), mechanics later |
 
 ---
 
@@ -86,3 +85,10 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   spool, a power cut, the sensor at the gears with the MMU on and off. What did not work is fixed -> `CHANGELOG.md`, `docs/TEST_REPORT.md`
 - **CEO: the printer helps with setting the lever** (Q3). `Filament Sensor Calibration` could not work with the sensor at the gears, nobody gets a filament between standing gears by
   hand. Now they turn, first empty, then with the filament, and the display says whether the sensor sees what it should.
+
+## 2026-12-23
+
+- **SH: the sensor at the gears has to be adjustable, best by a screw like the one for the MMU3.** -> Q3 closed: [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md).
+- **CEO: the tension screw of the idler carries the flag.** It slides 3 mm when a filament opens the gears, so no lever and no ratio are needed, and nothing of the extruder has to be
+  printed again. The sensor sits on the left side: on the right one the print head passes 2 mm from the extruder at X = -2.
+- **SH: bugs of the original firmware are not reported to Prusa without SH's OK.** First show what the bug is about, which printers have it and whether it matters in real life. -> `AGENTS.md`, rule 8.

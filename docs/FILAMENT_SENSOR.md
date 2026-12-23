@@ -1,48 +1,65 @@
 # Filament sensor in the extruder
 
 **TL;DR:** the sensor on the PTFE tube, with which Prusa blessed the MINI, says "there is filament somewhere in a hose". The MMU needs to know
-"the gears **hold** the filament and **can move it**". So the sensor has to watch the gears open, like on the MK3S and MK4 with an MMU. Same three wires, the firmware
-counts with it.
+"the gears **hold** the filament and **can move it**". Two small printed parts and one new screw move the same sensor to the gears, like on the MK3S and MK4
+with an MMU. It is set by a screw.
 
-> State: the firmware is ready for it and tested in the simulator. The printed part has to be picked and tried on a real extruder.
+> State: drawn, checked against the CAD of the original extruder (nothing collides, the light gets covered), sliced. **Not printed yet, never been on a real extruder.**
+> The firmware is ready for it and tested in the simulator.
 
-## Why it matters for the MMU
+<img src="img/sensor.png" width="600" alt="Sensor on the left side of the extruder: flag on the tension screw, bracket with the IR board and the calibration screw">
 
-| | Sensor on the tube (stock MINI+) | Sensor in the extruder |
+A filament opens the gears, the idler pulls its tension screw 3 mm into the extruder. The flag rides on that screw and covers the light of the IR board. The bracket holds
+the board on a leaf spring and the calibration screw moves it. The original parts stay as they are, nothing gets drilled or printed again.
+
+## What you need
+
+| Part | Where to get it |
+|---|---|
+| [flag.stl](../hardware/extruder-sensor/flag.stl) | print from **black** PETG, infrared light goes through the pretty colours |
+| [bracket.stl](../hardware/extruder-sensor/bracket.stl) | print from PETG, 4 perimeters |
+| **Screw M3x50** | buy, the only new one |
+| IR board, its cable, screw M2x8 | the original sensor on the tube |
+| Screw M3x40 | the original tension screw of the idler |
+| Screw M3x25 | the lower one of the two that hold the extruder on the printer |
+
+Both parts print the way they lie in the file, no supports, 6 g in total. Source: [extruder-sensor.scad](../hardware/extruder-sensor/extruder-sensor.scad), after a change of it run
+[check.py](../hardware/extruder-sensor/check.py), it looks for collisions with the original extruder.
+
+## Putting it together
+
+Filament out, printer off.
+
+1. Take the extruder off the printer: two screws M3x25 from the front, the motor stays on it.
+2. The tube from the MMU goes 28 mm deep into the extruder, in place of the original one. The screw M3x12 on the back of the extruder clamps it.
+3. Take out the tension screw with its spring.
+4. Screw the IR board to the bracket with the M2x8: connector up, light gate in the window of the frame.
+5. Put the extruder back. The upper screw is the original one, the lower one is the M3x40 and holds the bracket as well.
+6. M3x25 into the side of the bracket. This is the calibration screw, it cuts its own thread.
+7. Screw M3x50, on it the flag, then the spring, back into the hole of the tension screw. The blade of the flag goes into the groove of the bracket.
+   Tighten it until there are **6 mm between the flag and the extruder**, without filament. That is the original tension.
+8. Cable to J9 as before. It is 40 cm long: try it with the extruder all the way up.
+
+## Setting it
+
+1. `Info > Sensor Info`, no filament in the extruder.
+2. Turn the calibration screw **counterclockwise until the display changes from `NINS` to `INS`**.
+3. Turn it **back by one and a half turns**. One turn moves the sensor by 1 mm.
+4. Check: `Control > Calibrations & Tests > Filament Sensor Calibration`. The gears turn empty first and the sensor has to stay off. Then they grab the filament you push in,
+   through the tube or without it, and turn there and back, the sensor has to stay on. If they pull it in, the display does not change and the filament comes out again
+   after 5 cm, the sensor does not see it: another half a turn counterclockwise.
+
+Tension of the idler first, the sensor second: one turn of the tension screw moves the flag by 0.5 mm.
+
+## Why bother
+
+| | Sensor on the tube (stock MINI+) | Sensor at the gears |
 |---|---|---|
-| Says that | filament passed a point far in front of the gears | filament is at the gears |
-| Blind path before the gears | about 165 mm, the MMU pushes by guess | 0 to 20 mm |
+| Says that | filament passed a point far in front of the gears | the gears hold the filament |
+| Blind path before the gears | about 165 mm, the MMU pushes by guess | none |
 | Filament did not reach the gears | found out when the print is in the air | found out at once, the MMU stops and shouts |
-| Filament stuck on the way to the hotend, the gears grind it | nobody knows, **empty layers** | found out before the print goes on, only with A below |
+| Filament stuck on the way to the hotend, the gears grind it | nobody knows, **empty layers** | found out before the print goes on |
 | Filament broken inside the tube after unloading | sensor lies "all clear" or "still there" by luck | says what is in the extruder |
-| Tube to the extruder replaced by a longer one | measure and set again | only the length MMU to extruder changes |
-
-## Two ways to build it
-
-| | A: the gears themselves, like the classic MMU chimney | B: ball or lever above the gears |
-|---|---|---|
-| How | the sensor watches the idler: filament between the gears opens them by a fraction of a millimetre | filament pushes a ball or a lever on its way in |
-| Proves | filament **is between the gears and they can move it** | filament is 5 to 20 mm above the gears |
-| Difficulty | needs a precise lever, ratio about 1:5, and a way to calibrate it | easy, tolerant |
-| `Sensor-Gears` in the menu | **0** | measured distance, 5 to 20 mm |
-| State | **the firmware counts with it**, mechanics and calibration are still to be invented | plan B, if A does not want to behave |
-
-For whoever draws the lever of A:
-
-- Without filament the light has to pass, open gears have to block it. **The chimney of the MK3S and MK3.5 does it the other way round**, so a plain copy of
-  its lever will say "filament" when there is none.
-- Take a filament of 1.65 mm as the thinnest one that still has to switch the sensor, and give the lever a screw to set it.
-
-Somebody already fought this battle. Candidates to print and measure first, before drawing our own:
-
-- [Prusa MINI/+ Extruder Filament Sensor](https://www.printables.com/model/1294791-prusa-mini-extruder-filament-sensor)
-- [Prusa Mini rear extruder part with filament sensor](https://printables.com/model/154526-prusa-mini-rear-extruder-part-with-filament-sensor/files): the stock sensor inside the
-  rear part of the extruder
-- [Internal Filament Sensor (IFS)](https://stlfinder.com/model/prusa-mini-internal-filament-sensor-ifs-kFkO3jwc/6363695): a variant with an IR lever. **The author warns that the
-  outer two wires have to be swapped or the sensor dies.** Believe the table below, not the plug.
-
-I know them only from the search results, I have not seen the parts. What to check: PTFE coupling for the MMU tube on top, no gap where a filament tip
-can catch, lever returns by itself, works with soft and transparent filament.
 
 ## Wiring
 
@@ -60,6 +77,7 @@ Connector **J9** on the Buddy board (silk `FILAMENT SENSOR`), the same as now:
 | about 5 V, light blocked | **filament** |
 | nothing connected | sensor not connected, the firmware finds out by itself |
 
+**The chimney of the MK3S and MK3.5 does it the other way round**, a plain copy of its lever will say "filament" when there is none.
 A plain microswitch works as well: switch between signal and GND, **closed without filament**, plus 10k from the signal to +5 V.
 
 ## Firmware
@@ -83,11 +101,13 @@ What it can't see, the same as on the MK3S: gears that have ground such a hole t
 - End of the spool: the sensor sees it when there is nothing left to hold, 36 cm of filament stay in the tube. The new filament pushes them out through the
   nozzle, slowly, it takes 2 minutes. The original firmware would shoot the new one into the full tube at 80 mm/s.
 
-**Setting the lever:** `Control > Calibrations & Tests > Filament Sensor Calibration`, with the tube taken off the extruder. The gears turn empty first and the sensor has to stay off.
-Then they grab the filament you push in and turn there and back, the sensor has to stay on. If they pull the filament in, the display does not change and it comes out again
-after 5 cm, the lever does not see it: move the screw.
+## Plan B: a ball or a lever in front of the gears
 
-How to measure number 1: switch the motors off, push the filament in by hand until the sensor in the `Info` menu changes, mark it at the edge of the extruder, push on until it
-stops at the gears. The difference is your number.
+It says only that the filament is close to the gears, the check of the load does not work then. `Sensor-Gears` = the measured distance, 5 to 20 mm: switch the motors off, push the
+filament in by hand until `Sensor Info` changes, mark it at the edge of the extruder, push on until it stops at the gears. The difference is your number. A sensor **behind** the gears is
+not supported. Parts drawn by other people, I know them only from the search results:
 
-A sensor **behind** the gears is not supported.
+- [Prusa MINI/+ Extruder Filament Sensor](https://www.printables.com/model/1294791-prusa-mini-extruder-filament-sensor)
+- [Prusa Mini rear extruder part with filament sensor](https://printables.com/model/154526-prusa-mini-rear-extruder-part-with-filament-sensor/files)
+- [Internal Filament Sensor (IFS)](https://stlfinder.com/model/prusa-mini-internal-filament-sensor-ifs-kFkO3jwc/6363695). **The author warns that the outer two wires have to be
+  swapped or the sensor dies.** Believe the table above, not the plug.
