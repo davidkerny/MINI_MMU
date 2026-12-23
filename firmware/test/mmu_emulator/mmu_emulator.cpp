@@ -232,6 +232,7 @@ double extruded_mm = 0; ///< total length of filament that went through the nozz
 double conflict_mm = 0; ///< how much both motors disagreed while both were holding the filament
 bool finda_state = false, fsensor_state = false;
 int finda_override = -1; ///< for simulating errors: -1 = real, 0/1 = stuck
+int fsensor_override = -1; ///< The same for the filament sensor in the extruder
 int bad_gears = 0; ///< for simulating errors: 1 = the extruder does not catch the filament, 2 = does not let go of it
 double blocked_mm = 0; ///< for simulating errors: how far behind the extruder gears the filament gets stuck, 0 = nowhere
 
@@ -324,6 +325,9 @@ void update_sensors() {
     for (int i = 0; i < config::toolCount; i++) {
         fsensor |= tip[i] >= fsensor_x && tail(i) < fsensor_x;
     }
+    if (fsensor_override >= 0) {
+        fsensor = fsensor_override;
+    }
     if (fsensor != fsensor_state) {
         fsensor_state = fsensor;
         event("fsensor %d", fsensor);
@@ -402,6 +406,7 @@ void control_step() {
             } else if (sscanf(line.c_str(), "left %d %lf", &slot, &value) == 2 && slot >= 0 && slot < config::toolCount) {
                 length[slot] = tip[slot] + value; // the spool is empty, this much is left in front of the MMU
             } else if (sscanf(line.c_str(), "finda %d", &finda_override) == 1) {
+            } else if (sscanf(line.c_str(), "sensor %d", &fsensor_override) == 1) {
             } else if (sscanf(line.c_str(), "gears %d", &bad_gears) == 1) {
             } else if (sscanf(line.c_str(), "block %lf", &blocked_mm) == 1) {
             } else if (sscanf(line.c_str(), "mute %d", &uart_muted) == 1) {

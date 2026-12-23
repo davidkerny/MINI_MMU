@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 23:01:23 +0000
+Subject: [PATCH] mmu: Say that a stuck filament may be a badly set sensor
+
+The printer knows only that the sensor sees a filament. With a sensor
+that can be adjusted the reason may be the sensor itself.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml |  2 +-
+ src/lang/po/cs/Prusa-Firmware-Buddy_cs.po      | 10 +++++-----
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+index 745e2446..81b9b205 100644
+--- a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
++++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
+@@ -18,7 +18,7 @@ Texts:
+     text: "The filament has not reached the filament sensor. Is the PTFE tube free and connected? Does the sensor work? If so, raise Front PTFE Length in Settings > Hardware > MMU."
+ 
+   - code: "04104"
+-    text: "The filament is stuck in the extruder or in the filament sensor. Heat the nozzle, pull the filament out by hand and press Retry. Does it happen often? Check Gears-Nozzle in Settings > Hardware > MMU."
++    text: "The filament sensor still sees a filament. Heat the nozzle, pull it out by hand and press Retry. Nothing there? Adjust the sensor. Does it happen often? Check Gears-Nozzle in Settings > Hardware > MMU."
+ 
+   - code: "04106"
+     text: "The filament sensor turned on too soon. A piece of filament is left in the PTFE tube or in the sensor. If not, lower Front PTFE Length in Settings > Hardware > MMU."
+diff --git a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
+index ce933567..16f38838 100644
+--- a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
++++ b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
+@@ -9918,13 +9918,13 @@ msgstr ""
+ "senzor? Pak zvyšte Délku PTFE trubičky v Nastavení > Hardware > MMU."
+ 
+ msgid ""
+-"The filament is stuck in the extruder or in the filament sensor. Heat the "
+-"nozzle, pull the filament out by hand and press Retry. Does it happen often?"
++"The filament sensor still sees a filament. Heat the nozzle, pull it out by "
++"hand and press Retry. Nothing there? Adjust the sensor. Does it happen often?"
+ " Check Gears-Nozzle in Settings > Hardware > MMU."
+ msgstr ""
+-"Filament vázne v extruderu nebo v senzoru. Nahřejte trysku, vytáhněte ho "
+-"rukou a stiskněte ZNOVU. Děje se to často? Ověřte Kolečka-tryska v Nastavení"
+-" > Hardware > MMU."
++"Senzor stále vidí filament. Nahřejte trysku, vytáhněte ho a stiskněte ZNOVU. "
++"Nic tam není? Seřiďte senzor. Děje se to často? Ověřte Kolečka-tryska v "
++"Nastavení > Hardware > MMU."
+ 
+ msgid ""
+ "The filament sensor turned on too soon. A piece of filament is left in the "

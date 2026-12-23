@@ -15,6 +15,7 @@
 #   noise                      cable out for a while, then every 7th byte on it broken
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
+#   broken                     the filament sensor sees a filament all the time until somebody mends it
 #   menu                       the Filament MMU menu and the Loading Test
 #   names [setting]            a file with Czech letters in its name
 #   czech [code...]            the menu switched to Czech, then all errors of the MMU, or just some
@@ -193,6 +194,8 @@ hold)
   until_file "0x8004" mmu.log; shot stuck; ctl "mmu gears 0"; finish ;;
 stuck)
   boot stuck on "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; ctl "mmu block 150" "expect LOAD TO EXTR"; shot stuck; ctl "mmu block 0" push; finish ;;
+broken)
+  boot broken on "$G/t0-t1-t4.gcode"; ctl "mmu sensor 1"; begin; ctl "expect FIL. STUCK"; shot stuck; ctl "mmu sensor -1" push; finish ;;
 cutter)
   boot cutter on "$G/t0-t1-t4.gcode"; setting mmu2_cutter 1; begin; until_file "> T1" uart.log; ctl "mmu gears 1"; until_file "> K1" uart.log; ctl "mmu gears 0"; finish ;;
 menu)

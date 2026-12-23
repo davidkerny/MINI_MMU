@@ -59,6 +59,7 @@ Without it the simulator is fast enough for menus and errors, but the extruder l
 | `mmu tip 0 20` | new filament ready in slot 1, `-20` = held in front of the gears during a load, `-5000` = the slot is empty |
 | `mmu left 0 40` | the spool ends, 40 mm of filament is left in front of the MMU |
 | `mmu gears 1`, `2`, `0` | extruder gears miss the filament, never let go of it, are fine again |
+| `mmu sensor 1`, `0`, `-1` | the filament sensor sees a filament all the time, never, tells the truth again |
 | `mmu block 150`, `0` | the filament gets stuck 150 mm behind the extruder gears and they slip, the tube is free again |
 | `mmu mute 1`, `mmu noise 7` | cable disconnected, every 7th byte broken |
 | `mmu answer E8001`, `mmu answer -` | the MMU reports the error 0x8001, tells the truth again |

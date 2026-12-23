@@ -24,6 +24,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - **The same sensor with the MMU off**: the gears turn during a manual load and grab the filament. After the end of the spool the new filament pushes the
   rest out of the tube at 3 mm/s, not at 80. When nobody comes, the gears stop after a minute and a half and the nozzle may cool down.
 - `Filament Sensor Calibration` works with the sensor at the gears: they turn and pull the filament in.
+- `FSENSOR FIL. STUCK` says also what to do when there is no filament: adjust the sensor. It used to send you hunting for a ghost.
 - **Printed part for the sensor at the gears**: one part, screws from the original sensor, set by one of them. Drawn, not printed yet: [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
 - A plain MINI file printed with the MMU on, right after the power-on: the filament stopped 75 mm in front of the nozzle, the print would start with nothing.
