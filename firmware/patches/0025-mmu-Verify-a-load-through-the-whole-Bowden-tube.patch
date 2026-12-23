@@ -111,10 +111,10 @@ index 67381b37..415a53b2 100644
      bool TryLoad();
      /// MK4 doesn't need to perform a try-load - it can leverage the LoadCell to detect vibrations of the E-motor in case the filament gets stuck.
 diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
-index 1626c03d..b23b40d8 100644
+index 5a658820..3f8534ee 100644
 --- a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 +++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
-@@ -27,6 +27,9 @@ Texts:
+@@ -23,6 +23,9 @@ Texts:
    - code: "04106"
      text: "The filament sensor turned on too soon. A piece of filament is left in the PTFE tube or in the sensor. If not, lower Front PTFE Length in Settings > Hardware > MMU."
  

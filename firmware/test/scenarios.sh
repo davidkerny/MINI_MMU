@@ -13,6 +13,8 @@
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
 #   menu                       the Filament MMU menu and the Loading Test
+#   names                      a file with Czech letters in its name
+#   czech [code...]            the menu switched to Czech, then all errors of the MMU, or just some
 #   errors [code...]           all errors of the MMU, or just some
 #   calibration                first layer calibration with nothing loaded
 #   sensor [setting]           filament sensor calibration, the extruder pulls the filament in when the sensor watches its gears
@@ -21,7 +23,7 @@
 # environment: FW = build directory with `firmware` and `firmware.bbf`, BOOT = bootloader.bin, SIM and MMU_EMULATOR see README.md
 here=$(dirname "$(realpath "$0")"); E=$here/mmu_emulator R=$here/run G=$here/gcode
 export EXACT=1 SIM=${SIM:-$here/mini404-src/build/qemu-system-buddy} MMU_EMULATOR=${MMU_EMULATOR:-$here/mmu_emulator.elf}
-FW=${FW:-$here/../src/build/mini_release_boot} BOOT=${BOOT:-$(ls "$here"/../src/.dependencies/bootloader-mini-*/bootloader.bin 2> /dev/null | tail -1)}
+FW=${FW:-$here/../src/build/mini-en-cs_release_boot} BOOT=${BOOT:-$(ls "$here"/../src/.dependencies/bootloader-mini-*/bootloader.bin 2> /dev/null | tail -1)}
 
 say() { echo "$(date +%T) $*"; }
 die() { say "FAILED: $*, see failed.png"; python3 "$E/simctl.py" "$D" "shot $D/failed.png"; stop; exit 1; }
@@ -56,7 +58,7 @@ setting() {
 boot() {
   D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500)); local memories=$2 file=$3; shift 3
   stop 2> /dev/null; rm -rf "$D"; mkdir -p "$D/usb"; cp "$FW/firmware.bbf" "$D/usb/"
-  [ -n "$file" ] && { cp "$file" "$D/usb/t.gcode" || die "no file $file"; }
+  [ -n "$file" ] && { cp "$file" "$D/usb/${NAME:-t}.gcode" || die "no file $file"; }
   mode=$memories; [ "$mode" = single ] && memories=on
   case $memories in on | power) sensor=0 ;; *) sensor=165 ;; esac
   [ -n "$memories" ] && { cp "$R/memories/$memories"/* "$D/" || die "run 'scenarios.sh memories' first"; }
@@ -150,6 +152,13 @@ menu)
   ctl "select Preload To" "wait 2" "twist -3" "wait 1" push "wait 2" "select to PLA" "wait 2" "select None" "wait 2" "select Out the"; until_file "< L1 F" uart.log
   ctl "expect FILAMENT MMU" "select Return" "expect Preheat" "wait 1" "twist -1" "wait 1" push "wait 2" "select Loading Test" "wait 2" "select Filament 2"; until_file "< T1 F" uart.log
   until_file "< U0 F" uart.log 3; ctl "expect Test Filament 1"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
+names) NAME="Držák žárovky, šňůra" boot names on "$G/t0-t1-t4.gcode"; ctl "twist 20" "wait 1" push "wait 3"; shot files; ctl push "wait 5"; shot preview ;;
+czech)
+  chosen() { ctl "twist -4" "wait 1" push "wait 2" "select Language" "wait 2" "select Language" "wait 2" "select tina" "wait 3"; }
+  boot czech-menu off ""; chosen; shot time; ctl "twist 20" "wait 1" push "wait 2"; ctl "select MMU jednotka" "expect Hl.d. senzor"; shot question; ctl push; until_file "R22 A" uart.log
+  ctl "wait 3"; shot menu; ctl "select Hardware" "wait 2" "select MMU" "wait 2"; shot settings; stop
+  boot czech on "$G/t0-t1-t4.gcode"; chosen; gcode "M32 /usb/t.gcode"; ctl "expect kalibrac" "wait 1" push; heat 215 10; until_file "> T0" uart.log; ctl "wait 2"; shot loading
+  python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 errors) boot errors on "$G/t0-t1-t4.gcode"; begin; until_file "> T0" uart.log; python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 calibration)
   boot calibration on ""; setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed

@@ -1,8 +1,9 @@
 # Flash budget of Buddy firmware (MINI focus)
 
-KB below = 1024 B. Numbers: tag v9.1.0, distro GCC 13.2.1 (official 13.3.1 differs by
-a few KB), measured Dec 2026 with `scripts/flash_used.py` (identical to the linker's
-`Memory region FLASH` line).
+KB below = 1024 B. Numbers: tag v9.1.0, distro GCC 13.2.1 unless said otherwise, measured
+Dec 2026 with `scripts/flash_used.py` (identical to the linker's `Memory region FLASH`
+line). **The official ARM GNU 13.3.rel1 makes the MINI firmware 12 KB smaller** (C library
+built for size), so compare only numbers from the same compiler.
 
 ## Contents
 1. Regions
@@ -49,6 +50,16 @@ RAM on MINI: 130 972 B main + 64 KiB CCMRAM; the stock build uses ~69 % / ~88 %.
 | MK3.5 default (MMU on) | 1 152 128 B | |
 | MK3.5 `HAS_MMU2=NO` (+temporary M1702 guard) | 1 089 572 B | MMU costs **62 556 B** flash, +1 176 B RAM |
 
+v9.2.0, official ARM GNU 13.3.rel1, `DEVELOPMENT_ITEMS_ENABLED=NO`:
+
+| Build | FLASH used | Note |
+|---|---|---|
+| MINI English | 871 756 B | |
+| MINI English + Czech (the official `.bbf`) | 872 436 B | **a language costs 0.7 KB**, its texts are in the external flash |
+| the same + MMU3 of MINI_MMU | 920 728 B | does not fit by 4 248 B, the MMU costs 47.2 KB |
+| the same, fonts of the two languages only (-9.8 KB), no info logs (-7.5 KB) | 902 984 B | free 13 496 B |
+| English + MMU3, the same savings | 896 160 B | the Czech letters are 6.1 KB |
+
 MMU cost split on MK3.5 (symbol deltas): MMU core + GUI + FSM ~37.7 KB (incl. ~7.5 KB
 inlined into `marlin_server::_server_print_loop`), tool mapping / spool join /
 multi-filament change / print-preview mapping ~17.8 KB, MMU FW update over the printer
@@ -83,7 +94,7 @@ Estimated MMU on MINI without tool mapping, spool join and FW update: ~40-47 KB.
 
 | Tier | Item | Saves | User impact |
 |---|---|---|---|
-| 0 | `DEVELOPMENT_ITEMS_ENABLED=NO` | 31.4 KB (measured) | green dev menus, error-test screen, e2ee; official releases very likely ship without them (ask the user whether green menu items are visible) |
+| 0 | `DEVELOPMENT_ITEMS_ENABLED=NO` | 31.4 KB (measured) | green dev menus, error-test screen, e2ee; official releases ship without them (proven on 9.2.0, `build-in-container.md` section 2) |
 | 1 | `LOG_LOWEST_SEVERITY=3` | 8.0 KB (measured) | none (fewer info log lines) |
 | 1 | QR on error screens (keep qrcodegen for Connect registration) | ~1.5 KB | no QR on error screens |
 | 2 | Fonts EN+CZ glyphs only (124 instead of 170) | 9.7 KB (computed) | DE/FR/ES/IT/PL accents in file names render as `?` |
@@ -114,5 +125,7 @@ ESP firmware (`/esp/*`), MMU firmware (`/mmu/fw.bin`), puppy firmwares. Shrinkin
 page, images or translations frees nothing in internal flash. See
 `src/resources/CMakeLists.txt`.
 
-Also already minimal: MINI default build is English-only (`TRANSLATIONS`), `TMC_DEBUG`
+Dropping a language does not help either: 0.7 KB of code, the letters are dropped separately.
+
+Also already minimal: MINI default preset is English-only (`mini`, the official files are `mini-en-cs` and so on), `TMC_DEBUG`
 is off, `bsod()` stores only `__FILE_NAME__` + line, `assert` is compiled out (NDEBUG).

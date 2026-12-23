@@ -23,15 +23,15 @@ fi
 # The development items are on by default, official releases do not have them. They cost 31 KB and the MMU would not fit
 args=(-D "BUILD_NUMBER:STRING=$build_number" -D DEVELOPMENT_ITEMS_ENABLED:BOOL=NO)
 if [ "${STOCK:-NO}" = YES ]; then
-  preset=mini-en-cs suffix=+$build_number
+  suffix=+$build_number
 else
-  preset=mini suffix=+$build_number.MMU3.${RELEASE:-$version}
+  suffix=+$build_number.MMU3.${RELEASE:-$version}
   args+=(-D HAS_MMU2:BOOL=YES)
 fi
 [ -n "$ESP_NIC_PREBUILT_DIR" ] && args+=(-D "ESP_NIC_PREBUILT_DIR:PATH=$ESP_NIC_PREBUILT_DIR")
 [ -n "$TOOLCHAIN_FILE" ] && args+=(--toolchain "$TOOLCHAIN_FILE")
 
 cd "$src"
-python3 utils/build.py --preset "$preset" --build-type release --bootloader yes \
+python3 utils/build.py --preset mini-en-cs --build-type release --bootloader yes \
   --version-suffix "$suffix" --version-suffix-short "$suffix" "${args[@]}" $BUILD_ARGS
 ls -l build/products/*.bbf

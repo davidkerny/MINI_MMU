@@ -59,7 +59,7 @@ Reset sequence (`src/mmu2/mmu2_power.cpp`, over-UART variant): activate ext rese
 
 ## 4. The MINI port (done, simulator only so far)
 
-Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHAS_MMU2=YES`; costs about 44 KB, over 20 KB of it saved elsewhere (`flash-budget.md`).
+Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHAS_MMU2=YES`; costs 47 KB (9.2.0, official compiler), 17 KB of it saved elsewhere (`flash-budget.md`).
 
 **Bowden toolchange.** MMU printers expect the filament sensor behind the extruder gears and a short way to the nozzle. The MINI has it the other way round.
 - Load: the MMU pushes `sensor-to-gears + 20 mm` past the sensor (register Extra_Load_Distance, 8 bits), then the extruder feeds the tube.

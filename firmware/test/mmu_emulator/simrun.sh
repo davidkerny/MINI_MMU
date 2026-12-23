@@ -8,7 +8,7 @@ d=$(realpath "$1"); k=$2; t=$3; shift 3
 cd "$d" || exit 1
 mkdir -p usb
 # A real FAT32 image: the virtual one of QEMU (fat:rw:usb) fails to read the ends of some files
-rm -f usb.img && mkfs.vfat -F 32 -C usb.img 65536 > /dev/null && mcopy -s -i usb.img usb/* ::/ || exit 1
+rm -f usb.img && mkfs.vfat -F 32 -C usb.img 65536 > /dev/null && LC_ALL=C.UTF-8 mcopy -s -i usb.img usb/* ::/ || exit 1
 rm -f script.sock uart.sock ctl clock
 if [ -n "$EXACT" ]; then
   export MINI404_CLOCK=clock

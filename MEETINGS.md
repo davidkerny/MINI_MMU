@@ -94,5 +94,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: bugs of the original firmware are not reported to Prusa without SH's OK.** First show what the bug is about, which printers have it and whether it matters in real life. -> `AGENTS.md`, rule 8.
 - **SH: the bugs found in the original firmware do not matter in real life**, nothing goes to Prusa. Driver errors came from the weak 5 V of the MMU2S, the MMU3 does not have them; `Disable MMU`
   is not in the menu during a print; an MMU that stops answering ends in `COMMUNICATION ERROR`. Our fixes stay.
-- **CEO: we build with the compiler Prusa uses**, ARM GNU 13.3.rel1. Their own 9.2.0 comes out of it byte for byte the same, so we start from the same place as they do.
+- **CEO: we build with the compiler Prusa uses**, ARM GNU 13.3.rel1. Their own 9.2.0 comes out of it with the very same program, only the icons get packed in another order.
   And 12 KB of flash for free, the C library of the one from Ubuntu is built for speed, not for size.
+- **CEO: Czech stays in the firmware**, the same pair of languages as in the official Czech file. One language would be enough for SH, but the second one costs 0.7 KB of code and 6 KB of
+  letters, the texts live in the external chip. So the update takes nothing away from a plain MINI and file names keep their háčky.

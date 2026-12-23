@@ -1,0 +1,398 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:20:14 +0000
+Subject: [PATCH] lang: Add Czech texts for the MMU on the MINI
+
+Titles of the MMU errors have to fit 20 characters.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/lang/po/cs/Prusa-Firmware-Buddy_cs.po | 321 +++++++++++++++++++++-
+ 1 file changed, 313 insertions(+), 8 deletions(-)
+
+diff --git a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
+index d0785c3b..297fdeb5 100644
+--- a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
++++ b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
+@@ -2378,7 +2378,7 @@ msgstr "FINDA NESEPNULA"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:17
+ msgid "FINDA FILAM. STUCK"
+-msgstr "FINDA: ZASEKLÝ FILAMENT"
++msgstr "FINDA: FIL. UVÍZL"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:18
+ msgid ""
+@@ -2454,7 +2454,7 @@ msgstr "F. SENZOR NESEPNUL"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:31
+ msgid "FSENSOR FIL. STUCK"
+-msgstr "FSENZOR: ZASEKLÝ FILAMENT"
++msgstr "FSENZOR: FIL. UVÍZL"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:45
+ msgid "FSENSOR TOO EARLY"
+@@ -4012,7 +4012,7 @@ msgstr "I2C ODESLÁNÍ NEDEFINOVÁNO"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:80
+ msgid "IDLER CANNOT HOME"
+-msgstr "IDLER - CHYBA HOMINGU"
++msgstr "IDLER: CHYBA HOME"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:87
+ msgid "IDLER CANNOT MOVE"
+@@ -4394,7 +4394,7 @@ msgstr "ZAVÉST"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:59
+ msgid "LOAD TO EXTR. FAILED"
+-msgstr "ZAVEDENÍ DO EXTRUDERU SELHALO"
++msgstr "ZAVEDENÍ SELHALO"
+ 
+ #: tmp_error_headers/error_list.hpp:1072
+ msgid "LOADCELL MEASURE FAILED"
+@@ -4803,7 +4803,7 @@ msgstr "CHYBA MMU MCU"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:248
+ msgid "MMU MCU UNDERPOWER"
+-msgstr "MMU MCU NEDOSTATEČNÉ NAPÁJENÍ"
++msgstr "NÍZKÉ NAPĚTÍ MMU MCU"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:249
+ msgid ""
+@@ -7194,7 +7194,7 @@ msgstr "VÝBĚR ÚLOŽIŠTĚ"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:66
+ msgid "SELECTOR CANNOT HOME"
+-msgstr "SELEKTOR: CHYBA HOMINGU"
++msgstr "SELEKTOR: CHYBA HOME"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:73
+ msgid "SELECTOR CANNOT MOVE"
+@@ -7801,7 +7801,7 @@ msgstr "CHYBA: TMC PŘEHŘÁTÍ"
+ #: tmp_error_headers/error_list_mmu.hpp:185
+ #: tmp_error_headers/error_list_mmu.hpp:192
+ msgid "TMC UNDERVOLTAGE ERR"
+-msgstr "CHYBA: NÍZKÉ NAPĚTÍ TMC"
++msgstr "NÍZKÉ NAPĚTÍ TMC"
+ 
+ #: tmp_error_headers/error_list_mmu.hpp:109
+ msgid ""
+@@ -9349,7 +9349,7 @@ msgstr "VAROVÁNÍ"
+ #: tmp_error_headers/error_list_mmu.hpp:101
+ #: tmp_error_headers/error_list_mmu.hpp:108
+ msgid "WARNING TMC TOO HOT"
+-msgstr "VAROVÁNÍ: PŘEHŘÍVÁNÍ TMC"
++msgstr "TMC SE PŘEHŘÍVÁ"
+ 
+ #: src/gui/screen_menu_network_settings.cpp:16
+ msgid "WI-FI"
+@@ -9867,3 +9867,308 @@ msgstr "vyčkejte"
+ #: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:45
+ msgid "tighten"
+ msgstr "utáhnout"
++
++msgid "FIRMWARE CRASHED"
++msgstr "FIRMWARE SPADL"
++
++msgid "ERROR WITHOUT TEXT"
++msgstr "CHYBA BEZ POPISU"
++
++msgid "MMU FW CRASHED"
++msgstr "FIRMWARE MMU SPADL"
++
++msgid "UNEXPECTED MMU ERROR"
++msgstr "NEČEKANÁ CHYBA MMU"
++
++msgid ""
++"Restart the printer, the print is lost. Does it happen again? Settings > "
++"System > Save Crash Dump, then send the file with a description to "
++"github.com/davidkerny/MINI_MMU"
++msgstr ""
++"Restartujte tiskárnu, tisk je ztracený. Opakuje se to? Nastavení > Systém > "
++"Uložit výpis chyb, soubor pak pošlete s popisem na "
++"github.com/davidkerny/MINI_MMU"
++
++msgid ""
++"Several loads in a row have failed. Clean the gears of the extruder and "
++"check the PTFE tubes. More at prusa.io/mmu-care"
++msgstr ""
++"Několik zavedení po sobě selhalo. Vyčistěte kolečka extruderu a zkontrolujte"
++" PTFE trubičky. Více na prusa.io/mmu-care"
++
++msgid ""
++"This firmware has no\n"
++"text for this error.\n"
++"Write its number to\n"
++"github.com/davidkerny/\n"
++"MINI_MMU"
++msgstr ""
++"Tento firmware nemá\n"
++"k této chybě popis.\n"
++"Napište její číslo na\n"
++"github.com/davidkerny/\n"
++"MINI_MMU"
++
++msgid ""
++"The filament has not reached the filament sensor. Is the PTFE tube free and "
++"connected? Does the sensor work? If so, raise Front PTFE Length in Settings "
++"> Hardware > MMU."
++msgstr ""
++"Filament nedošel k senzoru. Je PTFE trubička volná a zapojená? Funguje "
++"senzor? Pak zvyšte Délku PTFE trubičky v Nastavení > Hardware > MMU."
++
++msgid ""
++"The filament is stuck in the extruder or in the filament sensor. Heat the "
++"nozzle, pull the filament out by hand and press Retry. Does it happen often?"
++" Check Gears-Nozzle in Settings > Hardware > MMU."
++msgstr ""
++"Filament vázne v extruderu nebo v senzoru. Nahřejte trysku, vytáhněte ho "
++"rukou a stiskněte ZNOVU. Děje se to často? Ověřte Kolečka-tryska v Nastavení"
++" > Hardware > MMU."
++
++msgid ""
++"The filament sensor turned on too soon. A piece of filament is left in the "
++"PTFE tube or in the sensor. If not, lower Front PTFE Length in Settings > "
++"Hardware > MMU."
++msgstr ""
++"Senzor filamentu sepnul moc brzy. V PTFE trubičce nebo v senzoru zůstal "
++"kousek filamentu. Pokud ne, snižte Délku PTFE trubičky v Nastavení > "
++"Hardware > MMU."
++
++msgid ""
++"The filament has not got from the extruder gears to the hotend. Cut off its "
++"tip, clean the gears and the PTFE tube. Happens often? Check Gears-Nozzle in"
++" Settings > Hardware > MMU."
++msgstr ""
++"Filament nedošel od koleček extruderu do hotendu. Ustřihněte špičku, "
++"vyčistěte kolečka a PTFE trubičku. Děje se to často? Ověřte Kolečka-tryska v"
++" Nastavení > Hardware > MMU."
++
++msgid ""
++"The Selector has not found its end. Remove whatever blocks it, a filament "
++"sticking out most often. Nothing there? Change Selector StallGuard in "
++"Settings > Hardware > MMU by 1."
++msgstr ""
++"Selektor nenašel doraz. Odstraňte, co ho blokuje, nejčastěji trčící "
++"filament. Nic tam není? Změňte Selektor StallGuard v Nastavení > Hardware > "
++"MMU o 1."
++
++msgid ""
++"The Selector got stuck on its way. Remove whatever blocks it, a filament "
++"sticking out most often. Nothing there? Change Selector StallGuard in "
++"Settings > Hardware > MMU by 1."
++msgstr ""
++"Selektor se cestou zasekl. Odstraňte, co ho blokuje, nejčastěji trčící "
++"filament. Nic tam není? Změňte Selektor StallGuard v Nastavení > Hardware > "
++"MMU o 1."
++
++msgid ""
++"The Idler has not found its end. Remove whatever blocks it. Nothing there? "
++"Change Idler StallGuard in Settings > Hardware > MMU by 1, the right value "
++"depends on the MMU power supply."
++msgstr ""
++"Idler nenašel doraz. Odstraňte, co ho blokuje. Nic tam není? Změňte Idler "
++"StallGuard v Nastavení > Hardware > MMU o 1, správná hodnota závisí na "
++"napájení MMU."
++
++msgid ""
++"The Idler got stuck on its way. Remove whatever blocks it. Nothing there? "
++"Change Idler StallGuard in Settings > Hardware > MMU by 1, the right value "
++"depends on the MMU power supply."
++msgstr ""
++"Idler se cestou zasekl. Odstraňte, co ho blokuje. Nic tam není? Změňte Idler"
++" StallGuard v Nastavení > Hardware > MMU o 1, správná hodnota závisí na "
++"napájení MMU."
++
++msgid ""
++"The MMU has a problem with its power. Check 24 V, 5 V and all connectors "
++"between the adapter and the MMU."
++msgstr ""
++"MMU má potíže s napájením. Zkontrolujte 24 V, 5 V a všechny konektory mezi "
++"adaptérem a MMU."
++
++msgid ""
++"5 V of the MMU is too low. Check the adapter board and the connectors "
++"between it and the MMU."
++msgstr ""
++"5 V pro MMU je moc nízké. Zkontrolujte desku adaptéru a konektory mezi ní a "
++"MMU."
++
++msgid ""
++"1. No LED on the MMU shines? Check 24 V and the fuse.\n"
++"2. Is the cable in J23 fully in?\n"
++"3. TX goes to RX and RX to TX.\n"
++"The print goes on once the MMU answers."
++msgstr ""
++"1. Nesvítí na MMU žádná LED? Zkontrolujte 24 V a pojistku.\n"
++"2. Je kabel v J23 zasunutý?\n"
++"3. TX patří na RX a RX na TX.\n"
++"Tisk bude pokračovat, až se MMU ozve."
++
++msgid ""
++"The MMU answers, but it makes no sense. Check the ground wire and the level "
++"shifter, keep the cable away from motor wires. The MMU needs firmware 3.0.4."
++msgstr ""
++"MMU odpovídá, ale nedává to smysl. Zkontrolujte zemnicí vodič a převodník "
++"úrovní, kabel veďte dál od motorů. MMU potřebuje firmware 3.0.4."
++
++msgid ""
++"This printer needs MMU firmware 3.0.4. Connect the MMU to a computer by USB "
++"and flash it with PrusaSlicer."
++msgstr ""
++"Tato tiskárna potřebuje v MMU firmware 3.0.4. Připojte MMU přes USB k "
++"počítači a nahrajte ho z PrusaSliceru."
++
++msgid ""
++"Firmware of the MMU has crashed. Reset the MMU, check that no filament is "
++"stuck in it and go on. Happens again? The MMU needs firmware 3.0.4."
++msgstr ""
++"Firmware MMU spadl. Resetujte MMU, ověřte, že v ní nezůstal filament, a "
++"pokračujte. Opakuje se to? MMU potřebuje firmware 3.0.4."
++
++msgid ""
++"The MMU reports an error this firmware does not know, the MMU firmware is "
++"probably not 3.0.4. Reset the MMU."
++msgstr ""
++"MMU hlásí chybu, kterou tento firmware nezná. Nejspíš v ní není firmware "
++"3.0.4. Resetujte MMU."
++
++msgid ""
++"Driver of the Pulley motor does not answer. Does the MMU get 24 V? Check its"
++" supply and fuse, then reset the MMU. No change: the MMU board is broken."
++msgstr ""
++"Driver motoru Pulley neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a pojistku,"
++" pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++
++msgid ""
++"The driver of the Pulley motor has restarted, 24 V dropped for a moment most"
++" likely. Check the supply, its fuse and the power wires of the MMU."
++msgstr ""
++"Driver motoru Pulley se restartoval, nejspíš na chvíli kleslo napětí 24 V. "
++"Zkontrolujte zdroj, jeho pojistku a napájecí vodiče MMU."
++
++msgid ""
++"24 V of the MMU dropped while the Pulley motor was running. Check the "
++"supply, its fuse and the power wires of the MMU."
++msgstr ""
++"Za běhu motoru Pulley kleslo napětí 24 V pro MMU. Zkontrolujte zdroj, jeho "
++"pojistku a napájecí vodiče MMU."
++
++msgid ""
++"Short circuit on the Pulley motor. Switch the MMU off, check the cable and "
++"the connector of the motor. No change with another motor: the MMU board is "
++"broken."
++msgstr ""
++"Zkrat na motoru Pulley. Vypněte MMU, zkontrolujte kabel a konektor motoru. "
++"Nepomohl ani jiný motor? Deska MMU je vadná."
++
++msgid ""
++"The driver of the Pulley motor has failed its test. Check 24 V and the motor"
++" cable, reset the MMU. No change: the MMU board is broken."
++msgstr ""
++"Driver motoru Pulley neprošel testem. Zkontrolujte 24 V a kabel motoru, pak "
++"MMU resetujte. Nepomohlo? Deska MMU je vadná."
++
++msgid ""
++"Driver of the Selector motor does not answer. Does the MMU get 24 V? Check "
++"its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++msgstr ""
++"Driver motoru selektoru neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a "
++"pojistku, pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++
++msgid ""
++"The driver of the Selector motor has restarted, 24 V dropped for a moment "
++"most likely. Check the supply, its fuse and the power wires of the MMU."
++msgstr ""
++"Driver motoru selektoru se restartoval, nejspíš na chvíli kleslo napětí 24 "
++"V. Zkontrolujte zdroj, jeho pojistku a napájecí vodiče MMU."
++
++msgid ""
++"24 V of the MMU dropped while the Selector motor was running. Check the "
++"supply, its fuse and the power wires of the MMU."
++msgstr ""
++"Za běhu motoru selektoru kleslo napětí 24 V pro MMU. Zkontrolujte zdroj, "
++"jeho pojistku a napájecí vodiče MMU."
++
++msgid ""
++"Short circuit on the Selector motor. Switch the MMU off, check the cable and"
++" the connector of the motor. No change with another motor: the MMU board is "
++"broken."
++msgstr ""
++"Zkrat na motoru selektoru. Vypněte MMU, zkontrolujte kabel a konektor "
++"motoru. Nepomohl ani jiný motor? Deska MMU je vadná."
++
++msgid ""
++"The driver of the Selector motor has failed its test. Check 24 V and the "
++"motor cable, reset the MMU. No change: the MMU board is broken."
++msgstr ""
++"Driver motoru selektoru neprošel testem. Zkontrolujte 24 V a kabel motoru, "
++"pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++
++msgid ""
++"Driver of the Idler motor does not answer. Does the MMU get 24 V? Check its "
++"supply and fuse, then reset the MMU. No change: the MMU board is broken."
++msgstr ""
++"Driver motoru idleru neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a pojistku,"
++" pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++
++msgid ""
++"The driver of the Idler motor has restarted, 24 V dropped for a moment most "
++"likely. Check the supply, its fuse and the power wires of the MMU."
++msgstr ""
++"Driver motoru idleru se restartoval, nejspíš na chvíli kleslo napětí 24 V. "
++"Zkontrolujte zdroj, jeho pojistku a napájecí vodiče MMU."
++
++msgid ""
++"24 V of the MMU dropped while the Idler motor was running. Check the supply,"
++" its fuse and the power wires of the MMU."
++msgstr ""
++"Za běhu motoru idleru kleslo napětí 24 V pro MMU. Zkontrolujte zdroj, jeho "
++"pojistku a napájecí vodiče MMU."
++
++msgid ""
++"Short circuit on the Idler motor. Switch the MMU off, check the cable and "
++"the connector of the motor. No change with another motor: the MMU board is "
++"broken."
++msgstr ""
++"Zkrat na motoru idleru. Vypněte MMU, zkontrolujte kabel a konektor motoru. "
++"Nepomohl ani jiný motor? Deska MMU je vadná."
++
++msgid ""
++"The driver of the Idler motor has failed its test. Check 24 V and the motor "
++"cable, reset the MMU. No change: the MMU board is broken."
++msgstr ""
++"Driver motoru idleru neprošel testem. Zkontrolujte 24 V a kabel motoru, pak "
++"MMU resetujte. Nepomohlo? Deska MMU je vadná."
++
++msgid ""
++"Does the filament sensor watch the extruder gears?\n"
++"NO: it is on the PTFE tube."
++msgstr ""
++"Hlídá senzor filamentu kolečka extruderu?\n"
++"NE: je na PTFE trubičce."
++
++msgid "Restart and Home MMU"
++msgstr "Restart a homing MMU"
++
++msgid "Sensor-Gears"
++msgstr "Senzor-kolečka"
++
++msgid "Gears-Nozzle"
++msgstr "Kolečka-tryska"
++
++msgid "Idler StallGuard"
++msgstr "Idler StallGuard"
++
++msgid "Selector StallGuard"
++msgstr "Selektor StallGuard"
++
++msgid "Push the filament into the extruder until the gears grab it."
++msgstr "Zasouvejte filament do extruderu, dokud ho kolečka nechytí."
++
++msgid ""
++"Selftest FAILED. The sensor has to be off without a filament and on with it,"
++" also while the extruder is turning. Check it and try again."
++msgstr ""
++"Selftest SELHAL. Senzor musí být bez filamentu vypnutý a s filamentem "
++"sepnutý, i když se extruder točí. Zkontrolujte ho a zkuste to znovu."

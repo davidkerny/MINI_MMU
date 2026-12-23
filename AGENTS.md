@@ -81,6 +81,7 @@ not "later" (later is where knowledge goes to die).
 - [ ] `check_stock_identical.sh` passes
 - [ ] flash margin at least 2 KB, printed by the build
 - [ ] upstream unit tests + our tests pass
+- [ ] `firmware/test/check_texts.py`: every MMU error has a Czech text that fits the display
 - [ ] simulator: boot, single-material scenario with MMU off, all MMU scenarios
 - [ ] `bbf_tool.py info`: real ESP images, bootloader digest, printer type MINI
 - [ ] `CHANGELOG.md`, `HANDOFF.md`, `docs/TEST_REPORT.md` updated, then `firmware/VERSION` + 1

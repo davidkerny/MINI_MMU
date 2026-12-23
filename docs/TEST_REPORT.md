@@ -9,6 +9,7 @@
 | Printer | [MINI404](https://github.com/vintagepc/MINI404) 0.9.10 with our fixes (`firmware/test/mini404/`), it runs the real `.bbf` |
 | MMU | the **original MMU3 firmware 3.0.4** compiled for a PC, with simulated motors, FINDA, filament and tubes (`firmware/test/mmu_emulator/`) |
 | Between them | the UART at real speed, 115200 Bd |
+| Compiler | the one Prusa uses, ARM GNU 13.3.rel1. The original 9.2.0 built with it gives the same program as in the file from Prusa, 872 436 B. Only the icons are packed in another order |
 
 The simulator checks the logic, not the physics. Skipped steps, tips, stringing and electricity will show on the table.
 
