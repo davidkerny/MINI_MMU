@@ -102,6 +102,8 @@ Patches: `firmware/patches/` in github.com/davidkerny/MINI_MMU. Build with `-DHA
 - Upstream bugs in the texts: every MMU error has the bit 0x8000 set and `ContainsBit()` compared it too -> all motor driver errors look like `TMC DRIVER ERROR`;
   0x800D (low 5 V) has no text at all.
 - Without `HAS_TOOL_MAPPING` Prusa Connect may still send a print with swapped slots, upstream ignores the swap silently -> refuse such a command.
+- Without `HAS_TOOL_MAPPING` nobody compares the materials of the slots with the file either, the tools mapping screen does that. `PrintPreview::stateFromPrinterCheck`
+  throws `VirtualToolCheck::filament_type` away; keep it for the MMU and the ordinary list of incompatibilities shows it, texts included.
 - The check of `M862.6 P"MMU3"` runs when the print is being started. In the first seconds after the power-on the MMU is not connected yet -> `Sliced for MMU`.
 - `marlin_server::enqueue_gcode()` ends with a red screen when the queue is full. From inside of a running G-code use `inject()`.
 - MMU3 firmware has to be exactly the version the printer expects (3.0.4).
