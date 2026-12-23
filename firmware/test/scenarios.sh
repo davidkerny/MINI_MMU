@@ -156,8 +156,8 @@ runout)
     ctl "mmu left 0 40"; say "the spool is empty"; ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push
   else # nobody watches the spool, only the sensor. 30 mm of filament are left in front of it.
     [ $mode = off ] || gcode "M86 S60" # heaters off after a minute without a move, not after half an hour
+    [ -z "$2" ] || ctl "mmu gears 2"
     ctl "wait 20" "mmu left 0 -$(($(place sensor) - 30))"; say "the spool is empty"; until_file "fsensor 0" mmu.log
-    [ -z "$2" ] || ctl "mmu gears 1"
     ctl "expect unload successful"; shot question
     if [ -n "$2" ]; then ctl "button NO" "expect CONTINUE"; shot manual; ctl "mmu tip 0 20" "mmu gears 0" "button CONTINUE"
     elif [ $mode = off ]; then ctl push "expect remove filament" "mmu tip 0 20"

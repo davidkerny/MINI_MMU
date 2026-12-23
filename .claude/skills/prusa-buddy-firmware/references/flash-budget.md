@@ -57,7 +57,7 @@ v9.2.0, official ARM GNU 13.3.rel1, `DEVELOPMENT_ITEMS_ENABLED=NO`:
 | MINI English | 871 756 B | |
 | MINI English + Czech (the official `.bbf`) | 872 436 B | **a language costs 0.7 KB**, its texts are in the external flash |
 | the same + MMU3 of MINI_MMU | 920 728 B | does not fit by 4 248 B, the MMU costs 47.2 KB |
-| the same, fonts of the two languages only (-9.8 KB), no info logs (-7.5 KB) | 902 984 B | free 13 496 B |
+| the same, fonts of the two languages only (-9.8 KB), no info logs (-7.5 KB) | 903 072 B | free 13 408 B |
 | English + MMU3, the same savings | 896 160 B | the Czech letters are 6.1 KB |
 
 MMU cost split on MK3.5 (symbol deltas): MMU core + GUI + FSM ~37.7 KB (incl. ~7.5 KB

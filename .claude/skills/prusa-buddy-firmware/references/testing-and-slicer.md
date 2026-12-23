@@ -96,3 +96,9 @@ writes (`M708 A0x1e X12` = pulley current), end G-code unloads with `M702`.
 For a Bowden printer (MINI) re-measure `cooling_tube_*`, `parking_pos_retraction`,
 `extra_loading_move` on the actual hotend and use the "@MMU" filament variants
 (ramming parameters, cooling moves). Deliver as an importable config bundle (.ini).
+
+PrusaSlicer 2.9 and newer: the place of the purge tower belongs to the project (3MF file
+`Metadata/Prusa_Slicer_wipe_tower_information.xml`), `wipe_tower_x`/`wipe_tower_y` in a profile are ignored. A new project
+starts at 180, 140 mm, that is off a 180 mm bed; `A` (Arrange) puts it back. Named presets can be sliced without a window:
+`--datadir D --printer-profile P --print-profile Q --material-profile "F1;F2;..."`, presets as files in `D/printer`, `D/print`,
+`D/filament`, plus a `D/PrusaSlicer.ini`.

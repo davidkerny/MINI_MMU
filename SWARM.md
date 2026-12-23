@@ -31,7 +31,7 @@ back. No worker edits a file somebody else owns; no worker pushes.
 | Work | Who | State |
 |---|---|---|
 | Firmware | CEO | `MMU3.1` (alpha) released, `MMU3.2` in development |
-| Independent firmware review | Inspector | `MMU3.1` done, 10 findings fixed; `MMU3.2` in progress |
+| Independent firmware review | Inspector | `MMU3.1` done, 10 findings fixed; `MMU3.2` done, 3 findings fixed |
 | Buddy I/O bible | Archivist | written, checked by the CEO |
 | Adapter schematic + BOM | CEO | revision A done, reviewed by the Inspector |
 | Filament sensor at the gears | CEO | drawn, waits for somebody with a 3D printer |

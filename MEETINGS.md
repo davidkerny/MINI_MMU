@@ -98,3 +98,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   And 12 KB of flash for free, the C library of the one from Ubuntu is built for speed, not for size.
 - **CEO: Czech stays in the firmware**, the same pair of languages as in the official Czech file. One language would be enough for SH, but the second one costs 0.7 KB of code and 6 KB of
   letters, the texts live in the external chip. So the update takes nothing away from a plain MINI and file names keep their háčky.
+- **CEO: second independent review, only of what is new in `MMU3.2`.** The toolchange is right. Three mistakes in what happens without the MMU, all fixed: with nobody around the gears
+  turned and the nozzle stayed hot forever, a filament stuck in the nozzle was taken for one that is gone, after `DISABLE MMU` the gears could grab the old filament.
