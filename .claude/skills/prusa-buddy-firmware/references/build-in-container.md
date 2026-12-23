@@ -4,7 +4,7 @@ Verified on tag v9.1.0 (Dec 2026) in a cloud container with an allow-listed prox
 
 ## Contents
 1. Source and dependencies
-2. When bootstrap cannot download the toolchain
+2. The compiler
 3. Configure + build commands
 4. Useful CMake switches
 5. Known build errors and fixes
@@ -28,19 +28,25 @@ cd buddy && python3 utils/bootstrap.py
 - `python3 utils/bootstrap.py --print-dependency-directory <name>` prints where a
   dependency is expected (useful when placing a manual download).
 
-## 2. When bootstrap cannot download the toolchain
+## 2. The compiler
 
-developer.arm.com is often blocked. Do NOT route around a blocked host through a
-mirror on your own (a switch to an xPack GitHub mirror was refused by the permission
-system once); ask the user to allow the host, or use the distro toolchain, which the
-repo supports via `cmake/AnyGccArmNoneEabi.cmake`:
+**Get the official one if you can**: `developer.arm.com`, `arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi.tar.xz`
+(SHA-256 `95c011ce...4af4`, published next to it), unpacked as `.dependencies/gcc-arm-none-eabi-13.3.1`. No shims needed, and the
+result is what Prusa ships. Proof on v9.2.0, December 2026: preset `mini-en-cs`, release, bootloader,
+`-DDEVELOPMENT_ITEMS_ENABLED=NO`, `--version-suffix=+17496 --version-suffix-short=`, `SOURCE_DATE_EPOCH` of the
+release day -> the same 872 436 B as in the official `.bbf`, the program identical. Different: offsets of the icons
+(their order in `qoi.data` follows the order of files in the directory) and the flag "sources changed".
+
+When developer.arm.com is blocked, do NOT route around it through a mirror on your own (a switch to an xPack GitHub
+mirror was refused by the permission system once); ask the user to allow the host, or use the distro toolchain, which
+the repo supports via `cmake/AnyGccArmNoneEabi.cmake`. Good for tests, not for releases: its C library is built for
+speed, the MINI firmware comes out **12 KB bigger**.
 
 ```bash
 apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
 ```
 
-Distro GCC 13.2.1 builds the firmware with two shims (measurement builds only; sizes
-differ from the official 13.3.1 toolchain by a few KB):
+Distro GCC 13.2.1 builds the firmware with two shims:
 
 | Problem | Shim |
 |---|---|
@@ -70,8 +76,8 @@ cd ../build-mini && ninja -j$(nproc) firmware
 - `ninja firmware` builds the ELF; the linker prints `Memory region ... FLASH: used`.
 - A full build takes 3-5 min on 4 cores: run it in the background and poll the log
   (a foreground `sleep` may be blocked). Two builds in parallel share the CPU.
-- The official release pipeline: `utils/build.py --preset ... --final`; `--final` only
-  clears the version suffix.
+- Official releases: `utils/build.py --preset mini-en-cs --build-type release --bootloader yes` with the
+  development items switched off, see section 2. `--final` only clears the version suffix.
 
 ## 4. Useful CMake switches
 

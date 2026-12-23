@@ -76,7 +76,7 @@ The power connector P2 (4 pins):
 5. Unplug the brick. Connect J23, then the MMU with **one** of the two cables.
 6. Plug in the brick (the MMU blinks), then switch on the printer.
 7. MMU firmware has to be **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
-8. On the printer: `Settings > Hardware > MMU` switches the MMU on. It is off after the installation, the MINI is then a plain MINI.
+8. On the printer: `Settings > MMU Unit > On`. It is off after the installation, the MINI is then a plain MINI.
 
 ## 4. 24 V from the printer
 
