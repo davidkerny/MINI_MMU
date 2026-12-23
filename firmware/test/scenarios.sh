@@ -5,7 +5,7 @@
 # settings: on = sensor at the gears, tube = sensor on the tube, off = the MMU has never been on, single = the MMU has been switched off, sensor at the gears
 #
 #   memories                   run this one first: memories of the printer for all the others
-#   question                   the MMU switched on for the first time, NO = sensor on the tube, then off and on again
+#   question                   the MMU switched on for the first time, NO = sensor on the tube, then off and on again, then the sensor off
 #   print <file> [setting]     from the first line to the last one, then where the filament tips have been
 #   runout [setting]           the spool gets empty during a print, a new one comes
 #   change                     Filament Change in the Tune menu
@@ -22,7 +22,7 @@
 #   crash [czech]              an instruction that does not exist, a mistake the firmware finds in itself, a broken thermistor
 #   calibration                first layer calibration with nothing loaded
 #   sensor [setting]           filament sensor calibration, the extruder pulls the filament in when the sensor watches its gears
-#   power [mm]                 power cut with the tip that far from the MMU, the same print again
+#   power [mm] [YES|NO]        power cut with the tip that far from the MMU, the same print again, the answer to Unload filament now?
 #
 # environment: FW = build directory with `firmware` and `firmware.bbf`, BOOT = bootloader.bin, SIM and MMU_EMULATOR see README.md
 here=$(dirname "$(realpath "$0")"); E=$here/mmu_emulator R=$here/run G=$here/gcode
@@ -69,7 +69,7 @@ boot() {
     network="-netdev user,id=mini-eth,hostfwd=tcp:127.0.0.1:$((port + 2000))-:80 -global stm32f4xx-ethernet.connected=true"
   fi
   mode=$memories; [ "$mode" = single ] && memories=on
-  case $memories in on | power) sensor=0 ;; *) sensor=165 ;; esac
+  case $memories in on | power*) sensor=0 ;; *) sensor=165 ;; esac
   [ -n "$memories" ] && { cp "$R/memories/$memories"/* "$D/" || die "run 'scenarios.sh memories' first"; }
   python3 "$E/mkimg.py" "$BOOT" "$FW/firmware.bbf" "$D/fw.bin" || die "no firmware or no bootloader"
   SIM_ARGS="-gdb tcp::$port $network" setsid "$E/simrun.sh" "$D" fw.bin 20000 --sensor-to-gears $sensor "$@" > /dev/null 2>&1 &
@@ -145,7 +145,8 @@ memories)
 question)
   boot question off ""; ctl "twist -4" "wait 1" push "wait 2" "select MMU Unit" "expect watch the extruder" "button NO"; until_file "R22 A" uart.log
   ctl "wait 4" push "wait 4" push; until_file "W14 A" uart.log 2; ctl "wait 3"; shot no-question
-  ctl "select Hardware" "wait 2" "select MMU" "wait 2" "expect Sensor-Gears.*165"; shot settings ;;
+  ctl "select Hardware" "wait 2" "select MMU" "wait 2" "expect Sensor-Gears.*165"; shot settings
+  ctl "select Return" "wait 2" "select Return" "wait 2" "select Filament Senso" "wait 3"; shot sensor-off; ctl "select MMU Unit" "expect enable MMU"; shot needs-sensor ;;
 print)
   boot "print-$(basename "$1" .gcode)-${2:-on}" "${2:-on}" "$1"; begin; finish ;;
 runout)
@@ -222,9 +223,9 @@ sensor)
   ctl "expect Push the|Insert the"; shot insert; ctl "wait 5" "mmu tip 0 $(($(place sensor) + 2))" "expect inserted"; shot inserted; ctl "wait 2" push "expect sensors calibrated|FAILED"; shot result
   ctl "expect Preheat"; tail -1 "$D/trace.csv" | cut -d, -f1,2,8,12 ;;
 power)
-  boot power on "$G/t0-t1-t4.gcode"; begin; until_tip 0 "${1:-300}"; stop; tips=$(tail -1 "$D/trace.csv" | cut -d, -f2-6 | tr , ' '); say "power cut, tips $tips"
-  mkdir -p "$R/memories/power"; cp "$D"/*.bin "$R/memories/power/"; rm "$R/memories/power/fw.bin"
-  MMU_TIPS=$tips boot power power "$G/t0-t1-t4.gcode"; begin; ctl "expect Unload|unload"; shot question; ctl push; finish ;;
+  local name=power${2:+-$2}; boot $name on "$G/t0-t1-t4.gcode"; begin; until_tip 0 "${1:-300}"; stop; tips=$(tail -1 "$D/trace.csv" | cut -d, -f2-6 | tr , ' '); say "power cut, tips $tips"
+  rm -rf "$R/memories/$name"; mkdir -p "$R/memories/$name"; cp "$D"/*.bin "$R/memories/$name/"; rm "$R/memories/$name/fw.bin"
+  MMU_TIPS=$tips boot $name $name "$G/t0-t1-t4.gcode"; begin; ctl "expect Unload|unload"; shot question; ctl "button ${2:-YES}"; finish ;;
 *) sed -n '2,/^$/s/^# \?//p' "$0"; exit 1 ;;
 esac
 say "$scenario done"; stop

@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:26:20 +0000
+Subject: [PATCH] selftest: Offer Load in the first layer calibration with an
+ MMU
+
+The type of the filament is set for every slot of the MMU, so the dialog
+preselected Unload with nothing loaded. That did nothing and asked again.
+---
+ src/common/selftest/selftest_firstlayer.cpp | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/common/selftest/selftest_firstlayer.cpp b/src/common/selftest/selftest_firstlayer.cpp
+index a6d282aa..6bf1b2a6 100644
+--- a/src/common/selftest/selftest_firstlayer.cpp
++++ b/src/common/selftest/selftest_firstlayer.cpp
+@@ -14,9 +14,14 @@
+ #include <config_store/store_instance.hpp>
+ #include <config_store/store_c_api.h>
+ #include <gcode/gcode.h>
++#include <option/has_mmu2.h>
+ #include <option/has_toolchanger.h>
+ #include <tool_index.hpp>
+ 
++#if HAS_MMU2()
++    #include <feature/prusa/MMU2/mmu2_mk4.h>
++#endif
++
+ using namespace selftest;
+ LOG_COMPONENT_REF(Selftest);
+ 
+@@ -77,6 +82,12 @@ LoopResult CSelftestPart_FirstLayer::stateAskFilamentInit() {
+     case filament_status::TypeKnown_SensorNoFilament: // allow load, prepick UNLOAD, force ask preheat
+         rStateMachine.SetFsmPhase(PhasesSelftest::FirstLayer_filament_not_known_or_unsensed);
+         rResult.preselect_response = Response::Unload;
++#if HAS_MMU2()
++        if (MMU2::mmu2.Enabled()) {
++            // The type is set for a slot of the MMU, whether it is loaded or not
++            rResult.preselect_response = Response::Load;
++        }
++#endif
+         break;
+     case filament_status::TypeUnknown_SensorNoFilament: // allow load, prepick LOAD, force ask preheat
+     case filament_status::TypeUnknown_SensorValid: // most likely same as TypeUnknown_SensorNoFilament, but user inserted filament into sensor
