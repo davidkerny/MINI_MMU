@@ -87,12 +87,14 @@ side**; the non-plated peg hole and the "J23" label are at pin 10.
 Measured in Prusa's CAD (GitHub `Original-Prusa-MINI`), not on a real one.
 
 - **Where to sense "the gears hold the filament":** the tension screw of the idler (M3x40, head and spring on the free left side) slides 2.6 to 3.7 mm into the body
-  when a 1.65 to 1.75 mm filament opens the gears. It also tilts by up to 0.9 mm, so guide whatever rides on it.
+  when a 1.65 to 1.75 mm filament opens the gears. It also tilts by up to 0.9 mm: better lean something on its head than hang something on it.
+- **Free place for an add-on:** the lower left corner. A notch there and the hole of the lower mounting screw (6.5 mm deep, D 6.5, in front of the head of that screw)
+  hold a part with nothing unscrewed. Not under the extruder and not on the right: the cable bundle of the head.
 - Held on the Z carriage by two M3x25 from the front. The motor does not have to come off.
 - The input tube (OD 4) goes 28 mm deep and is clamped by an M3x12 whose head is on the carriage side: take the extruder off to change the tube.
 - The right side is taken: the blower of the print head passes 2 mm from it at X = -2, the cable bundle of the head is tied there.
-- Sensor board = `MKxS-IR-sensor`, gate EE-SX1103: window 1.2 x 0.4 mm, 3.1 to 4.3 mm above the board. MINI: light blocked = filament,
-  the chimney of the MK3S and MK3.5 is the other way round.
+- Sensor board = `MKxS-IR-sensor`, gate EE-SX1103: window 1.2 x 0.4 mm, 3.1 to 4.3 mm above the board. An inverter on the board (Q1, 10k pull-up)
+  makes **light passes = signal high, light blocked = signal low**. MINI: high = filament, so light = filament. The chimney of the MK3S and MK3.5 is the other way round.
 - `Info > Sensor Info` shows the sensor live: `INS` / `NINS`.
 
 ## 5. MMU board MM-control rev 0.3 (MMU2S / MMU3 electronics)

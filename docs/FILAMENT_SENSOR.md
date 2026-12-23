@@ -1,58 +1,52 @@
 # Filament sensor in the extruder
 
 **TL;DR:** the sensor on the PTFE tube, with which Prusa blessed the MINI, says "there is filament somewhere in a hose". The MMU needs to know
-"the gears **hold** the filament and **can move it**". Two small printed parts and one new screw move the same sensor to the gears, like on the MK3S and MK4
-with an MMU. It is set by a screw.
+"the gears **hold** the filament and **can move it**". **One printed part** moves the same sensor to the gears, like on the MK3S and MK4 with an MMU.
+Nothing to buy, nothing on the extruder gets unscrewed, a screw sets it.
 
-> State: drawn, checked against the CAD of the original extruder (nothing collides, the light gets covered) and Prusa's photos of it, sliced. **Not printed yet, never been on a real extruder.**
+> State: drawn, checked against the CAD of the original extruder (nothing collides, the light gets covered and uncovered) and sliced. **Not printed yet, never been on a real extruder.**
 > The firmware is ready for it and tested in the simulator.
 
-<img src="img/sensor.png" width="600" alt="Sensor on the left side of the extruder: flag on the tension screw, bracket with the IR board and the calibration screw">
+<img src="img/sensor.png" width="800" alt="Left: the sensor in the lower left corner of the extruder. Right: the same from behind, the finger leans on the tension screw and its blade sits in the light gate">
 
-A filament opens the gears, the idler pulls its tension screw 3 mm into the extruder. The flag rides on that screw and covers the light of the IR board. The bracket holds
-the board on a leaf spring and the calibration screw moves it. The original parts stay as they are, nothing gets drilled or printed again.
+A filament opens the gears and the tension screw of the idler slides 3 mm into the extruder. The finger leans on the head of that screw, follows it
+and pulls its blade out of the light gate. That is all.
 
 ## What you need
 
 | Part | Where to get it |
 |---|---|
-| [flag.stl](../hardware/extruder-sensor/flag.stl) | print from **black** PETG, infrared light goes through the pretty colours |
-| [bracket.stl](../hardware/extruder-sensor/bracket.stl) | print from PETG, 4 perimeters |
-| **Screw M3x50** | buy, the only new one |
-| IR board, its cable, screw M2x8 | the original sensor on the tube |
-| Screw M3x40 | the original tension screw of the idler |
-| Screw M3x25 | the lower one of the two that hold the extruder on the printer |
+| [extruder-sensor.stl](../hardware/extruder-sensor/extruder-sensor.stl) | print it the way it lies, no supports, 0.2 mm, 4 perimeters: 5 g, 35 minutes. **Black PETG**, infrared light goes through the pretty colours |
+| IR board with its cable, screw M2x8 | the original sensor on the tube |
+| 2 screws M3x12 | the same place, they hold its cover |
 
-Both parts print the way they lie in the file, no supports, 6 g in total. Source: [extruder-sensor.scad](../hardware/extruder-sensor/extruder-sensor.scad), after a change of it run
-[check.py](../hardware/extruder-sensor/check.py), it looks for collisions with the original extruder.
+Source: [extruder-sensor.scad](../hardware/extruder-sensor/extruder-sensor.scad), after a change of it run [check.py](../hardware/extruder-sensor/check.py).
 
 ## Putting it together
 
-Filament out, printer off.
+Filament out, printer off. Tension screw of the idler [as Prusa wants it](https://help.prusa3d.com/article/idler-screw-tension_177367): head flush with the plastic.
 
-1. Take the extruder off the printer: two screws M3x25 from the front, top left (it holds the inspection door as well) and bottom left. The motor stays on it.
-   Leave the top right one alone, that is the axis of the idler.
-2. The tube from the MMU goes 28 mm deep into the extruder, in place of the original one. The screw M3x12 on the back of the extruder clamps it.
-3. Take out the tension screw with its spring.
-4. Screw the IR board to the bracket with the M2x8: connector up, light gate in the window of the frame.
-5. Put the extruder back. The upper screw is the original one, with the inspection door on it, tightened only so much that the door still opens.
-   The lower one is the M3x40 and holds the bracket as well.
-6. M3x25 into the side of the bracket. This is the calibration screw, it cuts its own thread.
-7. Screw M3x50, on it the flag, then the spring, back into the hole of the tension screw. The blade of the flag goes into the groove of the bracket.
-   Tighten it until there are **6 mm between the flag and the extruder**, without filament. That is the
-   [original tension](https://help.prusa3d.com/article/idler-screw-tension_177367), head flush with the plastic.
-8. Cable to J9 as before. It is 40 cm long: try it with the extruder all the way up.
+1. IR board to the seat with the M2x8: cable up, light gate towards the finger, the blade of the finger inside the gate. Leave the cable plugged in,
+   pushing it in later could break the spring of the seat.
+2. First M3x12 from the left into the block above the seat, until its tip looks out on the other side. It cuts its own thread. This is the calibration screw.
+3. Put the part from the left into the lower left corner of the extruder: finger on the head of the tension screw, rib in the corner, block flat on the front.
+4. Second M3x12 from the front through the block. It goes a bit askew into the hole with the lower mounting screw and wedges itself there.
+   Tighten it until the part sits firmly. Loose after a year? A bit more.
+5. Cable to J9 as before, with a loop, so that it does not pull at the board. It is 40 cm long: try it with the extruder all the way up.
+
+The tube from the MMU is another job. It goes 28 mm deep into the extruder in place of the original one and the screw that clamps it is on the back, so the extruder has to come
+off: two screws M3x25 from the front, top left (it holds the inspection door as well) and bottom left. The top right one is the axis of the idler, leave it alone. Do it before the sensor.
 
 ## Setting it
 
 1. `Info > Sensor Info`, no filament in the extruder.
-2. Turn the calibration screw **counterclockwise until the display changes from `NINS` to `INS`**.
-3. Turn it **back by one and a half turns**. One turn moves the sensor by 1 mm.
+2. Turn the calibration screw **clockwise until the display changes from `NINS` to `INS`**.
+3. Turn it **back by one and a half turns**. One turn = 1 mm of the tension screw and a filament moves that one by 3 mm, so this is the middle.
 4. Check: `Control > Calibrations & Tests > Filament Sensor Calibration`. The gears turn empty first and the sensor has to stay off. Then they grab the filament you push in,
    through the tube or without it, and turn there and back, the sensor has to stay on. If they pull it in, the display does not change and the filament comes out again
-   after 5 cm, the sensor does not see it: another half a turn counterclockwise.
+   after 5 cm, the sensor does not see it: another half a turn clockwise.
 
-Tension of the idler first, the sensor second: one turn of the tension screw moves the flag by 0.5 mm.
+Changed the tension of the idler? Set the sensor again. The key for the tension screw goes through the hole in the finger.
 
 ## Why bother
 
@@ -71,14 +65,16 @@ Connector **J9** on the Buddy board (silk `FILAMENT SENSOR`), the same as now:
 | J9 | Signal | Sensor |
 |---|---|---|
 | 1 | +5 V | supply |
-| 2 | signal, PB4 | open collector with a 10k pull-up to 5 V in the sensor |
+| 2 | signal, PB4 | transistor to GND and a 10k pull-up to 5 V in the sensor |
 | 3 | GND | GND |
 
 | Signal | The printer reads |
 |---|---|
-| pulled to GND, light passes | no filament |
-| about 5 V, light blocked | **filament** |
+| about 5 V, light passes | **filament** |
+| pulled to GND, light blocked | no filament |
 | nothing connected | sensor not connected, the firmware finds out by itself |
+
+Whatever breaks or falls off lets the light through: the printer sees a filament that is not there and the MMU stops with an error. It does not print air.
 
 **The chimney of the MK3S and MK3.5 does it the other way round**, a plain copy of its lever will say "filament" when there is none.
 A plain microswitch works as well: switch between signal and GND, **closed without filament**, plus 10k from the signal to +5 V.

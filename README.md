@@ -16,7 +16,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 | [Adapter board](hardware/) | schematic and parts list done, not routed, not built |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
 | [Wiring guide](docs/WIRING.md) | done |
-| [Filament sensor at the extruder gears](docs/FILAMENT_SENSOR.md) | firmware ready, two printed parts drawn, set by a screw. Nobody has printed them yet |
+| [Filament sensor at the extruder gears](docs/FILAMENT_SENSOR.md) | firmware ready, one printed part drawn, set by a screw. Nobody has printed it yet |
 | [Buddy board I/O bible](docs/BUDDY_IO_BIBLE.md) | done, every pin of the board |
 
 **What was really tested:** [test report](docs/TEST_REPORT.md). **What changed:** [changelog](CHANGELOG.md).

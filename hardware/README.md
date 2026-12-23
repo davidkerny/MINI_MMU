@@ -1,6 +1,6 @@
 # Adapter board
 
-_Looking for the printed filament sensor? Parts in [extruder-sensor/](extruder-sensor/), how to build it in [docs/FILAMENT_SENSOR.md](../docs/FILAMENT_SENSOR.md)._
+_Looking for the printed filament sensor? The part is in [extruder-sensor/](extruder-sensor/), how to build it in [docs/FILAMENT_SENSOR.md](../docs/FILAMENT_SENSOR.md)._
 
 Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the UART,
 make 5 V from 24 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.

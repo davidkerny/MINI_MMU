@@ -102,3 +102,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   turned and the nozzle stayed hot forever, a filament stuck in the nozzle was taken for one that is gone, after `DISABLE MMU` the gears could grab the old filament.
 - **SH: take J5 of the adapter from the xBuddy.** -> Pin order as its J6, proven on Prusa's photos: pin 1 is marked on the board and the colours of the cable fit the table. The lying
   version of the connector stays, the cable leaves sideways and SH got its exact pads from Molex.
+- **SH: the sensor on the extruder is too complicated**, do it lean: few parts, easy to print. -> One printed part instead of two, no screw to buy instead of an M3x50, nothing on the
+  extruder unscrewed instead of three screws. It wedges itself into the lower left corner, both its screws come from the original sensor.
+- **CEO: the first drawing would have worked backwards.** The IR board has an inverter: light = filament on the MINI, not the other way round. Nobody has printed it. Wiring table and skill fixed.
