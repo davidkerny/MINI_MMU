@@ -37,7 +37,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 5g | The same with the sensor at its original place | the same screens as in the original firmware |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
-| 7b | All 44 errors of the MMU, one after another | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
+| 7b | All 44 errors of the MMU, one after another, English and Czech | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
+| 7b2 | The printer switched to Czech | menus, the question about the sensor, tuning items and loading are Czech. A file called `Držák žárovky, šňůra.gcode` shows with all its letters |
 | 7c | The whole `Filament MMU` menu: preload, load, load again, unload, eject, cut, and `Loading Test` | each does what it says |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
 | 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |

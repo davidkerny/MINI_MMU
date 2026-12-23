@@ -13,7 +13,7 @@
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
 #   menu                       the Filament MMU menu and the Loading Test
-#   names                      a file with Czech letters in its name
+#   names [setting]            a file with Czech letters in its name
 #   czech [code...]            the menu switched to Czech, then all errors of the MMU, or just some
 #   errors [code...]           all errors of the MMU, or just some
 #   calibration                first layer calibration with nothing loaded
@@ -152,7 +152,7 @@ menu)
   ctl "select Preload To" "wait 2" "twist -3" "wait 1" push "wait 2" "select to PLA" "wait 2" "select None" "wait 2" "select Out the"; until_file "< L1 F" uart.log
   ctl "expect FILAMENT MMU" "select Return" "expect Preheat" "wait 1" "twist -1" "wait 1" push "wait 2" "select Loading Test" "wait 2" "select Filament 2"; until_file "< T1 F" uart.log
   until_file "< U0 F" uart.log 3; ctl "expect Test Filament 1"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
-names) NAME="Držák žárovky, šňůra" boot names on "$G/t0-t1-t4.gcode"; ctl "twist 20" "wait 1" push "wait 3"; shot files; ctl push "wait 5"; shot preview ;;
+names) NAME="Držák žárovky, šňůra" boot names "${1:-on}" "$G/t0-t1-t4.gcode"; ctl "twist 20" "wait 1" push "wait 3"; shot files; ctl push "wait 5"; shot preview ;;
 czech)
   chosen() { ctl "twist -4" "wait 1" push "wait 2" "select Language" "wait 2" "select Language" "wait 2" "select tina" "wait 3"; }
   boot czech-menu off ""; chosen; shot time; ctl "twist 20" "wait 1" push "wait 2"; ctl "select MMU jednotka" "expect Hl.d. senzor"; shot question; ctl push; until_file "R22 A" uart.log
