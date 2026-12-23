@@ -47,11 +47,11 @@ The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, abou
 1. **J5 (CLIK-Mate 503148-1290) has no footprint in the KiCad library** and I did not find it at LCSC. Draw it from the
    Molex drawing, or leave J5 out and use the MK3 cable with J3 and J4. I did not invent the pads, guessed pads are
    scrap metal. Compare the pin numbers with J6 of the xBuddy board and beep the whole cable before an MMU meets it, there are 24 V in it.
-2. Compare the pads of **J2** (jack), **J4** (terminal) and **L1** with the drawings from their datasheets, I have not seen those yet. The footprints
-   are the closest ones from the KiCad library.
-3. All 19 LCSC numbers lead to the right part in the right package, checked on 2026-12-23 against the texts of the LCSC and JLC listings that a web search returned.
-   C10216, C14663, C72043 and C155176 were out of stock on some of them. Stock changes daily: look before ordering, the column `MPN` says what to replace.
-   `bom_jlc.csv` lists the FULL build, the column `LITE` says what stays in the LITE one.
+2. The pads and pin numbers of J2, J4, L1, F1, U2 and U3 were compared with the datasheets on 2026-12-23, they fit. J4 is a different brand than its footprint, the hole of 1.4 mm
+   and the pitch are the same.
+3. Every LCSC number in [bom_jlc.csv](adapter/bom_jlc.csv) was opened at LCSC on 2026-12-23: right part, right package, at least 600 pieces there. JLC has its own stock and stock changes
+   daily, the column `MPN` says what to replace. The file lists the FULL build, the column `LITE` says what stays in the LITE one.
+   Replacing C1, C3, C4? Take a low impedance type, they sit in a switching supply. The first choice was an ordinary one with half the ripple current.
 4. J3, J6 and J7 have no LCSC number, any 2.54 mm pin header will do.
 5. On the first board load the 5 V with 0.5 A and look at it with a scope. The capacitors are smaller than in the reference circuit of the XL1509,
    which is made for 2 A.

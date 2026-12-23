@@ -10,7 +10,7 @@ _Rewritten at every stop. Last: 2026-12-23, `MMU3.2` in development, `MMU3.1` (a
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. Printed parts drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
-| Adapter board | schematic rev A reviewed, FULL and LITE build, LCSC numbers checked, not routed |
+| Adapter board | schematic rev A reviewed, FULL and LITE build, parts checked at LCSC and against datasheets, not routed. J5 has no footprint yet |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -21,8 +21,7 @@ _Rewritten at every stop. Last: 2026-12-23, `MMU3.2` in development, `MMU3.1` (a
 
 1. Print the sensor and try it on the extruder, it needs no MMU for that. Watch: how far the flag really moves, whether the sleeve slides in the hole.
 2. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
-3. Adapter board: pads of J2, J4, L1 against their datasheets and a footprint for J5 ([hardware/README.md](hardware/README.md)). Needs lcsc.com and molex.com allowed
-   in the environment. Then route it.
+3. Adapter board: footprint for J5 from the Molex drawing (`5031481290_sd.pdf`, molex.com does not talk to cloud servers, somebody has to download it at home), then route it.
 4. Only then more tuning items for the menu, 8 KB of flash wait for them.
 
 ## Traps

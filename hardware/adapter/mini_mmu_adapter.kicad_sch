@@ -5181,12 +5181,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C7836"
+    (property "LCSC" "C151394"
       (at 129.54 71.12 0)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "TI SN74LVC1G17DBVR"
+    (property "MPN" "Diodes 74LVC1G17W5-7"
       (at 129.54 71.12 0)
       (effects
         (font
@@ -5826,7 +5826,7 @@
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Footprint" "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+    (property "Footprint" "TerminalBlock_MetzConnect:TerminalBlock_MetzConnect_Type073_RT02602HBLU_1x02_P5.08mm_Horizontal"
       (at 233.68 96.52 0)
       (effects
         (font
@@ -6006,12 +6006,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C46641168"
+    (property "LCSC" "C960026"
       (at 44.45 134.62 90)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "R+O SMD1812-200-30"
+    (property "MPN" "BHFUSE BSMD1812-200-30V"
       (at 44.45 134.62 90)
       (effects
         (font
@@ -6139,12 +6139,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C10216"
+    (property "LCSC" "C123820"
       (at 76.2 144.78 90)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "RUILON SMBJ26A"
+    (property "MPN" "MDD SMBJ26A"
       (at 76.2 144.78 90)
       (effects
         (font
@@ -6223,12 +6223,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C82008"
+    (property "LCSC" "C2843277"
       (at 95.25 144.78 0)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "Chengx RVT1H101M0810"
+    (property "MPN" "Rubycon 50TZV100M8X10.5"
       (at 95.25 144.78 0)
       (effects
         (font
@@ -6725,12 +6725,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C82008"
+    (property "LCSC" "C2843277"
       (at 198.12 144.78 0)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "Chengx RVT1H101M0810"
+    (property "MPN" "Rubycon 50TZV100M8X10.5"
       (at 198.12 144.78 0)
       (effects
         (font
@@ -6774,12 +6774,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C82008"
+    (property "LCSC" "C2843277"
       (at 214.63 144.78 0)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "Chengx RVT1H101M0810"
+    (property "MPN" "Rubycon 50TZV100M8X10.5"
       (at 214.63 144.78 0)
       (effects
         (font
@@ -7096,12 +7096,12 @@
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "LCSC" "C72043"
+    (property "LCSC" "C12624"
       (at 256.54 144.78 90)
       (effects
         (font
           (size 1.27 1.27)) hide))
-    (property "MPN" "Everlight 19-217/GHC-YR1S2/3T"
+    (property "MPN" "KENTO KT-0603G"
       (at 256.54 144.78 90)
       (effects
         (font

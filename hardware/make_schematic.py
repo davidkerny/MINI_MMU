@@ -19,10 +19,9 @@ s = Sheet(NAME, 'MINI_MMU adapter: Buddy J23 to MMU3', 'A', '2026-12-22',
            'Untested on real hardware. Read hardware/README.md before powering anything up.',
            'https://github.com/davidkerny/MINI_MMU'))
 
-# LCSC number -> what it is. Package and value compared with the listings of LCSC and JLC on 2026-12-23
+# LCSC number -> what it is. Value, package and stock checked at LCSC on 2026-12-23
 PARTS = {
-    'C7836': 'TI SN74LVC1G17DBVR',
-    'C10216': 'RUILON SMBJ26A',
+    'C12624': 'KENTO KT-0603G',
     'C14663': 'YAGEO CC0603KRX7R9BB104',
     'C21190': 'UNI-ROYAL 0603WAF1001T5E',
     'C2286': 'KENTO KT-0603R',
@@ -31,15 +30,16 @@ PARTS = {
     'C23138': 'UNI-ROYAL 0603WAF3300T5E',
     'C25804': 'UNI-ROYAL 0603WAF1002T5E',
     'C4190': 'UNI-ROYAL 0603WAF2201T5E',
-    'C46641168': 'R+O SMD1812-200-30',
     'C474952': 'Cixi Kefa KF128-5.08-2P-AA',
     'C5174473': 'YJYCOIN YNR1050-680M',
     'C61063': 'XLSEMI XL1509-5.0E1',
-    'C72043': 'Everlight 19-217/GHC-YR1S2/3T',
-    'C82008': 'Chengx RVT1H101M0810',
+    'C123820': 'MDD SMBJ26A',
     'C144400': 'JST B10B-XH-A(LF)(SN)',
+    'C151394': 'Diodes 74LVC1G17W5-7',
     'C155176': 'TI SN74AHCT125DR',
     'C381116': 'XKB DC-005-5A-2.0',
+    'C960026': 'BHFUSE BSMD1812-200-30V',
+    'C2843277': 'Rubycon 50TZV100M8X10.5',
 }
 
 
@@ -139,7 +139,7 @@ capacitor('C6', '100n 50V', 172.72, 97.79, 'C14663')
 s.wire(s.pin('C6', 1), (172.72, s.pin('U1', 14)[1]), s.pin('U1', 14))
 s.wire(s.pin('C6', 2), (172.72, s.pin('U1', 7)[1]), s.pin('U1', 7))
 
-s.place('74xGxx:74LVC1G17', 'U2', '74LVC1G17', 129.54, 71.12, 180, footprint='Package_TO_SOT_SMD:SOT-23-5', **part('C7836'),
+s.place('74xGxx:74LVC1G17', 'U2', '74LVC1G17', 129.54, 71.12, 180, footprint='Package_TO_SOT_SMD:SOT-23-5', **part('C151394'),
         ref_at=(-10.16, -8.89), value_at=(-10.16, -6.604))
 s.no_connect(s.pin('U2', 1))
 resistor('R5', '330R', 111.76, 71.12, 'C23138')
@@ -202,7 +202,7 @@ s.wire((x, y), (x - 20.32, y))
 s.power('GND', (x - 20.32, y))
 stub('J3', 5, 'MMU_RESET', 7.62, True)
 s.text('Dupont 1x5, the same order as on the MMU board (P1) and as the outer row of P3 on the Einsy:\n+5V, RX of the MMU, TX of the MMU, GND, RESET', (193, 81.28), 1.1)
-s.place('Connector:Screw_Terminal_01x02', 'J4', 'MMU 24 V, MK3 cable', 233.68, 96.52, footprint='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal',
+s.place('Connector:Screw_Terminal_01x02', 'J4', 'MMU 24 V, MK3 cable', 233.68, 96.52, footprint='TerminalBlock_MetzConnect:TerminalBlock_MetzConnect_Type073_RT02602HBLU_1x02_P5.08mm_Horizontal',
         **part('C474952'), ref_at=(2.54, 0), value_at=(2.54, 2.54))
 x, y = s.pin('J4', 1)
 s.wire((x, y), (x - 7.62, y))
@@ -216,7 +216,7 @@ s.text('4  POWER: 24 V 2 A adapter, 5.5/2.1 mm jack, plus in the middle', (14, 1
 RAIL, BOTTOM = 134.62, 156.21
 s.place('Connector:Barrel_Jack_Switch', 'J2', '24 V DC', 25.4, 137.16, footprint='Connector_BarrelJack:BarrelJack_Horizontal',
         **part('C381116'), ref_at=(-5.08, -7.366), value_at=(-5.08, -5.08))
-s.place('Device:Polyfuse', 'F1', '2A 30V', 44.45, RAIL, 90, footprint='Fuse:Fuse_1812_4532Metric', **part('C46641168'),
+s.place('Device:Polyfuse', 'F1', '2A 30V', 44.45, RAIL, 90, footprint='Fuse:Fuse_1812_4532Metric', **part('C960026'),
         ref_at=(-2.54, -3.302), value_at=(-2.54, 3.302))
 s.wire(s.pin('J2', 1), s.pin('F1', 1))
 s.wire(s.pin('J2', 3), (35.56, s.pin('J2', 3)[1]), (35.56, BOTTOM))
@@ -226,11 +226,11 @@ s.power('GND', (35.56, BOTTOM))
 s.place('Device:D_Schottky', 'D1', 'SS54', 60.96, RAIL, 180, footprint=SMA, **part('C22452'), ref_at=(-2.54, -3.302), value_at=(-2.54, 3.302))
 s.wire(s.pin('F1', 2), s.pin('D1', 2))
 s.wire(s.pin('D1', 1), (134.62, RAIL))
-s.place('Device:D_Zener', 'D2', 'SMBJ26A', 76.2, 144.78, 270, footprint=SMB, **part('C10216'), ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
+s.place('Device:D_Zener', 'D2', 'SMBJ26A', 76.2, 144.78, 270, footprint=SMB, **part('C123820'), ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
 s.wire((76.2, RAIL), s.pin('D2', 1))
 s.wire(s.pin('D2', 2), (76.2, BOTTOM))
 s.power('GND', (76.2, BOTTOM))
-capacitor('C1', '100u 50V', 95.25, 144.78, 'C82008', 'Capacitor_SMD:CP_Elec_8x10.5', True)
+capacitor('C1', '100u 50V', 95.25, 144.78, 'C2843277', 'Capacitor_SMD:CP_Elec_8x10.5', True)
 capacitor('C2', '100n 50V', 113.03, 144.78, 'C14663')
 for ref, x in (('C1', 95.25), ('C2', 113.03)):
     s.wire((x, RAIL), s.pin(ref, 1))
@@ -256,8 +256,8 @@ s.wire(s.pin('U3', 2), s.pin('L1', 1))
 s.wire(s.pin('L1', 2), (242.57, RAIL))
 x, y = s.pin('U3', 3)
 s.wire((x, y), (x + 2.54, y), (x + 2.54, 128.27), (190.5, 128.27), (190.5, RAIL))
-capacitor('C3', '100u 50V', 198.12, 144.78, 'C82008', 'Capacitor_SMD:CP_Elec_8x10.5', True)
-capacitor('C4', '100u 50V', 214.63, 144.78, 'C82008', 'Capacitor_SMD:CP_Elec_8x10.5', True)
+capacitor('C3', '100u 50V', 198.12, 144.78, 'C2843277', 'Capacitor_SMD:CP_Elec_8x10.5', True)
+capacitor('C4', '100u 50V', 214.63, 144.78, 'C2843277', 'Capacitor_SMD:CP_Elec_8x10.5', True)
 capacitor('C5', '100n 50V', 231.14, 144.78, 'C14663')
 for ref, x in (('C3', 198.12), ('C4', 214.63), ('C5', 231.14)):
     s.wire((x, RAIL), s.pin(ref, 1))
@@ -267,7 +267,7 @@ s.power('+5V', (206.375, RAIL))
 s.power('PWR_FLAG', (222.885, RAIL))
 s.junction((162.56, RAIL), (190.5, RAIL), (198.12, RAIL), (206.375, RAIL), (214.63, RAIL), (222.885, RAIL), (231.14, RAIL))
 resistor('R8', '2k2', 246.38, RAIL, 'C4190')
-s.place('Device:LED', 'D5', 'green', 256.54, 144.78, 90, footprint='LED_SMD:LED_0603_1608Metric', **part('C72043'),
+s.place('Device:LED', 'D5', 'green', 256.54, 144.78, 90, footprint='LED_SMD:LED_0603_1608Metric', **part('C12624'),
         ref_at=(2.54, -1.27), value_at=(2.54, 1.27), justify='right')
 s.wire(s.pin('R8', 2), (256.54, RAIL), s.pin('D5', 2))
 s.wire(s.pin('D5', 1), (256.54, BOTTOM))
