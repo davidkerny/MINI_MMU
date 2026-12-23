@@ -57,7 +57,7 @@ index 55d3677e..71f4124d 100644
  
  void planner_start_moving() {
 diff --git a/src/feature/filament_sensor/filament_sensors_handler.cpp b/src/feature/filament_sensor/filament_sensors_handler.cpp
-index 927100f9..e5b3010a 100644
+index 841b851d..cc9f927f 100644
 --- a/src/feature/filament_sensor/filament_sensors_handler.cpp
 +++ b/src/feature/filament_sensor/filament_sensors_handler.cpp
 @@ -191,7 +191,7 @@ void FilamentSensors::reconfigure_sensors_if_needed(bool force) {
@@ -67,10 +67,10 @@ index 927100f9..e5b3010a 100644
 -        config_store().mmu2_fsensor_to_gears_mm.get() > 0;
 +        MMU2::fsensor_to_extruder_gears() > 0;
  #elif HAS_MMU2()
-         !config_store().is_mmu_rework.get();
+             !config_store().is_mmu_rework.get();
  #else
 diff --git a/src/gui/MItem_mmu.cpp b/src/gui/MItem_mmu.cpp
-index 9f03e81b..209c8b46 100644
+index 357707b2..82f8a79a 100644
 --- a/src/gui/MItem_mmu.cpp
 +++ b/src/gui/MItem_mmu.cpp
 @@ -17,6 +17,7 @@

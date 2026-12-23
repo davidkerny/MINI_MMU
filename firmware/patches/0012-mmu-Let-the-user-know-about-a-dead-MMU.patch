@@ -47,7 +47,7 @@ index 2caece48..4c4ac18e 100644
      sync_e_position_to(0);
  }
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index c344f47f..1011ac04 100644
+index a2ee32f0..d120c06d 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -705,6 +705,9 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
@@ -89,7 +89,7 @@ index c344f47f..1011ac04 100644
          // @@TODO Ugly hack to prevent starting the cooling timer after being stopped
          bool recoveringError = false;
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
-index 8a518100..8ee920d1 100644
+index f9a9bc07..12aac4b0 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 @@ -584,7 +584,7 @@ TEST_CASE("Marlin::MMU2::MMU2 disabled during toolchange", "[Marlin][MMU2]") {

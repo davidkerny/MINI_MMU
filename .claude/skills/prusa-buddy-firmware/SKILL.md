@@ -22,6 +22,8 @@ Facts tied to a version say so; re-check them with grep when the user is on a di
    files in CMake, `/// @file` first line and `#pragma once`, snake_case, no author
    headers, English imperative commit subjects with a lowercase module prefix
    (`mmu: Add USART1 transport for BUDDY`).
+   Formatter: clang-format **16** (`pip install clang-format==16.0.6`), version 18 gives other
+   results. It re-indents a whole table because of one `#if` inside; put `// clang-format off` around such a table.
 3. **Measure, do not guess, and say which configuration a number belongs to.**
    `DEVELOPMENT_ITEMS_ENABLED` defaults to YES and alone moves the MINI by 31 KB.
    Read the top symbols behind any regex-based estimate (see the "snake" trap in

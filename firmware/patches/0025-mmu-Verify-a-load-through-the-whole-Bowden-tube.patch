@@ -39,7 +39,7 @@ index ca311cf1..b75f2db4 100644
  static constexpr float MMU2_BOWDEN_UNLOAD_FEED_RATE = 80.F; // mm/s
  static constexpr float MMU2_BOWDEN_LOAD_FEED_RATE = 60.F; // mm/s
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index cebbe38f..4f9f90fd 100644
+index 4aa8ca31..95a7b24c 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -435,15 +435,39 @@ bool MMU2::CheckFailLoadToExtr(bool b) {
@@ -157,7 +157,7 @@ index 5b8a8e0d..41888ef6 100644
          calcProgress.operator()<steps>();
          loadUnloadMode_ = d.commandInProgress == CommandInProgress::TestLoad ? LoadUnloadMode::Test : LoadUnloadMode::Load;
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
-index ffeb26c5..fbcdd77d 100644
+index fc3b07fa..26a81521 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 @@ -322,6 +322,7 @@ TEST_CASE("Marlin::MMU2::FakeMMU Bowden sensor watching the gears", "[Marlin][MM

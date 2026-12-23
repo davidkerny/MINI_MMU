@@ -10,26 +10,28 @@ with the MMU rework does the same.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
- src/feature/filament_sensor/filament_sensors_handler.cpp | 7 +++++--
+ src/feature/filament_sensor/filament_sensors_handler.cpp | 9 ++++++---
  src/gui/menu_item/specific/menu_items_hw_mmu.cpp         | 2 ++
- 2 files changed, 7 insertions(+), 2 deletions(-)
+ 2 files changed, 8 insertions(+), 3 deletions(-)
 
 diff --git a/src/feature/filament_sensor/filament_sensors_handler.cpp b/src/feature/filament_sensor/filament_sensors_handler.cpp
-index 7ae33d77..927100f9 100644
+index 7ae33d77..841b851d 100644
 --- a/src/feature/filament_sensor/filament_sensors_handler.cpp
 +++ b/src/feature/filament_sensor/filament_sensors_handler.cpp
-@@ -189,7 +189,10 @@ void FilamentSensors::reconfigure_sensors_if_needed(bool force) {
+@@ -189,8 +189,11 @@ void FilamentSensors::reconfigure_sensors_if_needed(bool force) {
  #if PRINTER_IS_PRUSA_iX()
          // iX always has the "MMU rework"
          false;
 -#elif HAS_MMU2() && !HAS_BOWDEN()
+-        !config_store().is_mmu_rework.get();
 +#elif HAS_MMU2() && HAS_BOWDEN()
 +        // A sensor right at the gears watches them open, the same as with the "MMU rework"
 +        config_store().mmu2_fsensor_to_gears_mm.get() > 0;
 +#elif HAS_MMU2()
-         !config_store().is_mmu_rework.get();
++            !config_store().is_mmu_rework.get();
  #else
              true;
+ #endif
 @@ -240,7 +243,7 @@ GCodeLiteral FilamentSensors::autoload_gcode() {
                  // On the MMU rework, the "FS autoload" configuration item is hidden (BFW-4290)
                  // So there's no way to enable it when it has been disabled in prior.

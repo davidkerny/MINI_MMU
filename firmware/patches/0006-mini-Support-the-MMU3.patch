@@ -8,7 +8,7 @@ Optional, enabled by HAS_MMU2.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
- include/common/printer_model_data.hpp         | 10 +++++++
+ include/common/printer_model_data.hpp         | 12 +++++++++
  include/guiconfig/GuiDefaults.hpp             |  4 +--
  include/marlin/Configuration_MINI.h           |  7 ++++-
  include/marlin/Configuration_MINI_adv.h       | 10 +++++++
@@ -18,11 +18,11 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  src/gui/screen/screen_filament_change.cpp     | 27 +++++++++++++++----
  src/resources/QoiGenerator.cmake              |  7 +++--
  utils/qoi_packer.py                           | 13 +++++----
- 10 files changed, 78 insertions(+), 21 deletions(-)
+ 10 files changed, 80 insertions(+), 21 deletions(-)
  create mode 100644 src/gui/res/MINI_MMU_used_imgs.txt
 
 diff --git a/include/common/printer_model_data.hpp b/include/common/printer_model_data.hpp
-index 28fa6952..2f081fe0 100644
+index 28fa6952..e3f87fa6 100644
 --- a/include/common/printer_model_data.hpp
 +++ b/include/common/printer_model_data.hpp
 @@ -3,6 +3,9 @@
@@ -35,9 +35,11 @@ index 28fa6952..2f081fe0 100644
  #include "printer_model.hpp"
  
  inline constexpr std::array printer_model_info {
-@@ -174,6 +177,13 @@ inline constexpr std::array printer_model_info {
+@@ -173,7 +176,15 @@ inline constexpr std::array printer_model_info {
+     },
  };
  
++// clang-format off
  inline constexpr std::array printer_model_mmu_variant {
 +#if HAS_MMU2() && PRINTER_IS_PRUSA_MINI()
 +    PrinterModelMMUVariant {
@@ -49,6 +51,14 @@ index 28fa6952..2f081fe0 100644
      PrinterModelMMUVariant {
          .model = PrinterModel::mk3,
          .gcode_check_code = 20300,
+@@ -232,6 +243,7 @@ inline constexpr std::array printer_model_mmu_variant {
+         .id_str = "COREONEOAKMMU3",
+     },
+ };
++// clang-format on
+ 
+ constexpr const PrinterModelInfo &PrinterModelInfo::get_constexpr(PrinterModel model) {
+     return printer_model_info[std::to_underlying(model)];
 diff --git a/include/guiconfig/GuiDefaults.hpp b/include/guiconfig/GuiDefaults.hpp
 index 9fa14e47..ebef70b8 100644
 --- a/include/guiconfig/GuiDefaults.hpp

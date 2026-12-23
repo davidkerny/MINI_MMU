@@ -15,10 +15,10 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  src/common/hwio_pindef.h                      |  9 ++++++
  src/device/stm32f4/hal_msp.cpp                | 13 ++++++++
  src/device/stm32f4/interrupts_BUDDY.cpp       | 12 ++++++++
- src/device/stm32f4/peripherals_uart.cpp       |  7 +++++
+ src/device/stm32f4/peripherals_uart.cpp       | 15 +++++++---
  src/mmu2/mmu2_power.cpp                       | 30 +++++++++++++++++--
  src/mmu2/mmu2_serial.cpp                      |  3 +-
- 10 files changed, 86 insertions(+), 10 deletions(-)
+ 10 files changed, 90 insertions(+), 14 deletions(-)
 
 diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
 index 6ab5bc01..a6f36213 100644
@@ -173,7 +173,7 @@ index 61fd544d..e66ec90f 100644
 +
 +#endif
 diff --git a/src/device/stm32f4/peripherals_uart.cpp b/src/device/stm32f4/peripherals_uart.cpp
-index d8783080..44760c4b 100644
+index d8783080..3dae5656 100644
 --- a/src/device/stm32f4/peripherals_uart.cpp
 +++ b/src/device/stm32f4/peripherals_uart.cpp
 @@ -19,6 +19,9 @@
@@ -186,15 +186,22 @@ index d8783080..44760c4b 100644
  #elif BOARD_IS_XBUDDY()
      #if HAS_PUPPIES() and HAS_MMU2_OVER_UART()
          #error "Can't have both puppies and mmu2 on the same UART"
-@@ -95,7 +98,11 @@ buddy::hw::BufferedSerial uart_for_mmu {
-     nullptr,
-     uart_for_mmu_rx_data,
-     sizeof(uart_for_mmu_rx_data),
-+#if BOARD_IS_BUDDY()
-+    buddy::hw::BufferedSerial::CommunicationMode::IT, // the messages are a few bytes long, not worth a DMA stream
-+#else
-     buddy::hw::BufferedSerial::CommunicationMode::DMA,
-+#endif
+@@ -92,10 +95,14 @@ UART_HandleTypeDef uart_handle_for_mmu;
+ static uint8_t uart_for_mmu_rx_data[32];
+ buddy::hw::BufferedSerial uart_for_mmu {
+     &uart_handle_for_mmu,
+-    nullptr,
+-    uart_for_mmu_rx_data,
+-    sizeof(uart_for_mmu_rx_data),
+-    buddy::hw::BufferedSerial::CommunicationMode::DMA,
++        nullptr,
++        uart_for_mmu_rx_data,
++        sizeof(uart_for_mmu_rx_data),
++    #if BOARD_IS_BUDDY()
++        buddy::hw::BufferedSerial::CommunicationMode::IT, // the messages are a few bytes long, not worth a DMA stream
++    #else
++        buddy::hw::BufferedSerial::CommunicationMode::DMA,
++    #endif
  };
  void uart_init_mmu() {
      uart_handle_for_mmu.Instance = UART_MMU;

@@ -10,7 +10,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  1 file changed, 1 insertion(+)
 
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index dde6557a..c344f47f 100644
+index bdf2e2ac..a2ee32f0 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -621,6 +621,7 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {

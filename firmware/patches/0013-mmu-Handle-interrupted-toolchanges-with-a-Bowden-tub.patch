@@ -55,7 +55,7 @@ index 4c4ac18e..68be8a18 100644
  
  } // namespace MMU2
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index 1011ac04..6d35b0ce 100644
+index d120c06d..783d9348 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -580,6 +580,14 @@ void MMU2::BowdenUnload() {
@@ -176,7 +176,7 @@ index 1011ac04..6d35b0ce 100644
 +        break;
  #else
 +    #if defined(USE_TRY_LOAD)
-+        // try-load printers' ExtraRelieveHotFilament move was always the same as RelieveFilament
++            // try-load printers' ExtraRelieveHotFilament move was always the same as RelieveFilament
 +    #else
          // BFW-7473: Assume the filament somehow made it into the melt zone (we have no reliable way of knowing),
          // but the E-motor skipped during the move.
@@ -768,7 +768,7 @@ index 9a5b830a..67f3d15e 100644
      SetHotendTargetTemp(0);
      SetHotendCurrentTemp(0);
 diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
-index 3ee2a73f..16572ff1 100644
+index fb44804b..0d31f3e2 100644
 --- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 +++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 @@ -3,6 +3,7 @@
@@ -798,6 +798,6 @@ index 3ee2a73f..16572ff1 100644
  extern float extruder_position; ///< sum of all moves of the extruder
 +extern bool draining; ///< the print has been aborted, the planner throws everything away
 +extern bool too_cold; ///< cold extrusion prevention is active
- }
+ } // namespace MMU2
  
  // stubbed external C-interfaces to play with

@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  5 files changed, 38 insertions(+), 8 deletions(-)
 
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index 39e873d5..dde6557a 100644
+index b57d6082..bdf2e2ac 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -673,8 +673,8 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
@@ -93,7 +93,7 @@ index 5b1c2217..caa89c43 100644
  }
  
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
-index 62c9c1c1..8a518100 100644
+index 07e8d7df..f9a9bc07 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 @@ -2,6 +2,7 @@

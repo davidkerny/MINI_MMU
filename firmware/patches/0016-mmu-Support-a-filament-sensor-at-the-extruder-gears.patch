@@ -87,7 +87,7 @@ index 68be8a18..55d3677e 100644
      return match(
          PhysicalToolIndex::currently_selected(),
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index 450833f0..cebbe38f 100644
+index 5f9561e7..4aa8ca31 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -435,11 +435,15 @@ bool MMU2::CheckFailLoadToExtr(bool b) {
@@ -193,7 +193,7 @@ index 45c66d44..dd78dcc4 100644
  
      /// The filament is on its way back to the extruder, report the sensor as it is
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
-index aca23322..ffeb26c5 100644
+index f549312d..fc3b07fa 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 @@ -98,6 +98,12 @@ struct FakeMMU {
@@ -388,7 +388,7 @@ index 3558dd23..a8215805 100644
      MMU2::on_error = nullptr;
      SetMarlinIsPrinting(false);
 diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
-index f1895f98..0a1e3b35 100644
+index b4aa9913..9b013a13 100644
 --- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 +++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 @@ -118,6 +118,11 @@ extern float extruder_position; ///< sum of all moves of the extruder
@@ -400,6 +400,6 @@ index f1895f98..0a1e3b35 100644
 +
 +inline constexpr uint8_t default_sensor_to_gears = 100;
 +extern uint8_t sensor_to_gears; ///< distance of the filament sensor from the extruder gears
- }
+ } // namespace MMU2
  
  // stubbed external C-interfaces to play with

@@ -20,8 +20,8 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../menu_item/specific/menu_items_hw_mmu.hpp  | 42 +++++++++
  src/gui/screen/screen_hw_mmu.hpp              | 36 +++++++-
  src/mmu2/mmu2_tuning.hpp                      | 28 ++++++
- .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 12 ++-
- 13 files changed, 261 insertions(+), 16 deletions(-)
+ .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 16 +++-
+ 13 files changed, 263 insertions(+), 18 deletions(-)
  create mode 100644 src/mmu2/mmu2_tuning.hpp
 
 diff --git a/ProjectOptions.cmake b/ProjectOptions.cmake
@@ -493,7 +493,7 @@ index 00000000..b464c622
 +
 +} // namespace MMU2
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
-index 5bd23326..62c9c1c1 100644
+index a09929af..07e8d7df 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 @@ -34,7 +34,7 @@
@@ -505,13 +505,13 @@ index 5bd23326..62c9c1c1 100644
  static_assert(MMU2::ProtocolLogic::regs16Count == 3);
  static_assert(MMU2::ProtocolLogic::initRegs8Count == 2);
  
-@@ -187,10 +187,19 @@ constexpr_workaround IOSimRec MakeCommandAccepted(const char *command, IOSimRec:
+@@ -187,11 +187,20 @@ constexpr_workaround IOSimRec MakeCommandAccepted(const char *command, IOSimRec:
  
  uint8_t selectorSlot = 5, idlerSlot = 5;
  
 +#if HAS_MMU2_TUNING()
-+    #define MakeTuningRegistersQuery()               \
-+        MakeQueryResponseReadRegister(0x19, 6),      \
++    #define MakeTuningRegistersQuery()          \
++        MakeQueryResponseReadRegister(0x19, 6), \
 +            MakeQueryResponseReadRegister(0x18, 3),
 +#else
 +    #define MakeTuningRegistersQuery()
@@ -521,15 +521,19 @@ index 5bd23326..62c9c1c1 100644
      MakeQueryResponseReadRegister(0x08, finda),                                     \
          MakeQueryResponseReadRegister(0x1b, selector),                              \
          MakeQueryResponseReadRegister(0x1c, idler),                                 \
+-        MakeQueryResponseReadRegister(0x04, errors),                                \
 +        MakeTuningRegistersQuery()                                                  \
-         MakeQueryResponseReadRegister(0x04, errors),                                \
++            MakeQueryResponseReadRegister(0x04, errors),                            \
          MakeQueryResponseReadRegister(0x1a, pulley),                                \
          MakeQueryResponseReadRegister(0x22, bowden, timeout)
-@@ -200,6 +209,7 @@ uint8_t selectorSlot = 5, idlerSlot = 5;
+ 
+@@ -200,7 +209,8 @@ uint8_t selectorSlot = 5, idlerSlot = 5;
          MakeQueryResponseReadRegister(0x08, finda),                                            \
          MakeQueryResponseReadRegister(0x1b, selector),                                         \
          MakeQueryResponseReadRegister(0x1c, idler),                                            \
+-        MakeQueryResponseReadRegister(0x04, errors),                                           \
 +        MakeTuningRegistersQuery()                                                             \
-         MakeQueryResponseReadRegister(0x04, errors),                                           \
++            MakeQueryResponseReadRegister(0x04, errors),                                       \
          MakeQueryResponseReadRegister(0x1a, pulley),                                           \
          MakeQueryResponseReadRegister(0x22, bowden, timeout)
+ 

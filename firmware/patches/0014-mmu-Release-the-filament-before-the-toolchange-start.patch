@@ -29,7 +29,7 @@ index 99bac35a..e0226624 100644
  static constexpr float MMU2_BOWDEN_UNLOAD_FEED_RATE = 80.F; // mm/s
  static constexpr float MMU2_BOWDEN_LOAD_FEED_RATE = 60.F; // mm/s
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index 6d35b0ce..450833f0 100644
+index 783d9348..5f9561e7 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -575,17 +575,12 @@ void MMU2::BowdenLoad() {
@@ -102,7 +102,7 @@ index dfba4ddc..0d1371fa 100644
      /// @returns false if the gears may still hold the filament (cold hotend, aborted print)
      [[nodiscard]] bool BowdenRelease();
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
-index 6e47a597..aca23322 100644
+index 6e47a597..f549312d 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2_fake_mmu_test.cpp
 @@ -102,6 +102,10 @@ struct FakeMMU {
@@ -110,7 +110,7 @@ index 6e47a597..aca23322 100644
              }
          default: // commands
 +#if HAS_BOWDEN()
-+            // The MMU waits just 4 seconds for the extruder to let go of the filament
++                 // The MMU waits just 4 seconds for the extruder to let go of the filament
 +            CHECK_FALSE(MMU2::extruder_moving);
 +#endif
              if (!steps.empty() || error != ErrorCode::OK) {
@@ -173,7 +173,7 @@ index 67f3d15e..3558dd23 100644
      MMU2::on_error = nullptr;
      SetMarlinIsPrinting(false);
 diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
-index 16572ff1..f1895f98 100644
+index 0d31f3e2..b4aa9913 100644
 --- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 +++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 @@ -117,6 +117,7 @@ extern std::function<void()> on_error; ///< called when an error screen shows up
@@ -181,6 +181,6 @@ index 16572ff1..f1895f98 100644
  extern bool draining; ///< the print has been aborted, the planner throws everything away
  extern bool too_cold; ///< cold extrusion prevention is active
 +extern bool extruder_moving; ///< a move has been planned and nobody has waited for its end
- }
+ } // namespace MMU2
  
  // stubbed external C-interfaces to play with

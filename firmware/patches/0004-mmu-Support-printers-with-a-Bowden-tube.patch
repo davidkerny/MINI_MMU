@@ -13,27 +13,27 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../src/feature/prusa/MMU2/mmu2_config.h      | 34 ++++++-
  .../src/feature/prusa/MMU2/mmu2_marlin.h      |  9 ++
  .../src/feature/prusa/MMU2/mmu2_marlin2.cpp   | 13 +++
- .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 89 +++++++++++++++++--
+ .../src/feature/prusa/MMU2/mmu2_mk4.cpp       | 93 +++++++++++++++++--
  .../Marlin/src/feature/prusa/MMU2/mmu2_mk4.h  | 16 +++-
  .../src/feature/prusa/MMU2/protocol_logic.cpp | 43 ++++++++-
  .../src/feature/prusa/MMU2/protocol_logic.h   | 33 +++++++
  src/common/marlin_server.cpp                  |  9 +-
  .../filament_sensors_handler.cpp              |  3 +-
- src/gui/MItem_mmu.cpp                         | 12 ++-
+ src/gui/MItem_mmu.cpp                         | 16 +++-
  src/gui/MItem_mmu.hpp                         |  3 +
  src/gui/MItem_tools.cpp                       |  3 +-
  .../toolhead/screen_toolhead_settings.hpp     |  3 +
  .../config_store/store_definition.hpp         |  9 ++
- tests/unit/lib/Marlin/MMU2/CMakeLists.txt     | 81 +++++++++--------
- .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 85 ++++++++++++++++--
- .../Marlin/MMU2/mmu2_protocol_logic_test.cpp  | 12 ++-
+ tests/unit/lib/Marlin/MMU2/CMakeLists.txt     | 81 +++++++++-------
+ .../lib/Marlin/MMU2/mmu2-printer_test.cpp     | 85 +++++++++++++++--
+ .../Marlin/MMU2/mmu2_protocol_logic_test.cpp  | 12 +--
  .../lib/Marlin/MMU2/stubs/mmu2_marlin2.cpp    | 21 ++++-
- .../lib/Marlin/MMU2/stubs/stub_interfaces.h   |  1 +
+ .../lib/Marlin/MMU2/stubs/stub_interfaces.h   |  3 +-
  .../MMU2/variants/bowden/option/has_bowden.h  | 11 +++
  .../variants/bowden/option/has_mmu2_tuning.h  | 11 +++
  .../MMU2/variants/direct/option/has_bowden.h  | 11 +++
  .../variants/direct/option/has_mmu2_tuning.h  | 11 +++
- 23 files changed, 456 insertions(+), 67 deletions(-)
+ 23 files changed, 461 insertions(+), 72 deletions(-)
  create mode 100644 tests/unit/lib/Marlin/MMU2/variants/bowden/option/has_bowden.h
  create mode 100644 tests/unit/lib/Marlin/MMU2/variants/bowden/option/has_mmu2_tuning.h
  create mode 100644 tests/unit/lib/Marlin/MMU2/variants/direct/option/has_bowden.h
@@ -159,7 +159,7 @@ index b318c517..2caece48 100644
 +
  } // namespace MMU2
 diff --git a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
-index f1daa8a8..39e873d5 100644
+index f1daa8a8..b57d6082 100644
 --- a/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 +++ b/lib/Marlin/Marlin/src/feature/prusa/MMU2/mmu2_mk4.cpp
 @@ -1,5 +1,7 @@
@@ -261,9 +261,16 @@ index f1daa8a8..39e873d5 100644
              allowPrematureFinish = true;
  
              // The idea here is to activate the MMU earlier than the printer is actually ready to unload the filament,
-@@ -616,6 +670,7 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+@@ -611,11 +665,12 @@ bool MMU2::ToolChangeCommonOnce(uint8_t slot) {
+                 if (!firstUnloadEPosOnFSOff.has_value()) {
+                     firstUnloadEPosOnFSOff = udd.FSTriggerDistance();
+                 }
+-#ifndef UNITTEST
++    #ifndef UNITTEST
+                 // Record as a metric each attempt
                  metric_record_float(&metric_unloadDistanceFSOff, unloadEPosOnFSOff);
- #endif
+-#endif
++    #endif
              }
 +#endif // HAS_BOWDEN()
              if (manage_response(true, true)) {
@@ -572,7 +579,7 @@ index 5e0e54e3..7ae33d77 100644
  #else
              true;
 diff --git a/src/gui/MItem_mmu.cpp b/src/gui/MItem_mmu.cpp
-index cfd5a823..9f03e81b 100644
+index cfd5a823..357707b2 100644
 --- a/src/gui/MItem_mmu.cpp
 +++ b/src/gui/MItem_mmu.cpp
 @@ -129,6 +129,7 @@ void MI_MMU_PRELOAD_ALL::click(IWindowMenu & /*window_menu*/) {
@@ -583,7 +590,20 @@ index cfd5a823..9f03e81b 100644
  /**
   * @brief Flips the value of the MMU Rework toggle.
   *
-@@ -165,6 +166,7 @@ static bool set_mmu_rework(bool set) {
+@@ -154,17 +155,18 @@ static bool set_mmu_rework(bool set) {
+     config_store().is_mmu_rework.set(set);
+     FSensors_instance().request_enable_state_update();
+ 
+-#if HAS_SELFTEST() && !PRINTER_IS_PRUSA_MK3_5()
++    #if HAS_SELFTEST() && !PRINTER_IS_PRUSA_MK3_5()
+     // Invalidate the extruder fsensor calibration
+     FilamentSensorCalibrator::Storage storage;
+     GetExtruderFSensor(PhysicalToolIndex::from_raw(0))->create_calibrator(storage)->finish();
+ 
+     // And start the calibration right away
+     marlin_client::gcode("M1981");
+-#endif
++    #endif
  
      return true;
  }
@@ -823,7 +843,7 @@ index 152b1dc0..fd17725d 100644
 +add_mmu2_tests(Marlin_MMU2_tests direct)
 +add_mmu2_tests(Marlin_MMU2_Bowden_tests bowden)
 diff --git a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
-index 353eb818..5bd23326 100644
+index 353eb818..a09929af 100644
 --- a/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 +++ b/tests/unit/lib/Marlin/MMU2/mmu2-printer_test.cpp
 @@ -204,6 +204,17 @@ uint8_t selectorSlot = 5, idlerSlot = 5;
@@ -894,16 +914,16 @@ index 353eb818..5bd23326 100644
 +    CHECK(MMU2::mmu2.get_current_tool() == slot);
 +}
 +
-+#define BowdenLoadSequence(cmd, slot)                                                                                             \
-+    MakeQueryResponseProgress(cmd, ProgressCode::FeedingToFinda),                                                                 \
-+        MakeRegistersCommand(0, 0, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                          \
-+        MakeQueryResponseProgress(cmd, ProgressCode::FeedingToFSensor, []() { MMU2::fs = MMU2::FilamentState::AT_FSENSOR; }),     \
-+        MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                          \
-+        MakeQueryResponseProgress(cmd, ProgressCode::FeedingToNozzle),                                                            \
-+        MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                          \
-+        MakeQueryResponseProgress(cmd, ProgressCode::DisengagingIdler),                                                           \
-+        MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                          \
-+        MakeQueryResponseToolChangeFinished(cmd)
++    #define BowdenLoadSequence(cmd, slot)                                                                                         \
++        MakeQueryResponseProgress(cmd, ProgressCode::FeedingToFinda),                                                             \
++            MakeRegistersCommand(0, 0, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                      \
++            MakeQueryResponseProgress(cmd, ProgressCode::FeedingToFSensor, []() { MMU2::fs = MMU2::FilamentState::AT_FSENSOR; }), \
++            MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                      \
++            MakeQueryResponseProgress(cmd, ProgressCode::FeedingToNozzle),                                                        \
++            MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                      \
++            MakeQueryResponseProgress(cmd, ProgressCode::DisengagingIdler),                                                       \
++            MakeRegistersCommand(1, 1, slot, slot, 0, 0, 360, MMU2::heartBeatPeriod_ms + 1),                                      \
++            MakeQueryResponseToolChangeFinished(cmd)
 +
 +TEST_CASE("Marlin::MMU2::MMU2 Bowden toolchange", "[Marlin][MMU2]") {
 +    InitEnvironment(MMU2::FilamentState::NOT_PRESENT);
@@ -1034,17 +1054,19 @@ index 7abe475c..429145d5 100644
  pos3d planner_current_position() { return { 0, 0, 0 }; }
  
 diff --git a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
-index 531c96ef..3ee2a73f 100644
+index 531c96ef..fb44804b 100644
 --- a/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
 +++ b/tests/unit/lib/Marlin/MMU2/stubs/stub_interfaces.h
-@@ -108,6 +108,7 @@ extern MarlinLogSim marlinLogSim;
+@@ -108,7 +108,8 @@ extern MarlinLogSim marlinLogSim;
  
  namespace MMU2 {
  extern FilamentState fs;
+-}
 +extern float extruder_position; ///< sum of all moves of the extruder
- }
++} // namespace MMU2
  
  // stubbed external C-interfaces to play with
+ extern "C" {
 diff --git a/tests/unit/lib/Marlin/MMU2/variants/bowden/option/has_bowden.h b/tests/unit/lib/Marlin/MMU2/variants/bowden/option/has_bowden.h
 new file mode 100644
 index 00000000..3375a29e
