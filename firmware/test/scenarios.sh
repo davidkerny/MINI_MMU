@@ -7,9 +7,9 @@
 #   memories                   run this one first: memories of the printer for all the others
 #   question                   the MMU switched on for the first time, NO = sensor on the tube, then off and on again, then the sensor off
 #   print <file> [setting]     from the first line to the last one, then where the filament tips have been
-#   runout [setting]           the spool gets empty during a print, a new one comes
+#   runout [setting] [slip]    the spool gets empty during a print, a new one comes (single: first nobody does) | the rest gets stuck in the nozzle
 #   change                     Filament Change in the Tune menu
-#   cable [on|tube]            cable out during a toolchange, DISABLE MMU, a filament loaded by hand
+#   cable [on|tube] [late]     cable out during a toolchange, DISABLE MMU, a filament loaded by hand | the old filament already out of the gears
 #   noise                      cable out for a while, then every 7th byte on it broken
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
@@ -146,17 +146,24 @@ question)
   boot question off ""; ctl "twist -4" "wait 1" push "wait 2" "select MMU Unit" "expect watch the extruder" "button NO"; until_file "R22 A" uart.log
   ctl "wait 4" push "wait 4" push; until_file "W14 A" uart.log 2; ctl "wait 3"; shot no-question
   ctl "select Hardware" "wait 2" "select MMU" "wait 2" "expect Sensor-Gears.*165"; shot settings
-  ctl "select Return" "wait 2" "select Return" "wait 2" "select Filament Senso" "wait 3"; shot sensor-off; ctl "select MMU Unit" "expect enable MMU"; shot needs-sensor ;;
+  ctl "select Return" "wait 2" "select Return" "wait 2" "select ament Senso" "wait 3"; shot sensor-off; ctl "select MMU Unit" "expect enable MMU"; shot needs-sensor ;;
 print)
   boot "print-$(basename "$1" .gcode)-${2:-on}" "${2:-on}" "$1"; begin; finish ;;
 runout)
   mode=${1:-on} g=runout; case $mode in off | single) g=plain-mini ;; esac
-  boot "runout-$mode" $mode "$G/$g.gcode"; begin; until_tip 0 $(($(place nozzle) - 2))
+  boot "runout-$mode${2:+-$2}" $mode "$G/$g.gcode"; begin; until_tip 0 $(($(place nozzle) - 2))
   if [ $g = runout ]; then
     ctl "mmu left 0 40"; say "the spool is empty"; ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push
   else # nobody watches the spool, only the sensor. 30 mm of filament are left in front of it.
+    [ $mode = off ] || gcode "M86 S60" # heaters off after a minute without a move, not after half an hour
     ctl "wait 20" "mmu left 0 -$(($(place sensor) - 30))"; say "the spool is empty"; until_file "fsensor 0" mmu.log
-    [ $mode = single ] || ctl "expect unload successful" push "expect remove filament" "mmu tip 0 20"
+    [ -z "$2" ] || ctl "mmu gears 1"
+    ctl "expect unload successful"; shot question
+    if [ -n "$2" ]; then ctl "button NO" "expect CONTINUE"; shot manual; ctl "mmu tip 0 20" "mmu gears 0" "button CONTINUE"
+    elif [ $mode = off ]; then ctl push "expect remove filament" "mmu tip 0 20"
+    else # the rest is behind the gears, there is nothing to remove. They turn for a minute and a half, then the nozzle has to cool down.
+      ctl push "expect through the sensor"; shot turning; ctl "expect unload successful" "expect inactivity"; shot cold; ctl push "expect unload successful" push
+    fi
     ctl "expect through the sensor"; shot empty; by_hand
   fi
   finish ;;
@@ -164,7 +171,8 @@ change)
   boot change on "$G/runout.gcode"; begin; until_tip 0 $(($(place nozzle) - 2)); ctl "twist 3" push "wait 2" "select Filament Change" "expect Change filament" push
   ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push; finish ;;
 cable)
-  boot "cable-${1:-on}" "${1:-on}" "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; ctl "wait 2" "mmu mute 1" "expect NOT RESPONDING"; shot dead
+  boot "cable-${1:-on}${2:+-$2}" "${1:-on}" "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; [ -z "$2" ] || until_file "left the extruder" mmu.log
+  ctl "wait 2" "mmu mute 1" "expect NOT RESPONDING"; shot dead
   ctl "button DISABLE" "expect unload successful"; shot question; ctl "mmu tip 1 28" push "expect inserted"; by_hand; finish ;;
 miss)
   boot miss on "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; ctl "mmu gears 1"; until_file "> T1\|> U0" uart.log 2; ctl "mmu gears 0"; finish ;;
@@ -216,7 +224,7 @@ calibration)
   boot "calibration${1:+-$1}" on ""; [ -z "$1" ] || { heat 215 0; gcode "M701 W0 P1"; ctl "expect Preheating" "wait 1" push "wait 4" push "expect correct" push "wait 5"; }
   setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed
   ctl "twist -3" "wait 1" push "wait 2" "select brations" "wait 2" "select First L|yer Cal" "wait 4"; shot offer; if [ -n "$1" ]; then ctl "button UNLOAD"; else ctl push; fi
-  ctl "expect Preheating" push "wait 4" push; [ -n "$1" ] || heat 215 1
+  ctl "expect for load" push "wait 4" push; [ -n "$1" ] || heat 215 1
   ctl "expect correct"; shot loaded; ctl push "expect NEXT" push "wait 4" push "wait 5"; heat 170 0; until_file "." trace.csv
   for i in $(seq 40); do python3 "$E/simctl.py" "$D" "expect_now nozzle height" 2> /dev/null && break; sleep 3; done; heat 215 0
   for i in $(seq 200); do python3 "$E/simctl.py" "$D" "expect_now repeat the last" 2> /dev/null && break; sleep 3; done; shot printed; ctl push "wait 5"; shot end ;;

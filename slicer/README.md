@@ -3,6 +3,9 @@
 **TL;DR:** PrusaSlicer → *File → Import → Import Config Bundle…* → [`MINI_MMU3.ini`](MINI_MMU3.ini) → pick the
 printer **Original Prusa MINI & MINI+ MMU3 0.4 nozzle**. Done, go paint something in five colours.
 
+**In every new project press `A` (Arrange).** Since 2.9 PrusaSlicer keeps the place of the purge tower in the project, not in the
+profile, and starts with it behind the corner of a MINI bed.
+
 | What | Where it comes from |
 |---|---|
 | Printer | the official *MINI & MINI+ Input Shaper* preset plus the MMU3 keys of the *MK3.5 MMU3* |
@@ -25,4 +28,4 @@ python3 make_bundle.py PrusaResearch.ini MINI_MMU3.ini && python3 test_bundle.py
 ```
 
 `test_bundle.py` slices a three-material part and checks the toolchanges, the printer checks and that nothing is out of
-the bed. Passed with PrusaSlicer 2.7.2 and presets PrusaResearch 2.5.18.
+the bed. Passed with PrusaSlicer 2.9.4 and 2.7.2, presets PrusaResearch 2.5.18. The import itself clicked through in 2.9.4.

@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:03:32 +0000
+Subject: [PATCH] pause: Stop turning the gears when nobody inserts a filament
+
+The gears help a filament to a sensor that watches them. They turned until
+somebody came, and moves of the extruder keep the heaters on. After a minute
+and a half ask again, or give up a load started from the menu.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/marlin_stubs/pause/pause.cpp | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
+index befff522..ebcf71e8 100644
+--- a/src/marlin_stubs/pause/pause.cpp
++++ b/src/marlin_stubs/pause/pause.cpp
+@@ -555,12 +555,25 @@ void Pause::filament_push_ask_process(Response response) {
+     }
+ 
+     if (FSensors_instance().no_filament_surely(LogicalFilamentSensor::extruder)) {
++#if HAS_MMU2() && HAS_BOWDEN()
++        const PhasesLoadUnload previous_phase = getPhase();
++#endif
+         setPhase(is_unstoppable() ? PhasesLoadUnload::MakeSureInserted_unstoppable : PhasesLoadUnload::MakeSureInserted_stoppable);
+         handle_help(response);
+ 
+         // With extruder MMU rework, we gotta assist the user with inserting the filament
+         // BFW-5134
+         if (!FSensors_instance().is_extruder_fs_independent()) {
++#if HAS_MMU2() && HAS_BOWDEN()
++            // Nobody has inserted anything: stand still, the heaters never time out while the extruder moves.
++            // A filament the sensor does not see gets no further than to the tube by then.
++            if (getPhase() != previous_phase || response == Response::Help) {
++                start_time_ms = ticks_ms();
++            } else if (ticks_diff(ticks_ms(), start_time_ms) > 90 * 1000) {
++                set(is_unstoppable() ? LoadState::unloaded_ask : LoadState::stop);
++                return;
++            }
++#endif
+ #if ENABLED(PREVENT_COLD_EXTRUSION)
+             mapi::ColdExtrudeGuard cold_extrude_guard;
+ #endif
+@@ -1567,6 +1580,7 @@ bool Pause::invoke_loop() {
+ 
+ #if HAS_MMU2() && HAS_BOWDEN()
+     rest_in_tube = false;
++    start_time_ms = ticks_ms();
+ #endif
+ 
+     set(LoadState::start);

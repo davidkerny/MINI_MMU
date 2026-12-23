@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  1 file changed, 5 insertions(+)
 
 diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
-index 25314013..cf83783e 100644
+index 729a1c14..9a35604d 100644
 --- a/src/marlin_stubs/pause/pause.cpp
 +++ b/src/marlin_stubs/pause/pause.cpp
 @@ -959,6 +959,11 @@ void Pause::color_correct_ask_process(Response response) {

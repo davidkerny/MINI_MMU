@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
-index cf83783e..13a31a17 100644
+index 9a35604d..befff522 100644
 --- a/src/marlin_stubs/pause/pause.cpp
 +++ b/src/marlin_stubs/pause/pause.cpp
 @@ -996,7 +996,8 @@ void Pause::mmu_load_process([[maybe_unused]] Response response) {

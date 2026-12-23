@@ -7,6 +7,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
  src/connect/command.cpp                          | 16 ++++++++++++++++
+ src/connect/marlin_printer.cpp                   |  5 +++++
  tests/unit/connect/CMakeLists.txt                |  1 +
  tests/unit/connect/command.cpp                   | 13 +++++++++++++
  .../mmu_no_tool_mapping/inc/MarlinConfigPre.h    |  6 ++++++
@@ -15,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  .../option/has_tool_mapping.h                    | 11 +++++++++++
  .../mmu_no_tool_mapping/option/has_toolchanger.h | 11 +++++++++++
  tests/unit/connect/render.cpp                    |  6 +++---
- 9 files changed, 83 insertions(+), 3 deletions(-)
+ 10 files changed, 88 insertions(+), 3 deletions(-)
  create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/inc/MarlinConfigPre.h
  create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_mmu2.h
  create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_spool_join.h
@@ -23,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  create mode 100644 tests/unit/connect/config/mmu_no_tool_mapping/option/has_toolchanger.h
 
 diff --git a/src/connect/command.cpp b/src/connect/command.cpp
-index 89dd325e..73ef8b0e 100644
+index 89dd325e..755af9e0 100644
 --- a/src/connect/command.cpp
 +++ b/src/connect/command.cpp
 @@ -12,6 +12,7 @@
@@ -56,13 +57,29 @@ index 89dd325e..73ef8b0e 100644
 +        } else if (in_tool_mapping && event.type == Type::Array && event.depth == 3) {
 +            mapped_tool = event.key;
 +        } else if (in_tool_mapping && event.type == Type::Primitive && event.depth == 4) {
-+            // Nothing can apply the mapping, ignoring it would print with a wrong filament
-+            if (event.value != mapped_tool) {
-+                data = BrokenCommand { "Tool mapping not supported" };
++            // Nothing can apply the mapping, start_print() only needs to know that there is one
++            if (auto *cmd = get_if<StartPrint>(&data); cmd != nullptr && event.value != mapped_tool) {
++                cmd->tool_mapping.emplace();
 +            }
  #endif
          } else if (is_arg("token", Type::String)) {
              if (auto *cmd = get_if<SetToken>(&data); cmd != nullptr && buffer_available) {
+diff --git a/src/connect/marlin_printer.cpp b/src/connect/marlin_printer.cpp
+index 41df074a..2c5ab7cd 100644
+--- a/src/connect/marlin_printer.cpp
++++ b/src/connect/marlin_printer.cpp
+@@ -599,6 +599,11 @@ Printer::StartPrintResult MarlinPrinter::start_print(const char *path, [[maybe_u
+     } else {
+         tool_mapping_cleanup_guard.disarm();
+     }
++#elif HAS_MMU2()
++    // Ignoring the mapping would print with a wrong filament. There is just one with the MMU off.
++    if (tools_mapping.has_value() && config_store().mmu2_enabled.get()) {
++        return std::unexpected("Tool mapping not supported");
++    }
+ #else
+     if (tools_mapping.has_value()) {
+         return std::unexpected("Tools mapping not enabled");
 diff --git a/tests/unit/connect/CMakeLists.txt b/tests/unit/connect/CMakeLists.txt
 index 84419e77..efec9366 100644
 --- a/tests/unit/connect/CMakeLists.txt
@@ -76,7 +93,7 @@ index 84419e77..efec9366 100644
  add_connect_tests(connect_tests_single single)
  
 diff --git a/tests/unit/connect/command.cpp b/tests/unit/connect/command.cpp
-index 52520908..8966cfd2 100644
+index 52520908..8a08df8a 100644
 --- a/tests/unit/connect/command.cpp
 +++ b/tests/unit/connect/command.cpp
 @@ -1,5 +1,6 @@
@@ -91,15 +108,15 @@ index 52520908..8966cfd2 100644
      REQUIRE(cmd.tool_mapping.value()[0][0] == 1);
  }
 +#elif HAS_MMU2()
-+TEST_CASE("connect::Start print - tool mapping not supported", "[connect]") {
++TEST_CASE("connect::Start print - tool mapping that can't be applied", "[connect]") {
 +    const auto start_print = [](const char *mapping) {
 +        return std::format("{{\"command\": \"START_PRINT\", \"kwargs\": {{\"path\": \"/usb/x.gcode\", \"tool_mapping\": {}}}}}", mapping);
 +    };
 +    for (const char *mapping : { "{}", "{\"1\": [1]}", "{\"1\": [1], \"3\": [3], \"5\": [5]}" }) {
-+        REQUIRE(strcmp(command_test<StartPrint>(start_print(mapping).c_str()).path.path(), "/usb/x.gcode") == 0);
++        REQUIRE_FALSE(command_test<StartPrint>(start_print(mapping).c_str()).tool_mapping.has_value());
 +    }
 +    for (const char *mapping : { "{\"1\": [2]}", "{\"1\": [1, 2]}", "{\"1\": [1], \"2\": [3]}", "{\"1\": [11]}" }) {
-+        REQUIRE(string_view(command_test<BrokenCommand>(start_print(mapping).c_str()).reason) == "Tool mapping not supported");
++        REQUIRE(command_test<StartPrint>(start_print(mapping).c_str()).tool_mapping.has_value());
 +    }
 +}
  #endif

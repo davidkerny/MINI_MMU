@@ -22,7 +22,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - The display says `Unloading` and `Loading` also while the extruder moves the filament. It used to stand at 62 % and `Disengaging idler`.
 - **Slicer profile:** a toolchange counts for 38 s, not 27. The remaining time was too optimistic. Import the bundle again.
 - **The same sensor with the MMU off**: the gears turn during a manual load and grab the filament. After the end of the spool the new filament pushes the
-  rest out of the tube at 3 mm/s, not at 80.
+  rest out of the tube at 3 mm/s, not at 80. When nobody comes, the gears stop after a minute and a half and the nozzle may cool down.
 - `Filament Sensor Calibration` works with the sensor at the gears: they turn and pull the filament in.
 - **Printed parts for the sensor at the gears**: a flag, a bracket and one new screw, set by a screw. Drawn, not printed yet: [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
@@ -33,7 +33,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
   loaded, `UNLOAD` stood at `Parking 0%` until somebody pressed `STOP`. Now it goes back to the MMU and another one comes. The original firmware does both.
 - `Load To Nozzle` pushes 14 mm out of the nozzle, 3 mm were too little to judge the colour.
 - After such a print the filament goes back to the MMU by itself. The printer used to ask for a temperature and wait.
-- A print sent from Prusa Connect with swapped slots is refused and Connect gets the reason. It used to print from the original slots.
+- With the MMU on, a print sent from Prusa Connect with swapped slots is refused and Connect gets the reason. It used to print from the original slots.
 - MMU settings are greyed out while the MMU is off, they used to disappear silently.
 - `Device Hash In QR` left the menu, there is no QR code for it any more.
 - Built with the compiler Prusa uses, ARM GNU 13.3.rel1, it saves 12 KB of flash. 13 KB are left, Czech included. `build.sh` left the development items on and nothing fitted, fixed.
