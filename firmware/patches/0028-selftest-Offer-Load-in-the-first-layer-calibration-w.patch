@@ -6,6 +6,9 @@ Subject: [PATCH] selftest: Offer Load in the first layer calibration with an
 
 The type of the filament is set for every slot of the MMU, so the dialog
 preselected Unload with nothing loaded. That did nothing and asked again.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
  src/common/selftest/selftest_firstlayer.cpp | 11 +++++++++++
  1 file changed, 11 insertions(+)
