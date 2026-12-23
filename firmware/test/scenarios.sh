@@ -222,8 +222,9 @@ calibration)
   for i in $(seq 200); do python3 "$E/simctl.py" "$D" "expect_now repeat the last" 2> /dev/null && break; sleep 3; done; shot printed; ctl push "wait 5"; shot end ;;
 sensor)
   mode=${1:-on}; boot "sensor-$mode" $mode ""; gcode "M1981 T0"; ctl "expect sensor installed" "button YES" "expect Make sure" "button CONTINUE" "expect Is filament in" "button NO"
-  ctl "expect Push the|Insert the"; shot insert; ctl "wait 5" "mmu tip 0 $(($(place sensor) + 2))" "expect inserted"; shot inserted; ctl "wait 2" push "expect sensors calibrated|FAILED"; shot result
-  ctl "expect Preheat"; tail -1 "$D/trace.csv" | cut -d, -f1,2,8,12 ;;
+  ctl "expect Push the|Insert the"; shot insert; ctl "wait 5" "mmu tip 0 $(($(place sensor) + 2))" "expect inserted"; shot inserted
+  ctl "wait 2" push "expect Preheat"; say "calibrated" # that message closes by itself in 3 s, a failure stays on the display
+  tail -1 "$D/trace.csv" | cut -d, -f1,2,8,12 ;;
 power)
   local name=power${2:+-$2}; boot $name on "$G/t0-t1-t4.gcode"; begin; until_tip 0 "${1:-300}"; stop; tips=$(tail -1 "$D/trace.csv" | cut -d, -f2-6 | tr , ' '); say "power cut, tips $tips"
   rm -rf "$R/memories/$name"; mkdir -p "$R/memories/$name"; cp "$D"/*.bin "$R/memories/$name/"; rm "$R/memories/$name/fw.bin"
