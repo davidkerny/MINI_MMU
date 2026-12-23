@@ -9,6 +9,7 @@
 #   print <file> [setting]     from the first line to the last one, then where the filament tips have been
 #   runout [setting] [slip]    the spool gets empty during a print, a new one comes (single: first nobody does) | the rest gets stuck in the nozzle
 #   change                     Filament Change in the Tune menu
+#   load                       Load Filament with the MMU off and the sensor at the gears, nobody inserts any
 #   cable [on|tube] [late]     cable out during a toolchange, DISABLE MMU, a filament loaded by hand | the old filament already out of the gears
 #   noise                      cable out for a while, then every 7th byte on it broken
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
@@ -170,6 +171,9 @@ runout)
 change)
   boot change on "$G/runout.gcode"; begin; until_tip 0 $(($(place nozzle) - 2)); ctl "twist 3" push "wait 2" "select Filament Change" "expect Change filament" push
   ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push; finish ;;
+load)
+  boot load single ""; heat 215 0; ctl "twist -2" "wait 1" push "wait 2" "select Load" "expect for load" "wait 1" push "expect through the sensor"; shot turning
+  ctl "wait 60" "expect Load Filament"; shot end; tail -1 "$D/trace.csv" | cut -d, -f1,12 ;;
 cable)
   boot "cable-${1:-on}${2:+-$2}" "${1:-on}" "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; [ -z "$2" ] || until_file "left the extruder" mmu.log
   ctl "wait 2" "mmu mute 1" "expect NOT RESPONDING"; shot dead
@@ -231,7 +235,9 @@ calibration)
   for i in $(seq 200); do python3 "$E/simctl.py" "$D" "expect_now repeat the last" 2> /dev/null && break; sleep 3; done; shot printed; ctl push "wait 5"; shot end ;;
 sensor)
   mode=${1:-on}; boot "sensor-$mode" $mode ""; gcode "M1981 T0"; ctl "expect sensor installed" "button YES" "expect Make sure" "button CONTINUE" "expect Is filament in" "button NO"
-  ctl "expect Push the|Insert the"; shot insert; ctl "wait 5" "mmu tip 0 $(($(place sensor) + 2))" "expect inserted"; shot inserted
+  ctl "expect Push the|Insert the"; shot insert; ctl "wait 5"
+  for i in 1 2 3; do ctl "mmu tip 0 $(($(place sensor) + 2))" "wait 3"; [ "$(tail -1 "$D/trace.csv" | cut -d, -f8)" = 1 ] && break; done # every 5 cm the gears turn back for a while
+  ctl "expect inserted"; shot inserted
   ctl "wait 2" push "expect Preheat"; say "calibrated" # that message closes by itself in 3 s, a failure stays on the display
   tail -1 "$D/trace.csv" | cut -d, -f1,2,8,12 ;;
 power)
