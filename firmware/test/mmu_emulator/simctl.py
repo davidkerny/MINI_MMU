@@ -8,6 +8,7 @@ actions: twist N | push | shot FILE | wait SECONDS | mmu COMMAND
          select TEXT        turn the knob until the highlighted menu item contains the text and push it
          button TEXT        turn the knob until the highlighted button contains the text and push it
          start [FILE]       click through everything between the power up and a running print
+         follow             keep the nozzle as hot as the printer wants it, until the simulator ends
          any other text is a line for the simulator script (e.g. "thermistor::Set(20)")
 """
 import os
@@ -151,6 +152,22 @@ class Sim:
                 time.sleep(0.3)
         raise RuntimeError(f'the print has not started, the display shows:\n{text}')
 
+    def follow(self):
+        path = os.path.join(self.run_dir, 'footer.png')
+        last = seen = None
+        while True:
+            self.shot_now(path)
+            text = self.ocr(Image.open(path).convert('RGB').crop((22, 274, 118, 298)))
+            match = re.search(r'(\d+) ?/ ?(\d+)', text)
+            target = int(match[2]) if match else 0
+            # twice the same: a picture taken in the middle of drawing says anything
+            if target == seen and target != last and 150 <= target <= 300:
+                self.script(f'thermistor::Set({target})')
+                print(time.strftime('%H:%M:%S'), 'nozzle', target, flush=True)
+                last = target
+            seen = target
+            time.sleep(1)
+
     def home_print(self):
         self.twist(8)
         self.push()
@@ -167,6 +184,8 @@ class Sim:
             time.sleep(float(arg))
         elif name == 'mmu':
             self.mmu(arg)
+        elif name == 'follow':
+            self.follow()
         elif name in ('expect', 'expect_now', 'select', 'button', 'start'):
             getattr(self, name)(arg)
         else:

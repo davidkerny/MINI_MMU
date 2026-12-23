@@ -35,6 +35,7 @@ mmu_emulator/build.sh mmu-fw mmu_emulator.elf
 ./scenarios.sh memories                      # first start of the printer, once for every firmware
 ./scenarios.sh                               # list of the scenarios
 ./scenarios.sh print gcode/t0-t1-t4.gcode    # pictures of the display and logs are then in run/print-t0-t1-t4-on/
+./scenarios.sh print ~/something.bgcode      # straight from the slicer, the nozzle is as hot as the file wants
 ```
 
 It takes the firmware and the bootloader left by `../build.sh`, another one with `FW=<directory with firmware and firmware.bbf>`.
