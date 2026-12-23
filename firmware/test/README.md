@@ -7,7 +7,7 @@ MMU firmware 3.0.4 with simulated motors, FINDA and filament. A UART goes betwee
 
 ```bash
 apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib gdb-multiarch gettext \
-  dosfstools mtools tesseract-ocr libglib2.0-dev libpixman-1-dev libpng-dev libglew-dev freeglut3-dev libslirp-dev \
+  curl dosfstools mtools tesseract-ocr libglib2.0-dev libpixman-1-dev libpng-dev libglew-dev freeglut3-dev libslirp-dev \
   libgcrypt20-dev meson ninja-build flex bison pkg-config
 pip install pillow
 ```

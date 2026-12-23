@@ -46,7 +46,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours, sensor at the gears | **finished, 100 %**, 21 unloads and 22 loads, every load proved, not a single MMU error, everything back in the MMU at the end |
 | 10a | The same file with the sensor on the tube (165 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
-| 10c | Print aborted while the extruder was pulling the filament out | the printer asks to unload, everything ends up back in the MMU |
+| 10c | Print stopped from Prusa Connect in the middle of a load | everything goes back into the MMU by itself. The printer asks only when it does not know the material |
 | 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |
 | 10e | Power cut during a load, the filament in the tube and later on the sensor | the next print offers to unload it, loads again without an error |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
@@ -55,8 +55,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 13b | Filament sensor switched off in the settings | the MMU goes off with it. It can't be switched on without the sensor, the screen says why |
 | 13c | `Filament Sensor Calibration`, sensor at the gears, on the tube and with the MMU off | passed. A lever that does not see the filament: it comes out again after 5 cm |
 | 13d | Printed parts of the sensor in the CAD of the original extruder, on a PC ([check.py](../hardware/extruder-sensor/check.py)) | nothing collides, the light gets covered at every position of the calibration screw. **Not printed** |
-| 14 | Every 7th byte on the cable broken | screen `COMMUNICATION ERROR` |
-| 15 | Crashes and red screens, provoked on purpose | each says what has happened and what to do |
+| 14 | Every 7th byte on the cable broken | screen `COMMUNICATION ERROR`; cable mended, `RESET MMU` pressed, the print goes on |
+| 15 | Crashes and red screens, provoked on purpose, English and Czech | each says what has happened and what to do |
 | 16 | 25× homing in a row, MMU off | finished |
 | 17 | Toolchange aborted, stuck, cold nozzle, lost messages, printer restarted with a filament inside | passed, unit tests against a model of the MMU |
 | 18 | **PrusaLink** over Ethernet | page, login, status, upload, download, delete work |

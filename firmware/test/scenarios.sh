@@ -10,6 +10,7 @@
 #   runout [setting]           the spool gets empty during a print, a new one comes
 #   change                     Filament Change in the Tune menu
 #   cable [on|tube]            cable out during a toolchange, DISABLE MMU, a filament loaded by hand
+#   noise                      cable out for a while, then every 7th byte on it broken
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
 #   menu                       the Filament MMU menu and the Loading Test
@@ -17,6 +18,7 @@
 #   czech [code...]            the menu switched to Czech, then all errors of the MMU, or just some
 #   errors [code...]           all errors of the MMU, or just some
 #   network                    PrusaLink and our stand-in for Prusa Connect: files, a print, pause, an error of the MMU solved from there
+#   abort                      the print stopped from Prusa Connect in the middle of a load
 #   crash [czech]              an instruction that does not exist, a mistake the firmware finds in itself, a broken thermistor
 #   calibration                first layer calibration with nothing loaded
 #   sensor [setting]           filament sensor calibration, the extruder pulls the filament in when the sensor watches its gears
@@ -61,7 +63,7 @@ boot() {
   D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500)); local memories=$2 file=$3; shift 3
   stop 2> /dev/null; rm -rf "$D"; mkdir -p "$D/usb"; cp "$FW/firmware.bbf" "$D/usb/"
   [ -n "$file" ] && { cp "$file" "$D/usb/${NAME:-t}.gcode" || die "no file $file"; }
-  local network=""; if [ "$scenario" = network ]; then
+  local network=""; if [ "$scenario" = network ] || [ "$scenario" = abort ]; then
     printf '[service::connect]\r\nhostname = 10.0.2.2\r\nport = %s\r\ntls = false\r\ntoken = 12345678901234567890\r\n' $((port + 1000)) > "$D/usb/prusa_printer_settings.ini"
     setsid python3 "$here/net/fake_connect.py" $((port + 1000)) "$D" > "$D/connect.err" 2>&1 &
     network="-netdev user,id=mini-eth,hostfwd=tcp:127.0.0.1:$((port + 2000))-:80 -global stm32f4xx-ethernet.connected=true"
@@ -81,6 +83,20 @@ boot() {
 # speak_czech: switch the language in the menu
 speak_czech() { ctl "twist -4" "wait 1" push "wait 2" "select Language" "wait 2" "select Language" "wait 2" "select tina" "wait 3"; }
 
+# connect <JSON> | answer <button> | state <what>: a command from Prusa Connect | an answer to the dialog on the display | wait until the printer says it is there
+connect() { echo "{\"command\": $1}" >> "$D/connect.cmd"; }
+answer() { connect '"DIALOG_ACTION", "kwargs": {"dialog_id": '"$(grep -o '"dialog_id":[0-9]*' "$D/connect.log" | tail -1 | cut -d: -f2)"', "button": "'"$1"'"}'; }
+state() { until_file "\"state\":\"$1\"" connect.log $(($(grep -c "\"state\":\"$1\"" "$D/connect.log") + 1)); say "Prusa Connect sees $1"; }
+
+# online: load the settings of our stand-in for Prusa Connect from the USB stick
+online() {
+  ctl "twist -4" "wait 1" push "wait 2" "select Network" "wait 2" "select Prusa Connect" "wait 2" "select Load" "expect success" push "wait 2" "select Enabled"
+  until_file '"event":"INFO"' connect.log; password=$(grep -o '"api_key":"[^"]*' "$D/connect.log" | head -1 | cut -d'"' -f4)
+}
+
+# begin_remotely: the same as begin, from Prusa Connect
+begin_remotely() { connect '"START_PRINT", "kwargs": {"path": "/usb/T~1.GCO"}'; state ATTENTION; answer Ignore; heat 215 10; }
+
 # jump <gdb command>...: break something in the task of Marlin
 jump() { local a=() c; for c in "$@"; do a+=(-ex "$c"); done; debug -ex "tbreak *'manage_inactivity()'" -ex c "${a[@]}" > "$D/gdb.log"; }
 
@@ -97,10 +113,12 @@ begin() {
 # by_hand: load a filament as with no MMU. Only a sensor at the gears sees them catch it, otherwise the hand has to press the button.
 by_hand() { ctl "mmu tip 0 $(($(place gears) + 2))" "expect correct|CONTINUE"; shot by-hand; [ $sensor = 0 ] || ctl push "expect correct"; ctl push; }
 
-# reserve: bytes of the stacks nobody has used so far
+# reserve: bytes of the stacks and of the heap nobody has used so far
 reserve() {
-  local address size; read -r address size _ <<< "$(arm-none-eabi-nm -S "$FW/firmware" | grep 10task_stack)"
-  debug -ex "ptype /o task_stack" -ex "dump binary memory $D/stacks.bin 0x$address 0x$address+0x$size" > "$D/gdb.log"
+  local address size heap; read -r address size _ <<< "$(arm-none-eabi-nm -S "$FW/firmware" | grep 10task_stack)"
+  heap=$(arm-none-eabi-nm "$FW/firmware" | sed -n 's/ .*current_heap_endvE3val.*//p')
+  debug -ex "ptype /o task_stack" -ex "dump binary memory $D/stacks.bin 0x$address 0x$address+0x$size" -ex "tbreak *'manage_inactivity()'" -ex c \
+    -ex "printf \"unused heap: %d\\n\", ((unsigned(*)())'heap_end()')() - *(unsigned*)0x$heap" > "$D/gdb.log"; grep "^unused heap" "$D/gdb.log"
   python3 - "$D" <<'PY'
 import re, sys
 data = open(sys.argv[1] + '/stacks.bin', 'rb').read()
@@ -172,18 +190,20 @@ czech)
   boot czech on "$G/t0-t1-t4.gcode"; speak_czech; gcode "M32 /usb/t.gcode"; ctl "expect kalibrac" "wait 1" push; heat 215 10; until_file "> T0" uart.log; ctl "wait 2"; shot loading
   python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 network)
-  connect() { echo "{\"command\": $1}" >> "$D/connect.cmd"; }
-  answer() { connect '"DIALOG_ACTION", "kwargs": {"dialog_id": '"$(grep -o '"dialog_id":[0-9]*' "$D/connect.log" | tail -1 | cut -d: -f2)"', "button": "'"$1"'"}'; }
-  state() { until_file "\"state\":\"$1\"" connect.log $(($(grep -c "\"state\":\"$1\"" "$D/connect.log") + 1)); say "Prusa Connect sees $1"; }
   link() { local path=$1; shift; echo "PrusaLink $path $(curl -s -m 60 --digest -u "maker:$password" -o "$D/link.out" -w "%{http_code} %{size_download} B" "$@" "http://127.0.0.1:$((port + 2000))$path")"; }
-  boot network on "$G/t0-t1-t4.gcode"
-  ctl "twist -4" "wait 1" push "wait 2" "select Network" "wait 2" "select Prusa Connect" "wait 2" "select Load" "wait 3"; shot loaded; ctl push "wait 2" "select Enabled"; until_file '"event":"INFO"' connect.log; shot connect; password=$(grep -o '"api_key":"[^"]*' "$D/connect.log" | head -1 | cut -d'"' -f4)
+  boot network on "$G/t0-t1-t4.gcode"; online; shot connect
   link /api/version -u maker:wrong
   for path in / /api/version /api/v1/info /api/v1/status /api/v1/storage /api/v1/job; do link $path; done
   seq -f "G1 X%.0f E.1 ; something to upload" 9000 > "$D/part.gcode"; link /api/v1/files/usb/part.gcode -T "$D/part.gcode"; link "/usb/PART~1.GCO"; cmp "$D/part.gcode" "$D/link.out" && say "the uploaded file came back the same"
-  connect '"START_PRINT", "kwargs": {"path": "/usb/T~1.GCO"}'; state ATTENTION; answer Ignore; heat 215 10; until_file "> T0" uart.log
-  connect '"PAUSE_PRINT"'; state PAUSED; ctl "mmu tip 1 -1000"; connect '"RESUME_PRINT"'; state PRINTING; state ATTENTION; shot error; ctl "mmu tip 1 20"; answer Retry; state PRINTING; finish; state FINISHED
+  begin_remotely; until_file "> T0" uart.log; connect '"PAUSE_PRINT"'; state PAUSED; ctl "mmu tip 1 -1000"
+  connect '"RESUME_PRINT"'; state PRINTING; state ATTENTION; shot error; ctl "mmu tip 1 20"; answer Retry; state PRINTING; finish; state FINISHED
   link "/api/v1/files/usb/PART~1.GCO" -X DELETE; link "/usb/PART~1.GCO" ;; # busy for a while after the upload
+noise)
+  boot noise on "$G/t0-t1-t4.gcode"; begin; until_file "> T0" uart.log; ctl "mmu mute 1" "expect NOT RESPONDING" "mmu mute 0"; until_file "> T1" uart.log; say "went on by itself"
+  ctl "mmu noise 7" "expect COMMUNICATION ERROR"; shot noise; ctl "mmu noise 0" "wait 3" push; finish ;;
+abort)
+  boot abort on "$G/t0-t1-t4.gcode"; online; begin_remotely; until_file "fsensor 1" mmu.log; connect '"STOP_PRINT"'; state STOPPED; shot end
+  [ "$(tail -1 "$D/trace.csv" | awk -F, '{print ($2 < 60)}')" = 1 ] || die "the filament is not back in the MMU"; say "everything is back in the MMU" ;;
 crash)
   restart() { debug -ex "set \$pc = (long)&'sys_reset()'" > "$D/gdb.log"; ctl "wait 20"; }
   boot "crash${1:+-$1}" off ""; [ -z "$1" ] || speak_czech

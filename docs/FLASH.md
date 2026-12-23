@@ -13,7 +13,7 @@
 | What | Saves | You lose |
 |---|---|---|
 | accented letters of the languages that are not in the build | 9.8 KB | `ß` or `ł` in a file name shows as `?`, `ř` does not |
-| log messages below a warning, except for the MMU | about 7 KB | nothing on the display |
+| log messages below a warning, except for the MMU | 7.5 KB | nothing on the display |
 | QR codes on error screens | 0.7 KB | spent at once on texts that say something |
 | tool mapping, spool join, MMU update from the printer | never added, about 20 KB | made for a bigger display; the MMU is updated from PrusaSlicer |
 
