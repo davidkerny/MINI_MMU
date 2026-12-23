@@ -12,7 +12,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  1 file changed, 313 insertions(+), 8 deletions(-)
 
 diff --git a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
-index d0785c3b..297fdeb5 100644
+index d0785c3b..8fb26baa 100644
 --- a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
 +++ b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
 @@ -2378,7 +2378,7 @@ msgstr "FINDA NESEPNULA"
@@ -247,7 +247,7 @@ index d0785c3b..297fdeb5 100644
 +"Firmware of the MMU has crashed. Reset the MMU, check that no filament is "
 +"stuck in it and go on. Happens again? The MMU needs firmware 3.0.4."
 +msgstr ""
-+"Firmware MMU spadl. Resetujte MMU, ověřte, že v ní nezůstal filament, a "
++"Firmware MMU spadl. Restartujte MMU, ověřte, že v ní nezůstal filament, a "
 +"pokračujte. Opakuje se to? MMU potřebuje firmware 3.0.4."
 +
 +msgid ""
@@ -255,14 +255,14 @@ index d0785c3b..297fdeb5 100644
 +"probably not 3.0.4. Reset the MMU."
 +msgstr ""
 +"MMU hlásí chybu, kterou tento firmware nezná. Nejspíš v ní není firmware "
-+"3.0.4. Resetujte MMU."
++"3.0.4. Restartujte MMU."
 +
 +msgid ""
 +"Driver of the Pulley motor does not answer. Does the MMU get 24 V? Check its"
 +" supply and fuse, then reset the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru Pulley neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a pojistku,"
-+" pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++" pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"The driver of the Pulley motor has restarted, 24 V dropped for a moment most"
@@ -291,14 +291,14 @@ index d0785c3b..297fdeb5 100644
 +" cable, reset the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru Pulley neprošel testem. Zkontrolujte 24 V a kabel motoru, pak "
-+"MMU resetujte. Nepomohlo? Deska MMU je vadná."
++"MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"Driver of the Selector motor does not answer. Does the MMU get 24 V? Check "
 +"its supply and fuse, then reset the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru selektoru neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a "
-+"pojistku, pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++"pojistku, pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"The driver of the Selector motor has restarted, 24 V dropped for a moment "
@@ -327,14 +327,14 @@ index d0785c3b..297fdeb5 100644
 +"motor cable, reset the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru selektoru neprošel testem. Zkontrolujte 24 V a kabel motoru, "
-+"pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++"pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"Driver of the Idler motor does not answer. Does the MMU get 24 V? Check its "
 +"supply and fuse, then reset the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru idleru neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a pojistku,"
-+" pak MMU resetujte. Nepomohlo? Deska MMU je vadná."
++" pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"The driver of the Idler motor has restarted, 24 V dropped for a moment most "
@@ -363,7 +363,7 @@ index d0785c3b..297fdeb5 100644
 +"cable, reset the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru idleru neprošel testem. Zkontrolujte 24 V a kabel motoru, pak "
-+"MMU resetujte. Nepomohlo? Deska MMU je vadná."
++"MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"Does the filament sensor watch the extruder gears?\n"
