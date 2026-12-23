@@ -8,11 +8,11 @@ Titles of the MMU errors have to fit 20 characters.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
 ---
- src/lang/po/cs/Prusa-Firmware-Buddy_cs.po | 321 +++++++++++++++++++++-
- 1 file changed, 313 insertions(+), 8 deletions(-)
+ src/lang/po/cs/Prusa-Firmware-Buddy_cs.po | 322 +++++++++++++++++++++-
+ 1 file changed, 314 insertions(+), 8 deletions(-)
 
 diff --git a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
-index d0785c3b..8fb26baa 100644
+index d0785c3b..ce933567 100644
 --- a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
 +++ b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
 @@ -2378,7 +2378,7 @@ msgstr "FINDA NESEPNULA"
@@ -87,7 +87,7 @@ index d0785c3b..8fb26baa 100644
  
  #: src/gui/screen_menu_network_settings.cpp:16
  msgid "WI-FI"
-@@ -9867,3 +9867,308 @@ msgstr "vyčkejte"
+@@ -9867,3 +9867,309 @@ msgstr "vyčkejte"
  #: src/gui/screen/selftest/screen_manual_belt_tuning.cpp:45
  msgid "tighten"
  msgstr "utáhnout"
@@ -244,7 +244,7 @@ index d0785c3b..8fb26baa 100644
 +"počítači a nahrajte ho z PrusaSliceru."
 +
 +msgid ""
-+"Firmware of the MMU has crashed. Reset the MMU, check that no filament is "
++"Firmware of the MMU has crashed. Restart the MMU, check that no filament is "
 +"stuck in it and go on. Happens again? The MMU needs firmware 3.0.4."
 +msgstr ""
 +"Firmware MMU spadl. Restartujte MMU, ověřte, že v ní nezůstal filament, a "
@@ -252,14 +252,14 @@ index d0785c3b..8fb26baa 100644
 +
 +msgid ""
 +"The MMU reports an error this firmware does not know, the MMU firmware is "
-+"probably not 3.0.4. Reset the MMU."
++"probably not 3.0.4. Restart the MMU."
 +msgstr ""
 +"MMU hlásí chybu, kterou tento firmware nezná. Nejspíš v ní není firmware "
 +"3.0.4. Restartujte MMU."
 +
 +msgid ""
 +"Driver of the Pulley motor does not answer. Does the MMU get 24 V? Check its"
-+" supply and fuse, then reset the MMU. No change: the MMU board is broken."
++" supply and fuse, then restart the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru Pulley neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a pojistku,"
 +" pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
@@ -288,14 +288,15 @@ index d0785c3b..8fb26baa 100644
 +
 +msgid ""
 +"The driver of the Pulley motor has failed its test. Check 24 V and the motor"
-+" cable, reset the MMU. No change: the MMU board is broken."
++" cable, restart the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru Pulley neprošel testem. Zkontrolujte 24 V a kabel motoru, pak "
 +"MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"Driver of the Selector motor does not answer. Does the MMU get 24 V? Check "
-+"its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++"its supply and fuse, then restart the MMU. No change: the MMU board is "
++"broken."
 +msgstr ""
 +"Driver motoru selektoru neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a "
 +"pojistku, pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
@@ -324,14 +325,14 @@ index d0785c3b..8fb26baa 100644
 +
 +msgid ""
 +"The driver of the Selector motor has failed its test. Check 24 V and the "
-+"motor cable, reset the MMU. No change: the MMU board is broken."
++"motor cable, restart the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru selektoru neprošel testem. Zkontrolujte 24 V a kabel motoru, "
 +"pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
 +
 +msgid ""
 +"Driver of the Idler motor does not answer. Does the MMU get 24 V? Check its "
-+"supply and fuse, then reset the MMU. No change: the MMU board is broken."
++"supply and fuse, then restart the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru idleru neodpovídá. Má MMU 24 V? Zkontrolujte zdroj a pojistku,"
 +" pak MMU restartujte. Nepomohlo? Deska MMU je vadná."
@@ -360,7 +361,7 @@ index d0785c3b..8fb26baa 100644
 +
 +msgid ""
 +"The driver of the Idler motor has failed its test. Check 24 V and the motor "
-+"cable, reset the MMU. No change: the MMU board is broken."
++"cable, restart the MMU. No change: the MMU board is broken."
 +msgstr ""
 +"Driver motoru idleru neprošel testem. Zkontrolujte 24 V a kabel motoru, pak "
 +"MMU restartujte. Nepomohlo? Deska MMU je vadná."

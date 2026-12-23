@@ -148,7 +148,7 @@ index dc7ea5c8..e98d5bee 100644
      main(args)
 diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 new file mode 100644
-index 00000000..5a658820
+index 00000000..9acec892
 --- /dev/null
 +++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 @@ -0,0 +1,104 @@
@@ -190,13 +190,13 @@ index 00000000..5a658820
 +    text: "The Idler got stuck on its way. Remove whatever blocks it. Nothing there? Change Idler StallGuard in Settings > Hardware > MMU by 1, the right value depends on the MMU power supply."
 +
 +  - code: "04301"
-+    text: "Driver of the Pulley motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++    text: "Driver of the Pulley motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then restart the MMU. No change: the MMU board is broken."
 +
 +  - code: "04311"
-+    text: "Driver of the Selector motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++    text: "Driver of the Selector motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then restart the MMU. No change: the MMU board is broken."
 +
 +  - code: "04321"
-+    text: "Driver of the Idler motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then reset the MMU. No change: the MMU board is broken."
++    text: "Driver of the Idler motor does not answer. Does the MMU get 24 V? Check its supply and fuse, then restart the MMU. No change: the MMU board is broken."
 +
 +  - code: "04303"
 +    text: "24 V of the MMU dropped while the Pulley motor was running. Check the supply, its fuse and the power wires of the MMU."
@@ -214,7 +214,7 @@ index 00000000..5a658820
 +    text: "Short circuit on the Pulley motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
 +
 +  - code: "04305"
-+    text: "The driver of the Pulley motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++    text: "The driver of the Pulley motor has failed its test. Check 24 V and the motor cable, restart the MMU. No change: the MMU board is broken."
 +
 +  - code: "04312"
 +    text: "The driver of the Selector motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
@@ -223,7 +223,7 @@ index 00000000..5a658820
 +    text: "Short circuit on the Selector motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
 +
 +  - code: "04315"
-+    text: "The driver of the Selector motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++    text: "The driver of the Selector motor has failed its test. Check 24 V and the motor cable, restart the MMU. No change: the MMU board is broken."
 +
 +  - code: "04322"
 +    text: "The driver of the Idler motor has restarted, 24 V dropped for a moment most likely. Check the supply, its fuse and the power wires of the MMU."
@@ -232,7 +232,7 @@ index 00000000..5a658820
 +    text: "Short circuit on the Idler motor. Switch the MMU off, check the cable and the connector of the motor. No change with another motor: the MMU board is broken."
 +
 +  - code: "04325"
-+    text: "The driver of the Idler motor has failed its test. Check 24 V and the motor cable, reset the MMU. No change: the MMU board is broken."
++    text: "The driver of the Idler motor has failed its test. Check 24 V and the motor cable, restart the MMU. No change: the MMU board is broken."
 +
 +  - code: "04306"
 +    text: "The MMU has a problem with its power. Check 24 V, 5 V and all connectors between the adapter and the MMU."
@@ -251,11 +251,11 @@ index 00000000..5a658820
 +
 +  - code: "04505"
 +    title: "MMU FW CRASHED"
-+    text: "Firmware of the MMU has crashed. Reset the MMU, check that no filament is stuck in it and go on. Happens again? The MMU needs firmware 3.0.4."
++    text: "Firmware of the MMU has crashed. Restart the MMU, check that no filament is stuck in it and go on. Happens again? The MMU needs firmware 3.0.4."
 +
 +  - code: "04900"
 +    title: "UNEXPECTED MMU ERROR"
-+    text: "The MMU reports an error this firmware does not know, the MMU firmware is probably not 3.0.4. Reset the MMU."
++    text: "The MMU reports an error this firmware does not know, the MMU firmware is probably not 3.0.4. Restart the MMU."
 diff --git a/src/gui/screen_error.cpp b/src/gui/screen_error.cpp
 index 21a63032..dbc292d6 100644
 --- a/src/gui/screen_error.cpp

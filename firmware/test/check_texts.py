@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the translated texts of the MMU errors in a finished build: every one is found, fits the display and the fonts have all its letters.
+"""Checks the texts of the errors in a finished build, English and translated: every one is found, those of the MMU fit the display and the fonts have all letters.
 
 usage: check_texts.py <build directory> [language]
 Reads what gets into the printer (the .mo file, by the same hash table as the firmware), not the .po file.
@@ -36,27 +36,34 @@ def translate(text):  # see gettext_hash_table::getIndexOfKey()
     return None
 
 
+def problem(text, is_title):
+    """@returns what is wrong with the text of an MMU error, None if it fits"""
+    if is_title:
+        return f'title of {len(text)} characters, 20 fit' if len(text) > 20 else None
+    lines = sum(len(textwrap.wrap(line, 24, break_on_hyphens=False)) or 1 for line in text.split('\n'))
+    return f'{lines} lines, 9 fit' if lines > 9 else None
+
+
 fonts = (build / 'src/module/gui/font_data/fonts.gen').read_text()
-letters = {chr(int(x, 16)) for x in re.findall(r'0x\w+', re.search(r'latin_and_accents_set\[\] = \{(.*?)\}', fonts, re.S)[1])}
+letters = {chr(int(x, 16)) for x in re.findall(r'0x\w+', re.search(r'latin_and_accents_set\[\] = \{(.*?)\}', fonts, re.S)[1])} | {'\n'}
 bad = checked = 0
 for name, mmu in (('error_list_mmu.hpp', True), ('error_list.hpp', False)):
     source = (build / 'lib/error_codes' / name).read_text()
     for title, text, code in re.findall(r'N_\("((?:[^"\\]|\\.)*)"\),\s*N_\("((?:[^"\\]|\\.)*)"\),\s*ErrCode::(\w+)', source):
-        for original in (title, text):
+        for original, is_title in ((title, True), (text, False)):
             original = original.replace('\\n', '\n').replace('\\"', '"')
-            translated, problems = translate(original), []
-            if translated is None:
-                problems = ['not translated']
-            elif missing := set(translated) - letters - {'\n'}:
-                problems = [f'no letters {missing}']
-            elif mmu and original == title and len(title) <= 20 < len(translated):
-                problems = [f'title of {len(translated)} characters, 20 fit']
-            elif mmu and original != title:
-                lines = sum(len(textwrap.wrap(line, 24, break_on_hyphens=False)) or 1 for line in translated.split('\n'))
-                problems = [f'{lines} lines, 9 fit'] if lines > 9 else []
-            checked += 1
-            for problem in problems:
+            translated = translate(original)
+            for shown in (original, translated):
+                checked += 1
+                if shown is None:
+                    wrong = f'not translated: {original}'
+                elif not set(shown) <= letters:
+                    wrong = f'no letters {set(shown) - letters}: {shown}'
+                elif mmu and (what := problem(shown, is_title)):
+                    wrong = f'{what}: {shown}'
+                else:
+                    continue
                 bad += 1
-                print(f'{code}: {problem}: {translated or original}')
-print(f'{lang}: {checked} texts checked, {bad} bad, {count} in the file')
+                print(f'{code}: {wrong}')
+print(f'en + {lang}: {checked} texts checked, {bad} bad, {count} translations in the file')
 sys.exit(bad > 0)
