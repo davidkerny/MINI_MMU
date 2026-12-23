@@ -6,7 +6,7 @@
 |---|---|---|
 | from Prusa, without the MMU | 872 436 | 44 044 |
 | + MMU | 920 728 | **does not fit** by 4 248 |
-| + MMU + savings below | 903 072 | 13 408 |
+| + MMU + savings below | 903 152 | 13 328 |
 
 **Cut, only in the MMU build**
 

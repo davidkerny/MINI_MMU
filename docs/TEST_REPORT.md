@@ -19,11 +19,12 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 |---|---|---|
 | 1 | Unit tests of the MMU code, stock and Bowden variant | 37 + 40 passed, also in 325 random orders |
 | 1b | Unit tests of Prusa Connect in the MINI + MMU configuration | 53 passed, the tests of the other printers as well |
-| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 36 shifted source line numbers in error reports, the date and the hash of the commit |
+| 2 | Stock MINI build from our sources against the original 9.2.0 | **identical**, except for 38 shifted source line numbers in error reports, the date and the hash of the commit |
 | 3 | Print with the MMU **off** (file from USB, homing, bed probing, lines) | finished, 100 % |
 | 3b | A plain MINI file, MMU **on**, right after the power-on | T0 loaded up to the nozzle, printed, unloaded back to the MMU, no question asked |
 | 3c | One-colour model sliced with our MMU profile, slot 3 | loaded once, finished, 100 %, everything back in the MMU |
 | 3d | First layer calibration, MMU **on**, nothing loaded | loads slot 1, prints the pattern, finished. The heater test before it was skipped, the simulated bed heats too slowly |
+| 3d2 | The same with a filament of the MMU loaded, `UNLOAD` pressed | back to the MMU, another type chosen, loaded, the pattern printed. It used to stand at `Parking 0%` until somebody pressed `STOP` |
 | 3e | `MMU Unit` switched on for the first time | asks for the place of the sensor, `YES` = 0, `NO` = 165 mm. Switched off and on again, it does not ask any more. Already on before the update: 165 mm stays |
 | 4 | Print with toolchanges T0 → T1 → T4, sensor at the gears (0 mm) | finished, no error, every load proved by a trip through the tube and back |
 | 5 | The same with the sensor on the tube (165 mm) and in the extruder (10 mm) | finished, no error. Nothing gets proved here, the sensor can't see it |
@@ -34,24 +35,26 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 5e2 | `Filament Change` in the `Tune` menu during a print | unloaded, ejected, new filament asked for and loaded, colour confirmed, the print went on |
 | 5e3 | Cutter on, the gears missed the filament | the MMU cut the tip, the second attempt went through |
 | 5f | MMU **off**, sensor at the gears (0 mm): manual load, print, the spool ran out, new filament | the gears grab the filament, the 36 cm left in the tube go out at 3 mm/s, the print goes on |
-| 5g | The same with the sensor at its original place | the same screens as in the original firmware |
+| 5f2 | The same, nobody comes with a new filament | the gears turn for a minute and a half, then the question comes back and the nozzle cools down. Filament inserted, heated again, the print goes on. `Load Filament` left alone in the menu stops by itself too |
+| 5g | The same with the sensor at its original place, also with the old filament stuck in the nozzle | the same screens as in the original firmware |
 | 6 | Unload at the end of the print (`M702 W2`, file without filament type) | OK, also `M702` alone. Broken in `MMU3.1` |
 | 7 | Empty slot during T1 | screen `FINDA DIDNT TRIGGER` with `RETRY`; filament added, `RETRY` pressed, the toolchanges went on to the last one |
 | 7b | All 44 errors of the MMU, one after another, English and Czech | each has a text that fits the display and a button. Found on the way: the original firmware calls every trouble with a motor driver `TMC DRIVER ERROR` and has no text for low 5 V, fixed |
 | 7b2 | The printer switched to Czech | menus, the question about the sensor, tuning items and loading are Czech. A file called `Držák žárovky, šňůra.gcode` shows with all its letters |
 | 7c | The whole `Filament MMU` menu: preload, load, load again, unload, eject, cut, and `Loading Test` | each does what it says |
 | 8 | Idler StallGuard changed in the menu 7 → 9 | written to the MMU (`W19 9`), read back as 9 after both sides were restarted |
-| 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.7.2, the bundle loads and the G-code checks pass |
+| 9 | Sliced files (PLA, PETG, 3 colours, 22 toolchanges) | sliced by PrusaSlicer 2.9.4 and 2.7.2, the bundle loads and the G-code checks pass |
 | 9b | One toolchange from pulling out the old filament to the new one at the hotend | 38 s, the same with the sensor at the gears (with the check) and on the tube (without it) |
 | 10 | The sliced PLA file printed from the first to the last line, 40 minutes, 3 colours, sensor at the gears | **finished, 100 %**, 21 unloads and 22 loads, every load proved, not a single MMU error, everything back in the MMU at the end |
 | 10a | The same file with the sensor on the tube (165 mm) | **finished, 100 %**, not a single MMU error, everything back in the MMU |
+| 10a2 | A small `.bgcode` straight from PrusaSlicer 2.9.4, PLA and PETG, 7 loads, the nozzle between 170 and 230 °C, sensor at 0 and 165 mm | **finished, 100 %**, not a single MMU error |
 | 10b | Printer restarted with a filament loaded, new print, `Unload filament now?` answered `YES` and `NO` | unloads from the nozzle, loads again, prints |
 | 10c | Print stopped from Prusa Connect in the middle of a load | everything goes back into the MMU by itself. The printer asks only when it does not know the material |
 | 10d | Pause during a toolchange | the toolchange gets finished first, then it pauses. Resumed, went on |
 | 10e | Power cut during a load, the filament in the tube and later on the sensor | the next print offers to unload it, loads again without an error |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
-| 13 | The same, `DISABLE MMU` pressed, sensor at 165 and 0 mm | the printer asks for a filament to be loaded by hand and the print goes on |
+| 13 | The same, `DISABLE MMU` pressed, sensor at 165 and 0 mm, before and after the extruder let go of the old filament | the printer asks for a filament to be loaded by hand and the print goes on |
 | 13b | Filament sensor switched off in the settings | the MMU goes off with it. It can't be switched on without the sensor, the screen says why |
 | 13c | `Filament Sensor Calibration`, sensor at the gears, on the tube and with the MMU off | passed. A lever that does not see the filament: it comes out again after 5 cm |
 | 13d | Printed parts of the sensor in the CAD of the original extruder, on a PC ([check.py](../hardware/extruder-sensor/check.py)) | nothing collides, the light gets covered at every position of the calibration screw. **Not printed** |
@@ -60,8 +63,8 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 16 | 25× homing in a row, MMU off | finished |
 | 17 | Toolchange aborted, stuck, cold nozzle, lost messages, printer restarted with a filament inside | passed, unit tests against a model of the MMU |
 | 18 | **PrusaLink** over Ethernet | page, login, status, upload, download, delete work |
-| 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there |
-| 20 | Memory after all that, MMU + Connect + PrusaLink | at least 3.0 KB of the stack of the print task and 20 KB of the heap never used |
+| 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there. A print with swapped slots is refused and it says why |
+| 20 | Memory after all that, MMU + Connect + PrusaLink | at least 2.4 KB of the stack of the print task and 17 KB of the heap never used, in all the runs above |
 
 **Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), over 40 toolchanges, sensor at 0 and 165 mm:
 

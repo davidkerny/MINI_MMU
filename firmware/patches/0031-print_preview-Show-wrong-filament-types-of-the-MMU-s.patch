@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 20:06:44 +0000
+Subject: [PATCH] print_preview: Show wrong filament types of the MMU slots
+
+With an MMU the types get compared on the tools mapping screen only. A printer
+without that screen started to print PETG from a slot with PLA and said nothing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/common/marlin_print_preview.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/common/marlin_print_preview.cpp b/src/common/marlin_print_preview.cpp
+index 1937191a..1eb3706b 100644
+--- a/src/common/marlin_print_preview.cpp
++++ b/src/common/marlin_print_preview.cpp
+@@ -952,9 +952,19 @@ IPrintPreview::State PrintPreview::stateFromPrinterCheck() {
+     }
+ 
+     // Ignore wrong filament types here, they are handled separately in stateFromFilamentType
++#if HAS_MMU2() && !HAS_TOOL_MAPPING()
++    // Except for the slots of the MMU: there is no tools mapping screen, nobody else checks them.
++    // A slot without a filament type set is not wrong, the user does not want to bother.
++    for (auto slot : VirtualToolIndex::all()) {
++        if (!FSensors_instance().HasMMU() || config_store().get_filament_type(slot) == FilamentType::none) {
++            report.failed_virtual_tool_checks[slot].reset(buddy::gcode_compatibility::VirtualToolCheck::filament_type);
++        }
++    }
++#else
+     for (auto &vtd : report.failed_virtual_tool_checks) {
+         vtd.reset(buddy::gcode_compatibility::VirtualToolCheck::filament_type);
+     }
++#endif
+ 
+     using Compatibility = buddy::compatibility_checks::CompatibilityLevel;
+     switch (report.compatibility_level()) {

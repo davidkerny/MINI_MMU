@@ -10,6 +10,7 @@
 #   runout [setting] [slip]    the spool gets empty during a print, a new one comes (single: first nobody does) | the rest gets stuck in the nozzle
 #   change                     Filament Change in the Tune menu
 #   load                       Load Filament with the MMU off and the sensor at the gears, nobody inserts any
+#   material [none]            the file wants another material than slot 2 has: a warning, nothing when the slot is corrected | has no material set
 #   cable [on|tube] [late]     cable out during a toolchange, DISABLE MMU, a filament loaded by hand | the old filament already out of the gears
 #   noise                      cable out for a while, then every 7th byte on it broken
 #   miss | hold | cutter       the gears miss the filament | do not let go of it | miss it until the MMU cuts the tip
@@ -176,6 +177,11 @@ change)
 load)
   boot load single ""; heat 215 0; ctl "twist -2" "wait 1" push "wait 2" "select Load Fil" "expect for load" "select PLA" "expect through the sensor"; shot turning
   ctl "wait 60" "expect Load Filament"; shot end; tail -1 "$D/trace.csv" | cut -d, -f1,12 ;;
+material)
+  { cat "$G/t0-t1-t4.gcode"; printf '; filament used [g] = 1, 1, 0, 0, 1\n; filament_type = PLA;PETG;PLA;PLA;PLA\n'; } > "$R/material.gcode"
+  boot "material${1:+-$1}" on "$R/material.gcode"; gcode "M32 /usb/$t"; ctl "expect Please complete" "wait 1" push "expect incompat"; shot warning
+  ctl "button ABORT" "expect Preheat"; if [ "$1" = none ]; then setting loaded_filament_type 0 1; else gcode 'M865 S"PETG" L1'; fi
+  ctl "wait 2"; gcode "M32 /usb/$t"; ctl "expect Please complete" "wait 1" push "expect Waiting for"; shot printing ;;
 cable)
   boot "cable-${1:-on}${2:+-$2}" "${1:-on}" "$G/t0-t1-t4.gcode"; begin; until_file "> T1" uart.log; [ -z "$2" ] || until_file "left the extruder" mmu.log
   ctl "wait 2" "mmu mute 1" "expect NOT RESPONDING"; shot dead
@@ -231,7 +237,7 @@ calibration)
   boot "calibration${1:+-$1}" on ""; [ -z "$1" ] || { heat 215 0; gcode "M701 W0 P1"; ctl "expect Preheating" "wait 1" push "wait 4" push "expect correct" push "wait 5"; }
   setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed
   ctl "twist -3" "wait 1" push "wait 2" "select brations" "wait 2" "select First L|yer Cal" "wait 4"; shot offer; if [ -n "$1" ]; then ctl "button UNLOAD"; else ctl push; fi
-  ctl "expect for load" push "wait 4" push; [ -n "$1" ] || heat 215 1
+  ctl "expect for load" "wait 2" push "expect COLOR" "wait 2" push; [ -n "$1" ] || heat 215 1
   ctl "expect correct"; shot loaded; ctl push "expect NEXT" push "wait 4" push "wait 5"; heat 170 0; until_file "." trace.csv
   for i in $(seq 40); do python3 "$E/simctl.py" "$D" "expect_now nozzle height" 2> /dev/null && break; sleep 3; done; heat 215 0
   for i in $(seq 200); do python3 "$E/simctl.py" "$D" "expect_now repeat the last" 2> /dev/null && break; sleep 3; done; shot printed; ctl push "wait 5"; shot end ;;

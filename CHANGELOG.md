@@ -34,6 +34,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - `Load To Nozzle` pushes 14 mm out of the nozzle, 3 mm were too little to judge the colour.
 - After such a print the filament goes back to the MMU by itself. The printer used to ask for a temperature and wait.
 - With the MMU on, a print sent from Prusa Connect with swapped slots is refused and Connect gets the reason. It used to print from the original slots.
+- With the MMU on, the printer warns before the print when the file wants another material than the slot has. It used to say nothing. A slot with no material set stays quiet.
 - MMU settings are greyed out while the MMU is off, they used to disappear silently.
 - `Device Hash In QR` left the menu, there is no QR code for it any more.
 - Built with the compiler Prusa uses, ARM GNU 13.3.rel1, it saves 12 KB of flash. 13 KB are left, Czech included. `build.sh` left the development items on and nothing fitted, fixed.
