@@ -20,7 +20,7 @@
 #   network                    PrusaLink and our stand-in for Prusa Connect: files, a print, pause, an error of the MMU solved from there
 #   abort                      the print stopped from Prusa Connect in the middle of a load
 #   crash [czech]              an instruction that does not exist, a mistake the firmware finds in itself, a broken thermistor
-#   calibration                first layer calibration with nothing loaded
+#   calibration [loaded]       first layer calibration with nothing loaded | with a filament of the MMU loaded, UNLOAD changes it
 #   sensor [setting]           filament sensor calibration, the extruder pulls the filament in when the sensor watches its gears
 #   power [mm] [YES|NO]        power cut with the tip that far from the MMU, the same print again, the answer to Unload filament now?
 #
@@ -213,8 +213,10 @@ crash)
   ctl "expect file.cpp"; shot mistake; restart; ctl "thermistor::Set(330)" "expect MAXTEMP"; shot thermistor ;;
 errors) boot errors on "$G/t0-t1-t4.gcode"; begin; until_file "> T0" uart.log; python3 "$E/errors.py" "$D" "$D/errors" "$@" ;;
 calibration)
-  boot calibration on ""; setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed
-  ctl "twist -3" "wait 1" push "wait 2" "select brations" "wait 2" "select First L|yer Cal" "wait 4" push "expect Preheating" push "wait 4" push; heat 215 1
+  boot "calibration${1:+-$1}" on ""; [ -z "$1" ] || { heat 215 0; gcode "M701 W0 P1"; ctl "expect Preheating" "wait 1" push "wait 4" push "expect correct" push "wait 5"; }
+  setting selftest_result 0xAA; setting selftest_result 0xAA 3 # all the previous tests passed
+  ctl "twist -3" "wait 1" push "wait 2" "select brations" "wait 2" "select First L|yer Cal" "wait 4"; shot offer; if [ -n "$1" ]; then ctl "button UNLOAD"; else ctl push; fi
+  ctl "expect Preheating" push "wait 4" push; [ -n "$1" ] || heat 215 1
   ctl "expect correct"; shot loaded; ctl push "expect NEXT" push "wait 4" push "wait 5"; heat 170 0; until_file "." trace.csv
   for i in $(seq 40); do python3 "$E/simctl.py" "$D" "expect_now nozzle height" 2> /dev/null && break; sleep 3; done; heat 215 0
   for i in $(seq 200); do python3 "$E/simctl.py" "$D" "expect_now repeat the last" 2> /dev/null && break; sleep 3; done; shot printed; ctl push "wait 5"; shot end ;;

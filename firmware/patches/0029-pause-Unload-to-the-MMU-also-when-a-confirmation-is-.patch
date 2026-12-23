@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 12:31:14 +0000
+Subject: [PATCH] pause: Unload to the MMU also when a confirmation is wanted
+
+M1600 did nothing in a loop until somebody pressed Stop, e.g. after Unload
+in the first layer calibration with a filament of the MMU loaded.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
+---
+ src/marlin_stubs/pause/pause.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/marlin_stubs/pause/pause.cpp b/src/marlin_stubs/pause/pause.cpp
+index cf83783e..13a31a17 100644
+--- a/src/marlin_stubs/pause/pause.cpp
++++ b/src/marlin_stubs/pause/pause.cpp
+@@ -996,7 +996,8 @@ void Pause::mmu_load_process([[maybe_unused]] Response response) {
+ }
+ 
+ void Pause::mmu_unload_start_process([[maybe_unused]] Response response) {
+-    if (load_type == LoadType::unload) {
++    // The MMU knows whether the filament has come out, nobody has to confirm it
++    if (load_type == LoadType::unload || load_type == LoadType::unload_confirm) {
+         MMU2::mmu2.unload();
+         set(LoadState::_finished);
+ 

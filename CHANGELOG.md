@@ -29,7 +29,8 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - A plain MINI file printed with the MMU on, right after the power-on: the filament stopped 75 mm in front of the nozzle, the print would start with nothing.
 - **First layer calibration with the MMU.** The type of the filament chosen in the menu got lost, the printer had no temperature to print with and stood there.
   The original firmware does the same.
-- The same calibration offers `LOAD` first when nothing is loaded. It used to be `UNLOAD`, which did nothing and asked again.
+- The same calibration offers `LOAD` first when nothing is loaded. It used to be `UNLOAD`, which did nothing and asked again. With a filament of the MMU
+  loaded, `UNLOAD` stood at `Parking 0%` until somebody pressed `STOP`. Now it goes back to the MMU and another one comes. The original firmware does both.
 - `Load To Nozzle` pushes 14 mm out of the nozzle, 3 mm were too little to judge the colour.
 - After such a print the filament goes back to the MMU by itself. The printer used to ask for a temperature and wait.
 - A print sent from Prusa Connect with swapped slots is refused and Connect gets the reason. It used to print from the original slots.
