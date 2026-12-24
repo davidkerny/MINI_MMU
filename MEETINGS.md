@@ -154,3 +154,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: on the board stands Katoda Olomóc, as if it was the maker.** -> With a diode for a logo. Cajzli.
 - **CEO: another model reviewed what is new in revision F.** No mistake in the circuit, four finds. Fixed: a track to the empty J8 was cutting the ground of the converter in two. Written down: three pins
   only for the LEDs. Left: the bigger capacitor of the datasheet is for 2 A, and a short on 5V6 makes the coil hot instead of blowing the fuse.
+- **SH: add the new icons another agent made and check that they show.** -> Pull request 1, patch 0033. Two of the chosen ones had square corners, now they are round like the rest.

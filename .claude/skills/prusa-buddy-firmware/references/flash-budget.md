@@ -125,6 +125,10 @@ ESP firmware (`/esp/*`), MMU firmware (`/mmu/fw.bin`), puppy firmwares. Shrinkin
 page, images or translations frees nothing in internal flash. See
 `src/resources/CMakeLists.txt`.
 
+The other way round too: new icons cost nothing inside, as long as the name and the size in pixels stay. Put them into an
+own folder and let `src/resources/QoiGenerator.cmake` take them over the original ones (branch `SIGNATURE_OAK` shows how),
+the other builds do not change by a byte.
+
 Dropping a language does not help either: 0.7 KB of code, the letters are dropped separately.
 
 Also already minimal: MINI default preset is English-only (`mini`, the official files are `mini-en-cs` and so on), `TMC_DEBUG`

@@ -26,7 +26,7 @@ if [ "${STOCK:-NO}" = YES ]; then
   suffix=+$build_number
 else
   suffix=+$build_number.MMU3.${RELEASE:-$version}
-  args+=(-D HAS_MMU2:BOOL=YES)
+  args+=(-D HAS_MMU2:BOOL=YES -D TILE_ICONS:BOOL=YES)  # dark grey / orange tiles, pixels only (patch 0033)
 fi
 [ -n "$ESP_NIC_PREBUILT_DIR" ] && args+=(-D "ESP_NIC_PREBUILT_DIR:PATH=$ESP_NIC_PREBUILT_DIR")
 [ -n "$TOOLCHAIN_FILE" ] && args+=(--toolchain "$TOOLCHAIN_FILE")

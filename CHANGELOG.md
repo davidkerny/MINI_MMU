@@ -6,6 +6,8 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 
 ## 9.2.0+17496.MMU3.2, in development, no `.bbf` yet
 
+- **[New icons](docs/img/tile_icons.png)** of the home and printing screens: dark grey tiles, the chosen one orange. Only pictures, the program is as big as without them, 903 160 B.
+  The stock build without the MMU keeps the original ones. Option `TILE_ICONS`, patch 0033.
 - **Errors say what to do.** No QR codes, no "we are working on it": what happened, what to check, what to press. A crash shows what crashed and where.
 - **`MMU NOT RESPONDING` is really shown.** The original firmware throws it away and waits at 0 % forever. Plug the cable back and the print goes on by itself.
 - `DISABLE MMU` pressed during a print asks for a filament to be loaded by hand and the print goes on. The original firmware waits for the dead MMU forever.
