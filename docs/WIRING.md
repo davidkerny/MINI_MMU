@@ -1,4 +1,4 @@
-# Wiring: MINI+ to MMU3
+# Wiring: MINI or MINI+ to MMU3
 
 **TL;DR**
 
@@ -8,7 +8,7 @@
 4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
 5. Plug and unplug only with **both** supplies off.
 
-> Not tested on real hardware yet. The pinouts come from the published files of board rev 1.0.0, the behaviour from a simulator. Newer board:
+> Not tested on real hardware yet. The pinouts come from the published files of the Buddy board rev 1.0.0, the behaviour from a simulator. Newer Buddy board:
 > [measure J23 first](BUDDY_IO_BIBLE.md#11-open-points).
 
 ```
@@ -36,7 +36,7 @@ What plugs into it: [the cable](#the-cable-to-j23-without-crimping).
 | **9** | GND | - | 9 |
 | 10 | GND | - | 10 (optional) |
 
-The cable is **1:1**: pin N goes to pin N. Both ends are called J23 but the connectors are different, the one on the adapter is a JST XH, 2.5 mm. The empty row J7 below it has the same pins on 2.54 mm, for Dupont wires.
+The cable is **1:1**: pin N goes to pin N. Both ends are called J23 but the connectors are different, on the adapter it is the white JST XH at the edge, 2.5 mm. The row of ten empty holes next to it is J7: the same pins on 2.54 mm, for Dupont wires.
 
 ### The cable to J23, without crimping
 
@@ -119,10 +119,10 @@ The power connector P2 (4 pins):
    | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BROWN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
 
    First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on the printer.
-7. MMU firmware has to be **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
+7. The firmware inside the MMU has to be the official one, **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
 8. On the printer with [our firmware](../README.md#try-it): `Settings > MMU Unit > On`. It is off after the installation, the MINI is then a plain MINI. The original firmware does not know the MMU.
 
-Everything marked `OPTION` on the adapter stays empty, [what it is for](../hardware/README.md#options-all-empty). Pins 2, 4 and 8 of J5 are not used.
+Everything marked `OPTION` on the adapter stays empty, [what it is for](../hardware/README.md#options-all-empty). Pins 2, 4 and 8 of J5 are not used, they end in the three small holes next to it. Nothing goes there.
 
 ## 4. 24 V from the printer
 

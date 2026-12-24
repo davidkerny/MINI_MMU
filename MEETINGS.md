@@ -171,3 +171,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: revision G2**, drawn in the schematic too: the light D3 and its resistor R7 changed places, lines join two lights with the names of their voltages, a few texts moved, more vias to the ground.
   -> Taken over, nothing else in the circuit changed. The CEO only moved three vias out of the letters. The schematic is drawn by hand from now on, so `make_schematic.py` is gone. What it used to guard,
   the pins of the connectors, is checked by `make_fab.py`.
+- **CEO: the text for an AI tried again**, because the texts on the back changed. A small AI with a blurred photo got every cable right. It stumbled over `J6` in the table of the MK4 cable: on the xBuddy it is
+  the MMU connector, on this board the 24 V input. The guide explains it now, the text on the board waits for SH.
