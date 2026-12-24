@@ -124,10 +124,10 @@ selector 530 mA, idler 530 mA (99 mA parked) -> roughly 1-3 W idle, 5-15 W movin
 
 ## 6. Practical constraints for add-ons on J23
 
-- Level shifting 3.3 V <-> 5 V: BSS138 4-channel module (LV = J23.7, HV = MMU +5 V)
+- Level shifting 3.3 V <-> 5 V: BSS138 4-channel module (LV = J23.7, HV = 5 V, 2 mA is enough)
   plus 1 kOhm series resistors on the J23 side limit back-feeding to ~3 mA when one side
   is unpowered.
-- Grounding: one GND path between printer and accessory. With a separate PSU run one
-  GND wire (J23.9); when tapping the printer PSU, carry no GND in the signal cable
-  (same idea as MK3S + MMU2S, whose signal connector has no GND).
+- Grounding: GND belongs into the J23 cable (J23.9). With 24 V taken from the printer add a second, thick
+  one: a ring terminal under an M3 screw of the board. If the only ground falls out while 24 V stays
+  connected, the current goes home through the UART pins of the processor.
 - Connect / disconnect cables only with everything powered off.

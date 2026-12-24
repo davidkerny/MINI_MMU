@@ -136,3 +136,11 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: no crimping, and no 5 V cable when the board has a converter.** -> The version to order is now the one with its own 5 V: 0.48 $ a board more, one cable less, the filament sensor stays where it is.
   The cable to J23 comes ready-made from LCSC, or half-ready from TME (wires with contacts on).
 - **CEO: revision D.** The source of the 5 V is chosen by a resistor, R17 or R18, and JLC mounts the right one. Revision C wanted a cut and a drop of solder for the own 5 V.
+- **SH: nothing gets ordered before SH has checked the board. The routing is ugly in places, so are the texts, and what is optional has to stay empty.** -> Revision E, drawn from scratch. Every signal
+  has its own straight column on the top, the bottom is one piece of ground with a few short links. Texts in one size, options in frames. What is mounted has numbers up to
+  R9, Q5, D3 and J6, the options are above that and are not in the order files. Another model looked it over again: no mistake in the circuit, 15 finds,
+  mostly tracks and texts. 12 fixed, 3 checked and left (the mark at J5, the size of the fuse, how the parts are turned).
+- **SH: does an MMU3 need a 5 V converter when its power board has one?** -> No. The CEO recommended it by mistake, the cables of the MMU3 have no 5 V wire at all. The converter is an option for an
+  older MMU now, one ready part with three legs instead of six.
+- **SH: the transistors of the level shifter could live from the 5 V of the filament sensor.** -> They could, it is 2 mA. A Zener diode and a resistor make them from the 24 V for 3 cents and save the
+  second cable to the printer. The way from the sensor connector stays possible: 5 V to J8, a drop of solder on JP1.

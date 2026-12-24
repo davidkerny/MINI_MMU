@@ -29,228 +29,191 @@ F, B = pcbnew.F_Cu, pcbnew.B_Cu
 
 # Parts: x, y, angle of the footprint | x, y, angle of its name on the board, None = the name is in TEXTS or nowhere
 PLACE = {
-    # top edge: the printer
-    'J1': ((12.5, 4.6, 0), None), 'J11': ((12.32, 16.4, 90), None), 'J7': ((40.9, 4.6, 90), None), 'J8': ((40.9, 16.4, 90), None),
-    'JP3': ((49.7, 16.4, 0), None), 'J10': ((69.5, 5.5, 180), None),
-    # right edge: the 24 V adapter, then the fuse and the protection
-    'J2': ((70.5, 21, 180), None), 'F1': ((65.5, 18, 270), None), 'TP4': ((63.4, 27, 0), None), 'D1': ((69.5, 28.7, 270), (72, 28.1, 90)),
-    'Q4': ((65.5, 30.2, 90), (68.2, 32.8, 0)), 'Q7': ((61.3, 30.2, 90), (58.9, 29.4, 0)),
-    'R10': ((65.6, 33.6, 180), (66.5, 35.5, 0)), 'R11': ((59.4, 33.6, 180), (56.4, 33.6, 0)),
-    'R7': ((69.4, 35.4, 270), (70.95, 35.4, 90)), 'D2': ((69.4, 39.6, 90), None),
-    # bottom edge: the MMU
-    'J3': ((21.16, 49.5, 270), None), 'J5': ((33.5, 44, 0), None), 'J4': ((50.5, 48.5, 0), None),
-    'TP1': ((15.2, 52.6, 0), None), 'TP2': ((25.4, 52.6, 0), None), 'TP3': ((36.6, 52.6, 0), None),
-    # level shifter: one column for every signal
-    'R1': ((12.55, 20.9, 270), (14.2, 20.9, 90)), 'Q1': ((13.5, 25.84, 270), (15.3, 27.3, 0)), 'R4': ((13.5, 30.3, 90), (15.1, 30.3, 90)),
-    'R2': ((17.55, 20.9, 270), (19.2, 20.9, 90)), 'Q2': ((18.5, 25.84, 270), (20.3, 27.3, 0)), 'R6': ((18.5, 30.3, 270), (16.9, 30.3, 90)),
-    'R5': ((20.9, 30.3, 90), (22.5, 30.3, 90)),
-    'R3': ((22.55, 20.9, 270), (24.2, 20.9, 90)), 'Q3': ((23.5, 25.84, 270), (25.3, 27.9, 0)), 'JP2': ((28.5, 26.65, 90), None), 'R16': ((28.5, 23.1, 90), (30.1, 23.1, 90)),
-    # 5 V: the source and the light, then the place for the converter
-    'R17': ((36.4, 20.2, 0), (32.9, 20.2, 0)), 'R18': ((36.4, 22.9, 180), (32.9, 22.9, 0)), 'R8': ((29.9, 30.6, 180), (26.7, 30.6, 0)), 'D3': ((29.9, 32.9, 180), (26.7, 32.9, 0)),
-    'U1': ((51, 32, 270), None), 'L1': ((47.3, 24, 180), (44.8, 24, 0)), 'D5': ((51.9, 24.4, 90), (51.9, 20.3, 0)),
-    'C1': ((59.2, 25.25, 90), (59.2, 19.9, 0)), 'C2': ((37.6, 28.35, 270), (41.8, 31.4, 0)), 'C3': ((54.7, 27.6, 90), (54.6, 24.9, 0)),
-    # extras on PB5
-    'J6': ((3.4, 22, 0), (3.4, 19.8, 0)), 'R12': ((7.55, 20.9, 270), (9.2, 20.9, 90)), 'Q5': ((8.5, 25.84, 270), (10.3, 27.3, 0)),
-    'R13': ((8.5, 30.3, 90), (10.05, 30.3, 90)),
-    'J12': ((80.4, 33, 0), (82.8, 34.3, 90)), 'D4': ((76.8, 33.6, 270), (74.4, 33.6, 90)), 'Q6': ((75, 39.2, 0), (78, 40.4, 0)),
-    'R14': ((71.6, 40, 270), (71.6, 42.6, 0)), 'R15': ((75, 42.9, 0), (75, 44.6, 0)),
+    # left: the printer at the top edge, the level shifter with one column for every signal, the MMU at the bottom edge
+    'J1': ((12.5, 4.6, 0), None), 'J7': ((12.5, 16.4, 90), None),
+    'R1': ((14.4, 21.3, 90), (16.1, 21.3, 90)), 'Q1': ((13.45, 27.1, 270), (15.4, 28.7, 0)), 'R4': ((10.83, 31.4, 90), (9.1, 31.4, 90)),
+    'R2': ((19.4, 21.3, 90), (21.1, 21.3, 90)), 'Q2': ((18.45, 27.1, 270), (20.4, 28.7, 0)), 'R6': ((18.45, 31.4, 270), (20.1, 31.4, 90)),
+    'R5': ((15.91, 31.4, 90), (14.35, 31.4, 90)),
+    'R3': ((24.4, 21.3, 90), (26.1, 21.3, 90)), 'Q3': ((23.45, 27.1, 270), (25.4, 28.7, 0)),
+    'J3': ((20.99, 49.5, 270), None), 'J5': ((33.5, 43.5, 0), None),
+    'TP1': ((28.25, 51.5, 0), None), 'TP2': ((31.25, 51.5, 0), None), 'TP3': ((34.25, 51.5, 0), None),
+    # middle: 5 V for the level shifter in one line, above it the options
+    'R7': ((43.2, 31.7, 180), (43.2, 33.45, 0)), 'D2': ((39.45, 31.7, 0), (39.45, 33.45, 0)), 'D3': ((35.3, 31.7, 180), (34.9, 33.45, 0)), 'JP1': ((36.44, 28.8, 270), (33.9, 28.8, 0)),
+    'U1': ((54.1, 27, 180), None), 'C1': ((53.1, 23.6, 180), (53.1, 21.95, 0)), 'C2': ((48.02, 23.6, 180), (48.02, 21.95, 0)),
+    'J8': ((40.3, 4.6, 90), None), 'R12': ((42.2, 10.6, 0), (42.2, 12.12, 0)), 'D4': ((47.92, 13, 270), (45.4, 13, 90)), 'Q6': ((45.38, 18.5, 90), (48.2, 18.5, 0)),
+    'R10': ((42.2, 14.55, 270), (40.4, 14.55, 90)), 'R11': ((42.2, 18.3, 270), (40.4, 18.3, 90)),
+    # right: 24 V from the top and from the right edge, the fuse, the protection, down to the MMU
+    'J6': ((69.5, 5.5, 180), None), 'J2': ((70.5, 21, 180), None), 'F1': ((63.5, 14, 270), None), 'D1': ((59.5, 19.4, 90), (57.7, 19.8, 90)),
+    'Q4': ((60.3, 26.5, 90), (62.8, 26.5, 90)), 'Q5': ((65.3, 26.5, 90), (67.7, 26.5, 90)), 'R9': ((59.35, 31.6, 270), (61.05, 31.6, 90)), 'R8': ((64.35, 31.6, 90), (66.05, 31.6, 90)),
+    'J4': ((50.5, 48.5, 0), None),
     'H1': ((4, 4, 0), None), 'H2': ((W - 4, 4, 0), None), 'H3': ((4, H - 4, 0), None), 'H4': ((W - 4, H - 4, 0), None),
 }
-# net, layer (F = top, B = bottom), width, points: pad or x,y; * = via. A slanted stretch goes straight first, then at 45 degrees.
+# net, layer (F = top, B = bottom), width, points: pad or x,y; * = via. A slanted stretch goes straight first, then at 45 degrees. Corners are cut.
 ROUTES = '''
-/PE0 F .3 J1.1 J11.1
-/PE0 B .3 J11.1 12.55,23.33*
-/PE0 F .3 R1.2 Q1.2
-/PB6_TX F .3 J1.3 J11.3
-/PB6_TX B .3 J11.3 17.55,23.33*
-/PB6_TX F .3 R2.2 Q2.2
-/PB7_RX F .3 J1.4 J11.4
-/PB7_RX B .3 J11.4 22.55,23.33*
-/PB7_RX F .3 R3.2 Q3.2
-/PB5 B .3 J1.2 J11.2
-/PB5 B .3 14.86,10.4 8.4,10.4 7.55,11.25 7.55,23.33*
-/PB5 F .3 R12.2 Q5.2
-/PB5 B .3 14.86,11.8 78,11.8 79.5,13.3 79.5,27.2 71.6,35.1 71.6,37*
-/PB5 F .3 71.6,37 R14.1
-/+3V3 F .5 J1.7 J11.7 J11.8 J1.8
-/+3V3 B .5 J11.7 27.56,19.9*
-/+3V3 F .5 27.56,19.9 R12.1
-/+3V3 F .3 9.45,19.9 Q5.1
-/+3V3 F .3 14.45,19.9 Q1.1
-/+3V3 F .3 19.45,19.9 Q2.1
-/+3V3 F .3 24.45,19.9 Q3.1
-/+3V3 F .5 27.56,19.9 R16.2
-/VIO F .3 R16.1 JP2.2 26.9,26 26.9,27.2*
-/VIO B .3 26.9,27.2 21.1,33 20.9,33* 13.5,33* 8.5,33*
-/VIO F .3 20.9,33 R5.1
-/VIO F .3 13.5,33 R4.1
-/VIO F .3 8.5,33 R13.1
-/MMU_RESET F .3 Q1.3 R4.2 11,31.8 J3.5
-/MMU_RESET B .3 J3.5 12.4,50.9 32.75,50.9*
-/MMU_RESET F .3 32.75,50.9 J5.6
+/PE0 F .3 J1.1 12.5,16.4 Q1.2
+/PE0 F .3 12.5,20.3 R1.2
+/PB6_TX F .3 J1.3 17.5,16.4 Q2.2
+/PB6_TX F .3 17.5,20.3 R2.2
+/PB7_RX F .3 J1.4 20,16.4 22.5,18.9 Q3.2
+/PB7_RX F .3 22.5,20.3 R3.2
+/PB5 F .3 J1.2 15,16.4
+/PB5 B .3 J1.2 15,7.6 36.5,7.6 42.51,13.61 43.75,13.61
+/PB5 F .3 43.75,13.61* R10.1
+/+3V3 F .5 J1.7 27.5,16.4
+/+3V3 F .5 J1.8 30,16.4
+/+3V3 F .5 J7.7 J7.8
+/+3V3 B .5 J7.7 27.74,24.1 14.4,24.1
+/+3V3 F .3 R1.1 14.4,24.1* Q1.1
+/+3V3 F .3 R2.1 19.4,24.1* Q2.1
+/+3V3 F .3 R3.1 24.4,24.1* Q3.1
+/MMU_RESET F .3 Q1.3 13.45,34 10.83,36.62 J3.5
+/MMU_RESET F .3 13.45,30.4 R4.2
+/MMU_RESET B .3 J3.5 12.28,48.05 30.5,48.05 32.75,50.3
+/MMU_RESET F .3 32.75,50.3* J5.6
 Q2.3 F .3 Q2.3 R6.1 R5.2
 /MMU_RX F .3 R6.2 J3.2
-/MMU_RX F .3 18.5,37 28.6,37 29.75,38.15 J5.1
-/MMU_TX F .3 Q3.3 23.5,32.5* 23.5,33.8 24.7,35 29.9,35 31.25,36.35 J5.3
-/MMU_TX B .3 23.5,32.5 16.08,39.92 J3.3
-J5.2 F .3 J5.2 24.9,48.7 22.4,51.2 16.6,51.2 TP1.1
-J5.4 F .3 J5.4 31.25,50.8 29.45,52.6 TP2.1
-J5.8 F .3 J5.8 34.25,50.9 35.95,52.6 TP3.1
-/+5V_BUDDY F .8 J7.1 J8.1 R17.2
-U1.2 F 1 L1.1 D5.1
-/+5V_OWN F 1 L1.2 38,24 R18.1
-/+5V_OWN F 1 38,24 C2.1
-/+5V_OWN F .3 U1.3 50.365,32 43,32 39.35,28.35 C2.1
-+5V F .6 R17.1 R18.2
-+5V F .6 35.4,21.5 32.75,21.5 32.75,34.4* J5.5
-+5V F .6 32.75,27.3 JP2.1
-+5V F .6 32.75,30.6 R8.1
-+5V F .6 32.75,21.5 32.75,20.3 30.45,18 4.4,18 3.4,19 J6.1
-+5V B .6 32.75,34.4 21.16,45.99 J3.1
-R8.2 F .3 R8.2 D3.2
-/IO_5V F .3 R13.2 Q5.3 5.638,26.778 J6.2
-/SENSOR F .3 J7.2 J8.2
-/SENSOR_GND F .6 J7.3 J8.3 JP3.1
-Q4.1 F .3 Q4.1 R10.2 64.6,35.4*
-Q4.1 B .3 64.6,35.4 60.4,35.4*
-Q4.1 F .3 60.4,35.4 R11.1 Q7.1
-GND F .6 R11.2 58.4,35.4*
+/MMU_RX F .3 18.45,37 29.75,37 J5.1
+/MMU_TX F .3 Q3.3 23.45,35.45*
+/MMU_TX F .3 23.45,31.4 31.25,31.4 J5.3
+/MMU_TX B .3 23.45,35.45 15.91,35.45
+/MMU_TX F .3 15.91,35.45* J3.3
+/VIO B .3 36.44,33.9* 15.91,33.9* 10.83,33.9*
+/VIO F .3 R4.1 10.83,33.9
+/VIO F .3 R5.1 15.91,33.9
+/VIO F .5 JP1.2 36.44,33.9
+/VIO F .5 D3.1 D2.1
 R7.2 F .3 R7.2 D2.2
-Q6.1 F .3 Q6.1 72.9,38.25 72.9,41 R14.2
-Q6.1 F .3 72.9,41 74,42.1 R15.1
-/OUT F 1 Q6.3 D4.2
-/OUT F 1 D4.2 J12.2
++24V F .5 R7.1 44.2,36
+J5.2 F .3 J5.2 29.75,50 TP1.1
+J5.4 F .3 J5.4 TP2.1
+J5.8 F .3 J5.8 TP3.1
++5V F .8 U1.3 32.75,27 32.75,38
++5V F .8 C2.1 U1.3
++5V F .8 J8.1 40.3,27
++5V F .5 40.3,10.6 R12.1
++5V F .5 36.44,27 JP1.1
++5V F .8 J5.5 32.75,41.05 20.99,41.05 J3.1
+/OUT F 1 J8.3 Q6.3
+/OUT F .5 R12.2 45.38,10.6
+/OUT F 1 45.38,15 D4.2
+R10.2 F .3 R10.2 R11.1
+R10.2 F .3 R11.1 44.43,17.3 Q6.1
++24V F 1.5 54.1,36 U1.1
++24V F 1 U1.1 54.1,12 47.92,12
++24V F 1 D4.1 J8.4
+Q4.1 F .3 Q4.1 59.35,29.3* R9.1
+Q4.1 F .3 Q5.1 64.35,29.3* R8.2
+Q4.1 B .3 59.35,29.3 64.35,29.3
+GND F .5 R9.2 56.6,32.6*
+GND F .8 D1.2 57.7,17.75*
+GND F .5 Q6.2 47.5,19.75*
 '''
 # Copper areas on the top: net, corners. GND fills the rest of both sides.
 AREAS = '''
-/24V_IN 64.3,1 75,1 75,11.5 73,14.4 73,17.8 73,24.4 67.8,24.4 67.8,20.8 66.6,19.6 63.9,19.6 63.9,15.8 64.3,14
-F1.2 63.9,21.4 67.2,21.4 67.2,25.2 71.2,25.2 71.2,28 67.4,28 66.7,28.7 66.7,30.1 60.1,30.1 60.1,29.3 61,28.4 62.1,28.4 62.1,25.6 63.9,25.6
-+24V 52.45,28.1 57.8,28.1 57.8,24.3 60.4,24.3 60.4,27.9 59.7,28.6 59.7,30.45 68.4,30.45 68.8,30.8 72.2,30.8 72.8,30.2 82.6,30.2 82.6,34.2 75.7,34.2 75.2,33.7 70.9,33.7 70.9,35.2 69.8,35.2 57.6,47.4 57.6,53.4 44.9,53.4 44.9,51.3 34.9,51.3 34.9,46.4 44.2,46.4 44.2,38.6 45.2,37.6 53.6,37.6 54.3,36.9 54.3,31 52.45,31
-U1.2 45.9,22.6 48.4,22.6 50.7,24.9 52.95,24.9 52.95,27.6 52.1,27.75 52.1,30.4 51.1,30.4 51.1,28.6 48,25.5 45.9,25.5
+/24V_IN 49.9,0.6 61.1,0.6 61.1,11.8 69.7,11.8 69.7,18.9 73.7,18.9 73.7,24.6 67.4,24.6 67.4,16.2 57.6,16.2 57.6,11.1 49.9,11.1
+F1.2 61.6,17.2 66.3,17.2 66.3,26.2 58.6,26.2 58.6,20 61.6,20
++24V 60.35,26.8 67.3,26.8 67.3,41.6 56.4,41.6 56.4,53.4 43.4,53.4 43.4,50.6 35.1,50.6 35.1,47.4 43.4,47.4 43.4,34.6 60.35,34.6
 '''
-GND_VIAS = '52,17.6 34.2,32.6 30.9,34.6 71.2,30 72.2,30 77.4,42.9 77.8,39.2 69.4,42.2 34.25,41.4 35.75,41.4 37.25,41.4 39.8,40.4 24,41.4 49.2,9.6 53.6,19.2 54.4,21.6 56.2,20.4 26.3,29 6,14 81.5,14 78,46 6,42 21,52.9 43.4,52.6 47.4,29.6 49.1,36.5 50.4,36.5 51.6,36.5 52.9,36.5 41.6,36.6 73,51 59,52.6'
-FULL_PADS = 'Q4.2 Q4.3 Q7.2 Q7.3 D1.1 D1.2 U1.1 U1.2'  # the pulse and the whole current go through them: no thermal relief
+# Vias between the two sides of the ground: along the edges, and where a part or a piece of copper needs one
+GND_VIAS = '''
+1.5,10 1.5,18.5 1.5,27 1.5,35.5 1.5,44 40.5,52.5 71.5,52.5 76,52.5 82.5,44 82.5,31.5 82.5,14 76.5,1.5 9.5,1.5
+34.25,41.6 35.75,41.6 37.25,41.6 21.6,33 25.5,39 24.5,45 17.18,38 7,27 7,18.5 36.5,23.2 24.3,10.5 40.5,38.5 69.5,29.5 60.5,44.5 51.56,17.5 66,10.2
+'''
+FULL_PADS = 'Q4.2 Q4.3 Q5.2 Q5.3 D1.1 D1.2 J4.1 J6.2 J5.10 J5.12'  # the pulse and the whole current go through them: no thermal relief
+# Frames around the options: x0, y0, x1, y1
+FRAMES = ((38.3, 0.9, 49.85, 20.4), (45.1, 20.95, 58, 34.1))
 
-# Texts on the board: side, x, y, angle, size, side of the text where x,y is (l, c, r), text
+# Texts on the board: side (F front, B back, A both), x, y, angle, size, side of the text where x,y is (l, c, r), text
 TEXTS = '''
-F 12 1.25 0 1 l J1  TO J23 OF THE BUDDY BOARD
-F 12.41 14.7 90 1 l PE0 RST
-F 14.93 14.7 90 1 l PB5
-F 17.45 14.7 90 1 l PB6 TX
-F 19.97 14.7 90 1 l PB7 RX
-F 22.49 14.7 90 1 l NC
-F 25.01 14.7 90 1 l NC
-F 27.53 14.7 90 1 l 3V3
-F 30.05 14.7 90 1 l 3V3
-F 32.57 14.7 90 1 l GND
-F 35.09 14.7 90 1 l GND
-F 11 18.6 0 1 l J11  SAME PINS
-F 43.44 7.2 0 1 c J7 BUDDY J9
-F 40.9 10.3 90 1 c +5V
-F 43.44 10.3 90 1 c SIG
-F 45.98 10.3 90 1 c GND
-F 42.8 13.6 0 1 c J8 SENSOR
-F 51.9 13.6 0 1 c JP3 GND
-F 69.5 12 0 1.2 c +24V
-F 55.5 12 0 1.2 c GND
-F 62.5 4.8 0 1 c J10
-F 62.5 6.4 0 1 c M4
-F 64 13.8 0 1 c 2A FUSE AT PRINTER
-F 57.6 16.2 0 1 c J2 OR J10
-F 57.6 17.6 0 1 c NEVER BOTH
-F 78.5 10.4 0 1.2 c J2 24V
-F 78.5 12.2 0 1 c CENTER +
-F 68.2 20.6 90 1 c F1 1.35A
-F 36.4 18.65 0 1 c J7 5V
-F 36.4 24.7 0 1 c U1 5V
-F 48.4 34.2 0 1 r U1 5V BUCK
-F 64.8 27 0 1 l TP4
-F 30 26 0 1 l JP2
-F 30 27.4 0 1 l 5V IO
-F 26.7 34.3 0 1 c 5V
-F 67.5 40.2 90 1 c D2 24V
-F 4.7 21.6 0 1 l 5V
-F 4.7 24.54 0 1 l IO
-F 4.7 28 0 1 l GND
-F 80.9 30.4 0 1 c +24V
-F 80.4 38.2 0 1 c OUT
-F 14 36 0 1.5 c Převaděč spojitosti
-F 14 38.4 0 1 c MMU3 FOR PRUSA MINI  rev D
-F 16 40.6 0 1 c J3 MMU, MK3 CABLE
-F 11 47.7 90 1 l RESET
-F 13.54 47.7 90 1 l GND
-F 16.08 47.7 90 1 l MMU TX
-F 18.62 47.7 90 1 l MMU RX
-F 21.16 47.7 90 1 l +5V
-F 29.75 37.6 90 1 l RX
-F 31.25 37.6 90 1 l TX
-F 32.75 37.6 90 1 l 5V
-F 34.25 37.6 90 1 l GND
-F 35.75 37.6 90 1 l GND
-F 37.25 37.6 90 1 l GND
-F 42.2 46.4 90 1 c J5 MK4 CABLE
-F 32.75 50.9 0 1 c RST
-F 36.5 50.9 0 1 c 24V
-F 16.4 52.6 0 1 l TP1 485-
-F 26.6 52.6 0 1 l TP2 485+
-F 37.8 52.6 0 1 l TP3 FLT
-F 50.5 42.2 0 1.2 c +24V
-F 64.5 42.2 0 1.2 c GND
-F 57.5 40.4 0 1 c J4 MMU, MK3 CABLE
-F 57.5 48.5 0 1 c M4
-B 36.2 20.5 0 1.5 l Převaděč spojitosti  rev D
-B 36.2 22.6 0 1 l github.com/davidkerny/MINI_MMU
-B 36.2 24.8 0 1 l J1 J11  1 PE0 RST  2 PB5  3 PB6 TX
-B 36.2 26.4 0 1 l 4 PB7 RX  7,8 3.3V 50mA  9,10 GND
-B 36.2 28 0 1 l 5,6 EMPTY: EEPROM OF THE PRINTER
-B 36.2 30 0 1 l J3  1 +5V  2 MMU RX  3 MMU TX
-B 36.2 31.6 0 1 l 4 GND  5 RESET
-B 36.2 33.8 0 1 l J5  1 MMU RX  3 MMU TX  5 +5V
-B 36.2 35.4 0 1 l 6 RESET  7,9,11 GND  10,12 +24V
-B 36.2 37 0 1 l 2 RS485-  4 RS485+  8 AC FAULT
-B 36.2 39 0 1 l 5V FROM  R17 J7  OR  R18 U1
-B 36.2 40.6 0 1 l JP2 IO 5V  3.3V: CUT IT, FIT R16
-B 36.2 42.2 0 1 l JP3 JOINS GND OF THE SENSOR
-B 36.2 44.6 0 1.2 l ONE 24V SOURCE ONLY: J2 OR J10
-B 36.2 46.4 0 1 l J10: 2A FUSE AT THE PRINTER END
-B 69.5 12.2 0 1.2 c +24V
-B 55.5 12.2 0 1.2 c GND
-B 62.5 13.9 0 1 c J10: NO REVERSE PROTECTION
-B 50.5 42.2 0 1.2 c +24V
-B 64.5 42.2 0 1.2 c GND
-B 76 28.7 0 1 l OWN 5V: U1 L1 D5 C1 C2 C3,
-B 76 31 0 1 l R18 AND NOT R17
-B 76 32.9 0 1 l FOR LATER, ON PB5:
-B 76 34.4 0 1 l J6 Q5 R12 R13: 5V IO
-B 76 36.3 0 1 l J12 Q6 R14 R15 D4:
-B 76 37.9 0 1 l 0.5A SWITCH
-B 76 39.4 0 1 l J6 OR J12, NOT BOTH
+A 23.75 1.25 0 1 c J1 TO J23 OF THE BUDDY BOARD
+A 12.5 14.7 90 1 l PE0 RST
+A 15.04 14.7 90 1 l PB5
+A 17.58 14.7 90 1 l PB6 TX
+A 20.12 14.7 90 1 l PB7 RX
+A 22.66 14.7 90 1 l NC
+A 25.2 14.7 90 1 l NC
+A 27.74 14.7 90 1 l 3V3
+A 30.28 14.7 90 1 l 3V3
+A 32.82 14.7 90 1 l GND
+A 35.36 14.7 90 1 l GND
+F 23.93 18.9 0 1 c J7 OPTION, SAME AS J1
+A 44.1 2.1 0 1 c J8 OPTION
+A 40.3 9.2 90 1 l 5V
+A 42.84 9.2 90 1 l GND
+A 45.38 9.2 90 1 l OUT
+A 47.92 9.2 90 1 l 24V
+F 51.6 30.1 0 1 c OPTION 5V
+F 51.6 31.9 0 1 c U1 K7805
+F 40.4 29.7 0 1 c 24V ON
+A 55.5 12.2 0 1.2 c +24V
+A 69.5 12.2 0 1.2 c GND
+A 62.5 10 90 1 l J6 24V IN
+F 56 14.6 0 1 c J6: 2A FUSE
+F 56 16.2 0 1 c AT PRINTER
+F 66.4 16.5 90 1 c F1 1.35A
+A 78.5 10.4 0 1.2 c J2 24V
+A 78.5 12.4 0 1 c CENTER +
+A 76.5 27.4 0 1 c J2 OR J6
+A 76.5 29 0 1 c NEVER BOTH
+A 15.4 52.3 0 1 c J3 MMU, MK3 CABLE
+A 10.83 47.3 90 1 l RESET
+A 13.37 47.3 90 1 l GND
+A 15.91 47.3 90 1 l MMU TX
+A 18.45 47.3 90 1 l MMU RX
+A 20.99 47.3 90 1 l 5V OPT
+F 29.75 37.3 90 1 l MMU RX
+F 31.25 37.3 90 1 l MMU TX
+F 32.75 37.3 90 1 l 5V OPT
+F 35.75 36.8 0 1 c GND
+F 42.3 50.2 90 1 l J5 MMU, MK4 CABLE
+F 26.95 51.5 0 1 r TP1
+F 35.8 51.5 0 1 l TP3
+B 26.95 51.5 0 1 l TP1
+B 35.8 51.5 0 1 r TP3
+A 50.5 41.6 0 1.2 c +24V
+A 64.5 41.6 0 1.2 c GND
+A 57.5 53 90 1 l J4 MMU 24V
+F 76 34 0 1.8 c Převaděč
+F 76 36.8 0 1.8 c spojitosti
+F 76 39.4 0 1 c PRUSA MINI
+F 76 41 0 1 c TO MMU3
+F 76 43 0 1 c rev E
+B 82 34.6 0 1.8 l Převaděč spojitosti
+B 82 37.2 0 1 l PRUSA MINI TO MMU3, rev E
+B 82 39 0 1 l github.com/davidkerny/MINI_MMU
+B 46.5 19.4 0 1 l J1 J7: PINS 5, 6
+B 46.5 21 0 1 l STAY EMPTY (EEPROM)
+B 46 25.4 0 1.2 l J5 MMU, MK4 CABLE
+B 46 27.25 0 1 l 1 MMU RX
+B 46 29.15 0 1 l 3 MMU TX
+B 46 31.05 0 1 l 5 5V OPTION
+B 46 32.95 0 1 l 7 GND
+B 46 34.85 0 1 l 9 GND
+B 46 36.75 0 1 l 11 GND
+B 33 27.25 0 1 l 2 RS485-  TP1
+B 33 29.15 0 1 l 4 RS485+  TP2
+B 33 31.05 0 1 l 6 RESET
+B 33 32.95 0 1 l 8 FAULT  TP3
+B 33 34.85 0 1 l 10 +24V
+B 33 36.75 0 1 l 12 +24V
 '''
 
 # Parts in the library of JLCPCB, 2026-12-24: LCSC number, then name and place of every pad in mm from the middle of the part, y up. Pad 1 of a diode is
 # the cathode, as in KiCad. Many parts lie there differently than in KiCad and KiCad does not show it, so the placement file is computed from this.
 JLC_PADS = '''
-C2297  1 -1.05,0  2 1.05,0
 C8885  1 -11.25,0  2 -8.75,0  3 -6.25,0  4 -3.75,0  5 -1.25,0  6 1.25,0  7 3.75,0  8 6.25,0  9 8.75,0  10 11.25,0
 C17414  1 -1,0  2 1,0
-C17477  1 -1,0  2 1,0
 C17513  1 -1,0  2 1,0
 C17633  1 -1,0  2 1,0
 C17673  1 -1,0  2 1,0
-C49257  1 -2.54,0  2 0,0  3 2.54,0
-C28323  1 -1,0  2 1,0
-C61063  1 -1.91,-2.71  2 -0.64,-2.71  3 0.64,-2.71  4 1.91,-2.71  5 1.91,2.71  6 0.64,2.71  7 -0.64,2.71  8 -1.91,2.71
 C84256  1 -1.1,0  2 1.1,0
 C369101  1 -2.54,0  2 2.54,0
-C400315  1 -2.5,0  2 2.5,0
 C492404  1 -5.08,0  2 -2.54,0  3 0,0  4 2.54,0  5 5.08,0
 C563952  1 3.75,-4.7  2 3.75,4.7  3 2.25,-4.7  4 2.25,4.7  5 0.75,-4.7  6 0.75,4.7  7 -0.75,-4.7  8 -0.75,4.7  9 -2.25,-4.7  10 -2.25,4.7  11 -3.75,-4.7  12 -3.75,4.7  13 -6.28,1.1  14 6.28,1.1
 C3010533  1 -2.35,3.15  2 -2.35,-3.15  3 2.35,0.1
-C6718396  1 -1.25,0  2 1.25,0
 C7420339  1 1,-0.95  2 1,0.95  3 -1,0
-C7420367  1 2.15,0  2 -2.15,0
-C7420348  1 1,-0.95  2 1,0.95  3 -1,0
 C7420349  1 1,-0.95  2 1,0.95  3 -1,0
+C19077434  1 -1.14,0  2 1.14,0
 C19077516  1 -1.7,0  2 1.7,0
 '''
 
@@ -316,7 +279,7 @@ class Board:
             if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
                 p.SetLocalClearance(mm(1.95))  # no copper under the head of the screw
             if name.startswith('Terminal_2xM4'):
-                p.SetLocalClearance(mm(1)), p.SetThermalGap(mm(0.5)), p.SetThermalSpokeWidth(mm(2))
+                p.SetLocalClearance(mm(0.9)), p.SetThermalGap(mm(0.5)), p.SetThermalSpokeWidth(mm(2))
             self.pads.setdefault(f'{ref}.{p.GetNumber()}', []).append(p)
 
     def outline(self):
@@ -350,26 +313,35 @@ class Board:
         self.b.Add(t)
 
     def route(self, name, layer, width, *points):
-        net, last = self.net(name), None
+        net, width, line = self.net(name), float(width), []  # x, y, the corner may be cut
         for p in points:
-            x, y = here = self.point(p.rstrip('*'))
-            if last:
-                dx, dy = x - last[0], y - last[1]
+            x, y = self.point(p.rstrip('*'))
+            if line:
+                dx, dy = x - line[-1][0], y - line[-1][1]
                 k = min(abs(dx), abs(dy))
                 if k > 0.0005 and abs(abs(dx) - abs(dy)) > 0.0005:
-                    knee = (round(x - (k if dx > 0 else -k), 3), round(y - (k if dy > 0 else -k), 3))
-                    self.track(net, F if layer == 'F' else B, float(width), last, knee)
-                    last = knee
-                self.track(net, F if layer == 'F' else B, float(width), last, here)
+                    line.append((round(x - (k if dx > 0 else -k), 3), round(y - (k if dy > 0 else -k), 3), False))
+            line.append((x, y, p not in self.pads and p[-1] != '*'))
             if p[-1] == '*':
                 self.via(net, x, y)
-            last = here
+        done = [line[0][:2]]
+        for a, (x, y, cut), c in zip(line, line[1:], line[2:]):
+            la, lc = math.dist(a[:2], (x, y)), math.dist(c[:2], (x, y))
+            if cut and min(la, lc) > 0.8 and abs((a[0] - x) * (c[0] - x) + (a[1] - y) * (c[1] - y)) < 0.001:  # a right angle
+                k = min(1.0 + width / 2, la / 2, lc / 2)
+                done += [(round(x + (q[0] - x) * k / l, 3), round(y + (q[1] - y) * k / l, 3)) for q, l in ((a, la), (c, lc))]
+            else:
+                done.append((x, y))
+        done.append(line[-1][:2])
+        for a, b in zip(done, done[1:]):
+            self.track(net, F if layer == 'F' else B, width, a, b)
 
     def area(self, net, layer, corners, priority, clearance):
         z = pcbnew.ZONE(self.b)
         z.SetLayer(layer), z.SetNet(net), z.SetAssignedPriority(priority), z.SetLocalClearance(mm(clearance)), z.SetMinThickness(mm(0.25))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL), z.SetThermalReliefGap(mm(0.3)), z.SetThermalReliefSpokeWidth(mm(0.6))
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        z.SetCornerSmoothingType(pcbnew.ZONE_SETTINGS.SMOOTHING_FILLET), z.SetCornerRadius(mm(0.8))
         z.Outline().NewOutline()
         for corner in corners:
             z.Outline().Append(at(*corner))
@@ -390,13 +362,41 @@ class Board:
 
     def texts(self):
         for line in TEXTS.strip().splitlines():
-            side, x, y, angle, size, align, text = line.split(maxsplit=6)
-            t = pcbnew.PCB_TEXT(self.b)
-            t.SetText(text), t.SetPosition(at(float(x), float(y))), t.SetTextAngleDegrees(float(angle))
-            t.SetLayer(pcbnew.F_SilkS if side == 'F' else pcbnew.B_SilkS), t.SetMirrored(side == 'B')
-            t.SetTextSize(pcbnew.VECTOR2I(mm(float(size)), mm(float(size)))), t.SetTextThickness(mm(max(0.15, float(size) * 0.16)))
-            t.SetHorizJustify({'l': pcbnew.GR_TEXT_H_ALIGN_LEFT, 'c': pcbnew.GR_TEXT_H_ALIGN_CENTER, 'r': pcbnew.GR_TEXT_H_ALIGN_RIGHT}[align])
-            self.b.Add(t)
+            sides, x, y, angle, size, align, text = line.split(maxsplit=6)
+            for side in {'A': 'FB'}.get(sides, sides):
+                self.write(side, float(x), float(y), float(angle), float(size), align, text)
+        for x0, y0, x1, y1 in FRAMES:
+            s = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_RECT)
+            s.SetStart(at(x0, y0)), s.SetEnd(at(x1, y1)), s.SetLayer(pcbnew.F_SilkS), s.SetWidth(mm(0.15))
+            self.b.Add(s)
+
+    def write(self, side, x, y, angle, size, align, text):
+        t = pcbnew.PCB_TEXT(self.b)
+        t.SetText(text), t.SetPosition(at(x, y)), t.SetTextAngleDegrees(angle if side == 'F' else -angle)
+        t.SetLayer(pcbnew.F_SilkS if side == 'F' else pcbnew.B_SilkS), t.SetMirrored(side == 'B')
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size))), t.SetTextThickness(mm(max(0.15, size * 0.16)))
+        t.SetHorizJustify({'l': pcbnew.GR_TEXT_H_ALIGN_LEFT, 'c': pcbnew.GR_TEXT_H_ALIGN_CENTER, 'r': pcbnew.GR_TEXT_H_ALIGN_RIGHT}[align])
+        self.b.Add(t)
+
+    def written(self):
+        """Everything printed on the board that can be read, and its box"""
+        names = [fp.Reference() for fp in self.b.GetFootprints() if fp.Reference().IsVisible()]
+        for t in [d for d in self.b.GetDrawings() if isinstance(d, pcbnew.PCB_TEXT)] + names + [i for i in self.printed() if isinstance(i, pcbnew.FP_TEXT)]:
+            yield t, t.GetBoundingBox()
+
+    def printed(self):
+        """The pictures of the parts on the board"""
+        return [i for fp in self.b.GetFootprints() for i in fp.GraphicalItems() if i.GetLayer() == pcbnew.F_SilkS]
+
+    def unreadable(self):
+        """Texts with a via or a hole in them"""
+        for t, box in self.written():
+            back = t.GetLayer() == pcbnew.B_SilkS
+            for i in [*[v for v in self.b.GetTracks() if isinstance(v, pcbnew.PCB_VIA)], *[p for p in self.b.GetPads() if p.GetDrillSize().x]]:
+                hit = pcbnew.BOX2I(box.GetPosition(), box.GetSize())
+                hit.Inflate(i.GetBoundingBox().GetWidth() // 2 - mm(0.1))
+                if hit.Contains(i.GetPosition()):
+                    yield f'text "{t.GetShownText()}" on the {"back" if back else "front"} has a hole in it at {where(i.GetPosition())}'
 
 
 def steady(pcb):
@@ -476,6 +476,7 @@ def main():
     board.outline()
     board.copper()
     board.texts()
+    print(*board.unreadable(), sep='\n')
     pcb = os.path.join(OUT, sch.NAME + '.kicad_pcb')
     pcbnew.SaveBoard(pcb, board.b)
     steady(pcb)  # the filler rounds differently in a different order

@@ -127,9 +127,10 @@ J23.9 GND ---------------------> GND ---------- MMU P5.6 GND   (only with a sepa
 ```
 
 - MMU3 with the PD board makes its own 5 V; never feed 5 V or 24 V into J23.
-- Separate 24 V PSU recommended (no change to the MINI power path); tapping the MINI
-  150 W PSU works power-wise but needs a splice in the PSU cable (no free 24 V + GND on
-  the board) and then the signal cable carries no GND.
+- **The MMU3 cables have no 5 V wire** (8 wires, both the MK3S+ and the MK4 one), pin 5 of the xBuddy connector ends in nothing. The 5 V side of a level shifter takes 2 mA for
+  two 4k7 pull-ups: 24 V - 4k7 - LED - 5.1 V Zener is enough, no converter. Only an older MMU without the PD board wants 5 V (about 0.1 A) from outside.
+- Separate 24 V PSU recommended (no change to the MINI power path). Tapping the MINI 150 W PSU works too: +24 V by a Y cable at the faston J5 of the Buddy board (no fuse there,
+  add 2 A slow), GND under one of its M3 screws.
 - Ground loop: only if both PSUs tie DC- to protective earth; harmless for 115200 Bd
   UART because MMU motor current returns to its own PSU.
 - **MMU connector of the xBuddy (J6)** = Molex CLIK-Mate 503154-1290 (LCSC C563952), standing, SMD, 2x6, 1.5 mm. The lying 503148-1290 takes the same cable: plug 503149-1200, crimps 502579-0000.

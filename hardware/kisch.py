@@ -149,8 +149,9 @@ class Sheet:
     def power(self, net, at, angle=0):
         ref = f'#PWR{len([r for r in self.parts if r.startswith("#PWR")]) + 1:02}'
         dy = {'GND': 5.08, 'PWR_FLAG': -5.08}.get(net, -3.81)
+        dx = (2.8 + 0.55 * len(net)) * (1 if (angle == 90) == (net == 'GND') else -1)
         self.place(f'power:{net}', ref if net != 'PWR_FLAG' else ref.replace('PWR', 'FLG'), net, *at, angle,
-                   value_at={0: (0, dy), 90: (dy, 0), 180: (0, -dy), 270: (-dy, 0)}[angle], justify='center')
+                   value_at={0: (0, dy), 90: (dx, 0), 180: (0, -dy), 270: (dx, 0)}[angle], justify='center')
 
     def text(self, text, at, size=1.27, bold=False):
         font = ['font', ['size', size, size]] + (['bold'] if bold else [])
