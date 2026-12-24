@@ -26,8 +26,8 @@ let 24 V through a fuse and a protection against a wrongly wired jack, be the pl
 4. Only the MK4 cable needs J5, the dearest part. With the MK3 cable leave it out, it saves 7 $.
 5. Something sold out? The column `MPN` says what to replace. The jack J2 has to be a type for 30 V and 2 A, most of its lookalikes are for 12 V.
 6. Two mounted boards are enough? 22 $ instead of 27 $, the other three come bare.
-7. **Into the EU there is more to pay**: shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. Take a direct line, not DHL, UPS or FedEx: for paying the duty for you they charge
-   [at least 364 to 416 CZK](https://jlcpcb.com/help/article/eu-customs-reform-faq) in the Czech Republic, more than half of what the boards cost.
+7. **Into the EU there is more to pay.** A private person pays shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. DHL, UPS and FedEx charge another
+   [364 to 416 CZK at least](https://jlcpcb.com/help/article/eu-customs-reform-faq) in the Czech Republic for paying the duty for you, more than half of what the boards cost. Compare the whole price, not only the shipping.
 
 ## What goes where
 
