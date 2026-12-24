@@ -11,3 +11,4 @@ firmware/test/mini404-src/
 firmware/test/mmu-fw/
 firmware/test/run/
 *.elf
+hardware/adapter/*.net

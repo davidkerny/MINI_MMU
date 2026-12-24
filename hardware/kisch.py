@@ -94,7 +94,7 @@ class Sheet:
               dnp=False, justify=None, **fields):
         s = self.library_symbol(lib_id)
         self.parts[ref] = (value, footprint, fields, dnp)
-        in_bom = not ref.startswith(('#', 'H', 'TP'))
+        in_bom = not ref.startswith(('#', 'H', 'TP', 'JP'))
         node = ['symbol', ['lib_id', Q(lib_id)], ['at', x, y, angle], ['unit', unit],
                 ['in_bom', 'yes' if in_bom else 'no'], ['on_board', 'yes'], ['dnp', 'yes' if dnp else 'no'], ['uuid', self.uid()]]
         ref_at = ref_at or (2.54, -1.27)

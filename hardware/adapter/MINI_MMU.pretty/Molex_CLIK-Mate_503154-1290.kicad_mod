@@ -18,7 +18,7 @@
   (fp_text user "12" (at 5.5 5.6) (layer "F.SilkS")
     (effects (font (size 1 1) (thickness 0.15))))
   (fp_text user "WIDE GAP" (at 0 2.1) (layer "F.SilkS")
-    (effects (font (size 0.8 0.8) (thickness 0.12))))
+    (effects (font (size 1 1) (thickness 0.15))))
   (fp_line (start -4.455 -4.68) (end -6.76 -4.68)
     (stroke (width 0.12) (type solid)) (layer "F.SilkS"))
   (fp_line (start -6.76 -4.68) (end -6.76 -1.78)
