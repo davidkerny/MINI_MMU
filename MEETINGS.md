@@ -178,3 +178,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   parts. The ground pad of D2 is the biggest one, so its bridges are narrower (0.4 mm, gap 0.5 mm). Computed for a weak iron: 230 °C in 0.9 s, before not even in 8 s, an ordinary resistor needs 0.7 s.
   In use D2 gets 1.5 K warmer. What still sits in the copper (legs of Q4, Q5, U1, J5) warms up within a second. The coil L1 needs nothing, its legs hang on tracks only.
 - **SH: `MINI MMU rev G2` lower, it was squeezed under the big name. The thermal relief stays as it is.** -> The line stands on one level with `KATODA OLOMÓC`, two ground vias made room for it.
+- **SH: should the track from L1 to R13 be as wide as the one to J5?** -> No need, it stays 0.3 mm. Only 1.2 mA flows there, the converter watches its output through it. The power goes from L1 to C2 (1.2 mm)
+  and on to J5 (0.8 mm). Tried with 0.8 mm: all checks pass, nothing gets better.
