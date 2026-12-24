@@ -180,3 +180,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: `MINI MMU rev G2` lower, it was squeezed under the big name. The thermal relief stays as it is.** -> The line stands on one level with `KATODA OLOMÓC`, two ground vias made room for it.
 - **SH: should the track from L1 to R13 be as wide as the one to J5?** -> No need, it stays 0.3 mm. Only 1.2 mA flows there, the converter watches its output through it. The power goes from L1 to C2 (1.2 mm)
   and on to J5 (0.8 mm). Tried with 0.8 mm: all checks pass, nothing gets better.
+- **SH: the via at the ground pad of D2 is too close.** -> Its hole is 1.1 mm from the pad now, it was 0.4. The one at the 24 V pad of C3 was even closer, 0.2 mm, so it moved too, to 0.5.
