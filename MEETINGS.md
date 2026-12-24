@@ -133,3 +133,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   printer and killed it. A resistor goes there now instead of a third pad, no blob of solder can do it any more. The rest: a 3 A diode for the converter, 0.7 A promised instead of 0.9, J10 further
   from the corner screw, clearer warnings on the board.
 - **SH: the cables as cheap as possible too.** One pack of Dupont wires for both, only the end for J23 gets a Molex housing, 2 $. The board stays as it is: J1 takes Dupont wires as well.
+- **SH: no crimping, and no 5 V cable when the board has a converter.** -> The version to order is now the one with its own 5 V: 0.48 $ a board more, one cable less, the filament sensor stays where it is.
+  The cable to J23 comes ready-made from LCSC, or half-ready from TME (wires with contacts on).
+- **CEO: revision D.** The source of the 5 V is chosen by a resistor, R17 or R18, and JLC mounts the right one. Revision C wanted a cut and a drop of solder for the own 5 V.

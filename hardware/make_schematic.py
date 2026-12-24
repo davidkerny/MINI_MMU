@@ -16,12 +16,11 @@ LED0805 = 'LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder'
 SOT23, HEADER = 'Package_TO_SOT_SMD:SOT-23', 'Connector_PinHeader_2.54mm:PinHeader_1x{:02}_P2.54mm_Vertical'
 SCREWS = 'MINI_MMU:Terminal_2xM4_P14.0mm'
 RADIAL, SMA = 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm', 'Diode_SMD:D_SMA'
-JUMPER3 = 'Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm'
 JUMPER2 = 'Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm'
 TESTPOINT = 'TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm'
 
 DATE = '2026-12-24'
-s = Sheet(NAME, 'Převaděč spojitosti: Buddy J23 to MMU3', 'C', DATE,
+s = Sheet(NAME, 'Převaděč spojitosti: Buddy J23 to MMU3', 'D', DATE,
           ('Level shifter and 24 V input for the MMU3 on the Original Prusa MINI',
            'Untested on real hardware. Read hardware/README.md before powering anything up.',
            'https://github.com/davidkerny/MINI_MMU'))
@@ -32,6 +31,7 @@ PARTS = {
     'C17513': 'UNI-ROYAL 0805W8F1001T5E',
     'C17633': 'UNI-ROYAL 0805W8F3302T5E',
     'C17673': 'UNI-ROYAL 0805W8F4701T5E',
+    'C17477': 'UNI-ROYAL 0805W8F0000T5E',
     'C2297': 'KENTO KT-0805G',
     'C84256': 'NATIONSTAR NCD0805R1',
     'C7420339': 'R+O BSS138',
@@ -61,7 +61,7 @@ def part(lcsc):
 
 
 def resistor(ref, value, x, y, horizontal=False, dnp=False):
-    lcsc = {'100': 'C17408', '10k': 'C17414', '1k': 'C17513', '33k': 'C17633', '4k7': 'C17673'}[value]
+    lcsc = {'0': 'C17477', '100': 'C17408', '10k': 'C17414', '1k': 'C17513', '33k': 'C17633', '4k7': 'C17673'}[value]
     s.place('Device:R', ref, value, x, y, 90 if horizontal else 0, footprint=R0805, dnp=dnp, **part(lcsc),
             ref_at=(0, -2.286) if horizontal else (1.778, -1.016), value_at=(0, 2.286) if horizontal else (1.778, 1.016),
             justify='center' if horizontal else 'left')
@@ -282,7 +282,7 @@ led('D2', 'red', 120.65, RAIL + 11.43, 'C84256')
 s.wire(s.pin('D2', 1), (120.65, BOTTOM))
 s.power('GND', (120.65, BOTTOM))
 s.junction(*[(x, RAIL) for x in (97.79, 105.41, 113.03, 120.65, 130.81, 147.32)])
-s.text('5 V: JP1 1-2 from the Buddy board (as it comes), 2-3 own switching converter U1, 0.7 A (not fitted)', (128, 120.396), 1.1, True)
+s.text('5 V: R17 from the Buddy board, or R18 from the own switching converter U1, 0.7 A. Never both', (128, 120.396), 1.1, True)
 electrolytic = dict(footprint=RADIAL, dnp=True, ref_at=(2.794, -1.27), value_at=(2.794, 1.27), **part('C6718396'))
 s.place('Device:C_Polarized', 'C1', '100u 35V', 130.81, 142.24, **electrolytic)
 column('C1', 1, 2, 130.81)
@@ -306,12 +306,15 @@ s.place('Device:L', 'L1', '100u 0.9A', 195.58, RAIL, 90, footprint='Inductor_THT
 s.wire(s.pin('U1', 2), s.pin('L1', 1))
 s.place('Device:C_Polarized', 'C2', '100u 35V', 205.74, 142.24, **electrolytic)
 column('C2', 1, 2, 205.74)
-s.place('Jumper:SolderJumper_3_Bridged12', 'JP1', '5 V source', 224.79, RAIL, 180, footprint=JUMPER3, ref_at=(0, 3.302), value_at=(0, 5.588), justify='center')
-s.wire(s.pin('L1', 2), s.pin('JP1', 3))
-s.label('+5V_OWN', (208.28, RAIL), 0)
+resistor('R18', '0', 215.9, RAIL, True, dnp=True)
+resistor('R17', '0', 233.68, RAIL, True)
+s.wire(s.pin('L1', 2), s.pin('R18', 1))
+s.wire(s.pin('R18', 2), s.pin('R17', 1))
+s.label('+5V_OWN', (200.66, RAIL), 0)
 s.junction((184.15, RAIL), (205.74, RAIL))
-stub('JP1', 1, '+5V_BUDDY', 2.54)
-s.wire(s.pin('JP1', 2), (224.79, RAIL5), (248.92, RAIL5))
+stub('R17', 2, '+5V_BUDDY', 2.54)
+s.wire((224.79, RAIL), (224.79, RAIL5), (248.92, RAIL5))
+s.junction((224.79, RAIL))
 s.power('+5V', (231.14, RAIL5))
 s.power('PWR_FLAG', (241.3, RAIL5))
 s.junction((231.14, RAIL5), (241.3, RAIL5))
@@ -359,7 +362,7 @@ s.wire(s.pin('D4', 1), s.pin('J12', 1))
 NETS = {
     '24V_IN': 'J2.1 J10.1 F1.1', 'fused': 'F1.2 D1.1 Q4.3 Q7.3 TP4.1', 'gate': 'Q4.1 Q7.1 R10.2 R11.1',
     '+24V': 'Q4.2 Q7.2 R10.1 R7.1 J5.10 J5.12 J4.1 C1.1 C3.1 U1.1 J12.1 D4.1', 'switching': 'U1.2 D5.1 L1.1',
-    '+5V_BUDDY': 'J7.1 J8.1 JP1.1', '+5V_OWN': 'L1.2 U1.3 C2.1 JP1.3', '+5V': 'JP1.2 R8.1 J5.5 J3.1 J6.1 JP2.1',
+    '+5V_BUDDY': 'J7.1 J8.1 R17.2', '+5V_OWN': 'L1.2 U1.3 C2.1 R18.1', '+5V': 'R17.1 R18.2 R8.1 J5.5 J3.1 J6.1 JP2.1',
     'VIO': 'JP2.2 R16.1 R4.1 R5.1 R13.1', 'SENSOR': 'J7.2 J8.2', 'SENSOR_GND': 'J7.3 J8.3 JP3.1',
     '+3V3': 'J1.7 J1.8 J11.7 J11.8 R1.1 R2.1 R3.1 R12.1 Q1.1 Q2.1 Q3.1 Q5.1 R16.2',
     'GND': 'J1.9 J1.10 J11.9 J11.10 J2.2 J2.3 J3.4 J4.2 J5.7 J5.9 J5.11 J5.MP J6.3 J10.2 D1.2 D2.1 D3.1 R11.2 JP3.2 Q6.2 R15.2 '
@@ -397,7 +400,7 @@ FITTED = {ref for ref, (_, _, fields, dnp) in s.parts.items() if 'LCSC' in field
 ORDERS = {  # what JLCPCB mounts
     'smd': {ref for ref in FITTED if ref[0] in 'RQD'},
     'all': FITTED,
-    'all_own_5v': FITTED - {'J7', 'J8'} | {'U1', 'L1', 'D5', 'C1', 'C2', 'C3'},  # the converter instead of the cable to J9
+    'all_own_5v': FITTED - {'J7', 'J8', 'R17'} | {'U1', 'L1', 'D5', 'C1', 'C2', 'C3', 'R18'},  # the converter instead of the cable to J9
 }
 
 

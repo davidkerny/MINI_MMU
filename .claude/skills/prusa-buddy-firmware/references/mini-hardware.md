@@ -28,8 +28,8 @@ MM-control-2.0 rev 0.3, Buddy FW v9.1.0. Re-derive with `scripts/kicad_net_to_js
 Molex MicroClasp **55932-1010** (1x10, 2.0 mm pitch, shrouded, latch). Mating housing
 **Molex 51382-1000** + crimp terminals **56134-9xxx** (51353-xxxx is the dual-row family,
 wrong). Ready-made 2.0 mm Dupont wires do NOT fit: ribs between the pins (1.6 mm slots, higher
-than the pins, measured on the library 3D model). Cheapest cable: 2.54 mm Dupont F-F wires with one
-end cut off and a 56134-9100 contact crimped on. Location: board edge right next to the USB-A host port; **pin 1 is on the USB-A
+than the pins, measured on the library 3D model). Without crimping: wires
+79758-1002 (300 mm, contacts on both ends, sold by TME, Farnell, RS), or a made-to-order cable from LCSC. Location: board edge right next to the USB-A host port; **pin 1 is on the USB-A
 side**; the non-plated peg hole and the "J23" label are at pin 10.
 
 | Pin | Net | Use |
