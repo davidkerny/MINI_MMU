@@ -6,6 +6,9 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 
 ## 9.2.0+17496.MMU3.2, in development, no `.bbf` yet
 
+- **New look of the home and printing icons**: dark grey tiles, the chosen one Prusa orange with a white glyph, edges as smooth as before.
+  Only pixels changed, same names and sizes: the firmware is byte for byte as big as without them (903 160 B), the external flash holds
+  7 KB more. The stock build without the MMU keeps the original icons. Option `TILE_ICONS`, patch 0033.
 - **Errors say what to do.** No QR codes, no "we are working on it": what happened, what to check, what to press. A crash shows what crashed and where.
 - **`MMU NOT RESPONDING` is really shown.** The original firmware throws it away and waits at 0 % forever. Plug the cable back and the print goes on by itself.
 - `DISABLE MMU` pressed during a print asks for a filament to be loaded by hand and the print goes on. The original firmware waits for the dead MMU forever.
