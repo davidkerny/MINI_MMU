@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Checks the board of Převaděč spojitosti and makes the files for JLCPCB out of it.
+"""Checks the schematic and the board of Převaděč spojitosti and makes the files for JLCPCB out of them.
 
 usage: make_fab.py [directory of the KiCad project]     (needs kicad-cli of KiCad 10, not in the PATH: KICAD_CLI=<where it is>)
 
-The board is drawn by hand in KiCad. Run this after every change of it, with KiCad closed: it also fills the copper areas again and saves the board.
+Both are drawn by hand in KiCad. Run this after every change, with KiCad closed: it also fills the copper areas again and saves the board.
 """
 import csv
 import json
@@ -15,12 +15,22 @@ import sys
 import tempfile
 import zipfile
 
-from kisch import children, parse
-
 NAME = 'prevadec_spojitosti'
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'adapter')
-PCB = os.path.join(OUT, NAME + '.kicad_pcb')
+PCB, SCH = (os.path.join(OUT, NAME + end) for end in ('.kicad_pcb', '.kicad_sch'))
+
+# What the pins of the connectors carry, the same as in docs/WIRING.md. "-" goes nowhere, "*" only to a test hole.
+# The worst mistakes hide here: 24 V in a signal wire, or something on pins 5 and 6 of J23, the memory with the settings of the printer
+PINS = {
+    'J23': 'PE0 PB5 PB6_TX PB7_RX - - +3V3 +3V3 GND GND',
+    'J7': 'PE0 PB5 PB6_TX PB7_RX - - +3V3 +3V3 GND GND',
+    'J5': 'MMU_RX * MMU_TX * +5V6 MMU_RESET GND * GND +24V GND +24V',
+    'J3': '+5V6 MMU_RX MMU_TX GND MMU_RESET',
+    'J4': '+24V GND',
+    'J2': '24V_IN GND GND',
+    'J6': 'GND 24V_IN',
+}
 
 # Parts in the library of JLCPCB, 2026-12-24: LCSC number, then name and place of every pad in mm from the middle of the part, y up. Pad 1 of a diode is
 # the cathode, as in KiCad. Many parts lie there differently than in KiCad and KiCad does not show it, so the placement file is computed from this.
@@ -48,33 +58,72 @@ C19077516  1 -1.7,0  2 1.7,0
 '''
 
 
+def parse(text):
+    """KiCad file -> lists in lists"""
+    stack = [[]]
+    for opened, closed, quoted, word in re.findall(r'(\()|(\))|"((?:[^"\\]|\\.)*)"|([^\s()"]+)', text):
+        if opened:
+            stack.append([])
+        elif closed:
+            done = stack.pop()
+            stack[-1].append(done)
+        else:
+            stack[-1].append(word or re.sub(r'\\(.)', r'\1', quoted))
+    return stack[0][0]
+
+
+def children(node, name):
+    return [c for c in node if isinstance(c, list) and c and c[0] == name]
+
+
 def kicad(*args):
-    subprocess.run([os.environ.get('KICAD_CLI', 'kicad-cli'), 'pcb', *args, PCB], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([os.environ.get('KICAD_CLI', 'kicad-cli'), *args], check=True, stdout=subprocess.DEVNULL)
 
 
 def check(folder):
-    """The design rules, and the board against the schematic"""
-    report = os.path.join(folder, 'drc.json')
-    kicad('drc', '--refill-zones', '--save-board', '--schematic-parity', '--severity-all', '--format', 'json', '-o', report)
-    found = json.load(open(report, encoding='utf-8'))
-    found = [v for kind in ('violations', 'unconnected_items', 'schematic_parity') for v in found[kind]
-             if not v['type'].startswith('lib_footprint')]  # a library that is not on this computer is no mistake of the board
-    print(f'DRC: {len(found)} mistakes')
+    """The schematic, the design rules of the board, and the board against the schematic"""
+    erc, drc = (os.path.join(folder, name) for name in ('erc.json', 'drc.json'))
+    kicad('sch', 'erc', '--severity-all', '--format', 'json', '-o', erc, SCH)
+    kicad('pcb', 'drc', '--refill-zones', '--save-board', '--schematic-parity', '--severity-all', '--format', 'json', '-o', drc, PCB)
+    erc, drc = (json.load(open(name, encoding='utf-8')) for name in (erc, drc))
+    found = [v for sheet in erc['sheets'] for v in sheet['violations']] + [v for kind in ('violations', 'unconnected_items', 'schematic_parity') for v in drc[kind]]
+    # a library that is not on this computer is no mistake
+    found = [v for v in found if not v['type'].startswith(('lib_', 'footprint_link'))]
+    looks = [v for v in found if v['type'].startswith('silk_')]
+    print(f'schematic and board: {len(found) - len(looks)} mistakes, {len(looks)} places where the silkscreen touches something')
     for v in found:
-        print(f"{v['type']}: {v['description']}:", '; '.join(f"{i['description']} at {i['pos']['x']:.2f}, {i['pos']['y']:.2f}" for i in v['items']))
-    if found:
+        print(f"  {v['type']}: {v['description']}:", '; '.join(f"{i['description']} at {i['pos']['x']:.2f}, {i['pos']['y']:.2f}" for i in v['items']))
+    if len(found) > len(looks):
         sys.exit(1)
+
+
+def check_pins(board):
+    """The connectors against the table PINS"""
+    nets = {}
+    for f in children(board, 'footprint'):
+        ref = next(p[2] for p in children(f, 'property') if p[1] == 'Reference')
+        nets[ref] = {p[1]: children(p, 'net')[0][1] if children(p, 'net') else '-' for p in children(f, 'pad')}
+    wrong = []
+    for ref, pins in PINS.items():
+        for n, want in enumerate(pins.split(), 1):
+            net = nets[ref][str(n)]
+            net = '-' if net.startswith('unconnected-') else '*' if net.startswith('Net-(') else net.lstrip('/')
+            if net != want:
+                wrong.append(f'{ref} pin {n}: {net} instead of {want}')
+    if wrong:
+        sys.exit('\n'.join(wrong))
+    print('pins of the connectors: as in docs/WIRING.md')
 
 
 def number(ref):
     return ref.rstrip('0123456789'), int('0' + ref.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))
 
 
-def read_parts():
+def read_parts(board):
     """Every part with an LCSC number: its fields and its pads, y up"""
     parts = {}
-    for f in children(parse(open(PCB, encoding='utf-8').read()), 'footprint'):
-        fields = {str(p[1]): str(p[2]) for p in children(f, 'property')}
+    for f in children(board, 'footprint'):
+        fields = {p[1]: p[2] for p in children(f, 'property')}
         if 'LCSC' not in fields:
             continue
         x, y, turn = (*map(float, children(f, 'at')[0][1:]), 0)[:3]
@@ -82,7 +131,7 @@ def read_parts():
         pads = []
         for p in children(f, 'pad'):
             px, py = map(float, children(p, 'at')[0][1:3])
-            pads.append((str(p[1]), x + px * c + py * s, -(y - px * s + py * c)))
+            pads.append((p[1], x + px * c + py * s, -(y - px * s + py * c)))
         fields.update(footprint=f[1].split(':')[1], turn=turn, pads=pads, fitted='dnp' not in children(f, 'attr')[0], side='Top' if children(f, 'layer')[0][1] == 'F.Cu' else 'Bottom')
         parts[fields['Reference']] = fields
     return dict(sorted(parts.items(), key=lambda p: number(p[0])))
@@ -91,8 +140,8 @@ def read_parts():
 def gerbers(path):
     """Settings from the JLCPCB guide for KiCad: Protel names, no silkscreen on the pads, covered vias, slots as alternate drill"""
     with tempfile.TemporaryDirectory() as d:
-        kicad('export', 'gerbers', '-o', d, '--subtract-soldermask', '-l', 'F.Cu,B.Cu,F.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts')
-        kicad('export', 'drill', '-o', d + '/', '--excellon-separate-th')
+        kicad('pcb', 'export', 'gerbers', '-o', d, '--subtract-soldermask', '-l', 'F.Cu,B.Cu,F.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts', PCB)
+        kicad('pcb', 'export', 'drill', '-o', d + '/', '--excellon-separate-th', PCB)
         with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
             for name in sorted(os.listdir(d)):
                 if name.endswith('.gbrjob'):
@@ -100,6 +149,15 @@ def gerbers(path):
                 text = open(os.path.join(d, name), encoding='utf-8').read()
                 text = re.sub(r'(CreationDate,|date )[^*%\n]*', r'\g<1>2026-01-01', text)  # the same board gives the same file
                 z.writestr(zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED)
+
+
+def drawing(path):
+    """The schematic as a PDF, the same schematic gives the same file"""
+    kicad('sch', 'export', 'pdf', '-o', path, SCH)
+    with open(path, 'rb') as f:
+        data = f.read()
+    with open(path, 'wb') as f:
+        f.write(re.sub(rb'(?<=CreationDate \(D:)\d{4}:\d\d:\d\d:\d\d:\d\d:\d\d', b'2026:01:01:00:00:00', data))
 
 
 def bom(path, parts):
@@ -149,7 +207,9 @@ def main():
     os.makedirs(jlc, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         check(d)
-    parts = read_parts()
+    board = parse(open(PCB, encoding='utf-8').read())
+    check_pins(board)
+    parts = read_parts(board)
     fitted = {ref: p for ref, p in parts.items() if p['fitted']}
     gerbers(os.path.join(jlc, 'gerbers.zip'))
     for name, some in (('all', fitted), ('smd', {ref: p for ref, p in fitted.items() if ref[0] in 'RQDU' or ref == 'C3'})):
@@ -157,6 +217,7 @@ def main():
         positions(os.path.join(jlc, f'cpl_{name}.csv'), some)
         print(f'{name}: {len(some)} parts')
     bom(os.path.join(jlc, 'bom_options.csv'), {ref: p for ref, p in parts.items() if not p['fitted']})
+    drawing(os.path.join(OUT, NAME + '.pdf'))
 
 
 if __name__ == '__main__':

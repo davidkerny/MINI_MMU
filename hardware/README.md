@@ -5,7 +5,7 @@ _Looking for the printed filament sensor? The part is in [extruder-sensor/](extr
 The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Four jobs: shift the signals,
 let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: revision G, files for JLCPCB ready. Nobody has built or measured it yet.** 84 x 54 mm, 2 layers.
+**State: revision G2, files for JLCPCB ready. Nobody has built or measured it yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
@@ -72,7 +72,7 @@ The firmware does not drive PB5 yet. The three small holes behind J5 are its unu
 | signals | Q1 to Q3 BSS138, R1 to R6 | a transistor for a wire, the cheapest shifter there is. The printer or the MMU may be off, no current creeps into the dead one |
 | 24 V | F1, Q4, Q5, R8, R9 | resettable fuse 1.35 A and two transistors side by side: with plus and minus swapped in the jack they simply do not switch on. Switched on they are two tiny resistors, so they share the current by themselves even when one is weaker. Together they burn 0.02 W |
 | spikes | D1 | sleeps up to 26 V, above some 30 V it sends the spike to the ground. A jack plugged in live makes one |
-| 5.6 V, 0.7 A | U1, L1, D2, C1 to C3, R13, R14 | 2 mA for the level shifter, the rest for an older MMU without its own power board. Not 5 V: the fuse and the diode on the 5 V input of the MMU board take 0.6 V. The power board of the MMU3 makes 5.6 V too |
+| 5.6 V, 0.7 A | U1, L1, D2, C1 to C3, R13, R14 | 2 mA for the level shifter, the rest for an older MMU without its own power board. Not 5 V: the fuse and the diode on the 5 V input of the MMU board take 0.6 V. The power board of the MMU3 makes 5.6 V too. Should the 5.6 V ever ring on a scope: 3.3 nF on top of R13 |
 
 The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 
@@ -81,9 +81,8 @@ The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 | File | What |
 |---|---|
 | [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
-| `adapter/prevadec_spojitosti.kicad_pro` | the whole project, **KiCad 10** or newer. The board is drawn by hand, this is the original |
+| `adapter/prevadec_spojitosti.kicad_pro` | the whole project, **KiCad 10** or newer. The schematic and the board are drawn by hand, these are the originals |
 | `adapter/MINI_MMU.pretty` | own footprints: J23, J2, J5, F1 from the datasheets, J4 and J6 for M4 screws, the test holes |
 | `adapter/jlc/` | everything for the order |
 | [cable-j23.pdf](cable-j23.pdf) | drawing of the cable to J23 for whoever makes it |
-| `make_fab.py` | **run it after every change of the board**: checks the rules of JLCPCB and the board against the schematic, then makes `adapter/jlc/` |
-| `make_schematic.py` | drew the schematic and checks its netlist. Changed the schematic by hand in KiCad? Never run it again, it would overwrite it |
+| `make_fab.py` | **run it after every change of the schematic or the board**: checks both, the rules of JLCPCB and the pins of the connectors, then makes `adapter/jlc/` and the PDF |

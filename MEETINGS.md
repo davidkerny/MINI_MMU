@@ -168,3 +168,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: what had to be corrected in revision G.** One via belonged to a light instead of the ground, one stood 0.175 mm from a signal (0.2 is the rule). Two forgotten ends of tracks. The copper was
   filled before R17 moved, so R17 touched the ground. `BROWN`, `WHITE`, `BLUE` and `D1` were upside down. 14 vias made holes in the letters. The empty parts were not marked as empty. The project
   file had the limits of KiCad instead of those of JLCPCB. The circuit is the same, pad by pad.
+- **SH: revision G2**, drawn in the schematic too: the light D3 and its resistor R7 changed places, lines join two lights with the names of their voltages, a few texts moved, more vias to the ground.
+  -> Taken over, nothing else in the circuit changed. The CEO only moved three vias out of the letters. The schematic is drawn by hand from now on, so `make_schematic.py` is gone. What it used to guard,
+  the pins of the connectors, is checked by `make_fab.py`.

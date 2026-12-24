@@ -7,7 +7,7 @@
 	(title_block
 		(title "Převaděč spojitosti: Buddy J23 to MMU3")
 		(date "2026-12-24")
-		(rev "G")
+		(rev "G2")
 		(comment 1 "Level shifter, 24 V input and 5.6 V for an MMU on the Original Prusa MINI")
 		(comment 2 "Untested on real hardware. Read hardware/README.md before powering anything up.")
 		(comment 3 "https://github.com/davidkerny/MINI_MMU")

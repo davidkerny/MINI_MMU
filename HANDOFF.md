@@ -11,7 +11,7 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
-| Převaděč spojitosti, the adapter board | revision G, **drawn by SH in KiCad 10**, checked and corrected, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. J23 is the only cable to the printer. **Nothing is ordered, SH says when.** Nobody has built or measured it |
+| Převaděč spojitosti, the adapter board | revision G2, **drawn by SH in KiCad 10**, checked, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. J23 is the only cable to the printer. **Nothing is ordered, SH says when.** Nobody has built or measured it |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -31,8 +31,8 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 - "Snake" in the source is the calibration sequence, not a game.
 - J23 is one row of 10 pins, 2.0 mm. Pins 5 and 6 are the EEPROM of the printer, hands off.
 - The back of the board sends people and their AIs to this repository: it has to keep its name, and `docs/WIRING.md` has to make sense to somebody who has read nothing else.
-- The board in `hardware/adapter/` is the work of SH, nothing generates it any more. Correct only real mistakes in it and say which. After every change run `hardware/make_fab.py`.
-- The board needs KiCad 10, `apt` has 7: enough for `make_schematic.py`, it cannot open the board. In a container without it (0.5 GB to download):
+- The schematic and the board in `hardware/adapter/` are the work of SH, nothing generates them any more. Correct only real mistakes in them and say which. After every change run `hardware/make_fab.py`.
+- They need KiCad 10, `apt` has 7 and that one cannot open them. In a container without it (0.5 GB to download):
   `nix-build --no-out-link -I nixpkgs=https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz '<nixpkgs>' -A kicad-small`, then `KICAD_CLI=<what it prints>/bin/kicad-cli`.
 - JLCPCB has parts turned differently than KiCad and KiCad does not show it. The placement file is computed from the table `JLC_PADS` in `make_fab.py`, a new part needs its line there.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
