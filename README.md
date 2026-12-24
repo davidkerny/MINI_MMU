@@ -13,7 +13,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 | Piece | State |
 |---|---|
 | [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1`, in development `MMU3.2`, 13 KB of flash to spare |
-| [Adapter board](hardware/) | schematic and parts list done, not routed, not built |
+| [Převaděč spojitosti](hardware/), the adapter board | schematic and parts list done, not routed, not built |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
 | [Wiring guide](docs/WIRING.md) | done |
 | [Filament sensor at the extruder gears](docs/FILAMENT_SENSOR.md) | firmware ready, one printed part drawn, set by a screw. Nobody has printed it yet |

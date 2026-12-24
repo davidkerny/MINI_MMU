@@ -1,19 +1,19 @@
-# Adapter board
+# Převaděč spojitosti
 
 _Looking for the printed filament sensor? The part is in [extruder-sensor/](extruder-sensor/), how to build it in [docs/FILAMENT_SENSOR.md](../docs/FILAMENT_SENSOR.md)._
 
-Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the UART,
+The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the UART,
 make 5 V from 24 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
 **State: schematic done, netlist checked by a script, reviewed once, PCB not routed, nothing built or measured.**
 
 | File | What |
 |---|---|
-| [mini_mmu_adapter.pdf](adapter/mini_mmu_adapter.pdf) | the schematic to look at |
-| `adapter/mini_mmu_adapter.kicad_sch` | KiCad 7 or newer, open this one to route the board |
+| [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
+| `adapter/prevadec_spojitosti.kicad_sch` | KiCad 7 or newer, open this one to route the board |
 | [bom_jlc.csv](adapter/bom_jlc.csv) | parts with LCSC numbers for the assembly at JLC |
 | `adapter/MINI_MMU.pretty` | the footprint of J5, KiCad has none |
-| `make_schematic.py` | generates all of the above and compares the netlist with the expected one |
+| `make_schematic.py` | generates the schematic, the PDF and the parts list and compares the netlist with the expected one |
 
 **One board, two builds:**
 
@@ -45,9 +45,12 @@ The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, abou
 
 ## Before you send it to JLC
 
-1. **J5 (CLIK-Mate 503148-1290) is not at LCSC.** Buy it elsewhere (RS, Arrow) and solder it by hand, or leave it out and use the MK3 cable with J3 and J4.
-   The pads come from the 3D model of Molex, the pin order from J6 of the xBuddy. Two other libraries and a Prusa XL board probed with a meter
-   say the same. The xBuddy has the standing sister, 503154-1290, the cable fits both. **Beep the whole cable before an MMU meets it, there are 24 V in it.**
+1. **J5 is the Molex CLIK-Mate 503154-1290**, standing, the same connector and pinout as J6 (MMU) of the xBuddy. No LCSC number found: buy it elsewhere (Farnell 1827507) and
+   solder it by hand, or leave it out and use the MK3 cable with J3 and J4.
+   - Its pads come from the footprint of its 30-pin sister 503154-3090 and fit a photo of the xBuddy within 0.1 mm. Print the board 1:1 on paper and put the connector on it
+     before you order.
+   - **It can be soldered the wrong way round and then 24 V goes to the signals.** The wide gap inside the socket belongs to the even pins, the silkscreen shows where.
+   - **Beep the whole cable before an MMU meets it**, there are 24 V in it.
 2. The pads and pin numbers of J2, J4, L1, F1, U2 and U3 were compared with the datasheets on 2026-12-23, they fit. J4 is a different brand than its footprint, the hole of 1.4 mm
    and the pitch are the same.
 3. Every LCSC number in [bom_jlc.csv](adapter/bom_jlc.csv) was opened at LCSC on 2026-12-23: right part, right package, at least 600 pieces there. JLC has its own stock and stock changes
@@ -65,4 +68,6 @@ The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, abou
 - Copper under U3 pins 5 to 8, it is the heatsink.
 - C6 next to U1 pin 14, C7 next to U2 pin 5.
 - Ground plane on the bottom without cuts. One ground, no split.
+- J5 stands: the plug ends about 11 mm above the board and then the cable has to bend, leave room for it.
 - Write pin 1 and the pin names of J1, J3 and J4 on the silkscreen. A swapped plug at 24 V is a one-time experience.
+- The name goes there too, háčky included: **Převaděč spojitosti**.

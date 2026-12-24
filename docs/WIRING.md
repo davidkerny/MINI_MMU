@@ -4,7 +4,7 @@
 
 1. The MMU3 gets 24 V from its own **24 V 2 A** brick, or from the printer through a fused Y cable ([section 4](#4-24-v-from-the-printer)).
 2. **Five wires** leave the Buddy board through **J23**: reset, TX, RX, 3.3 V and GND. A sixth one if you want LEDs.
-3. Between the printer (3.3 V) and the MMU (5 V) sits the [adapter board](../hardware/README.md). Never wire them directly.
+3. Between the printer (3.3 V) and the MMU (5 V) sits the adapter board, [Převaděč spojitosti](../hardware/README.md). Never wire them directly.
 4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
 5. Plug and unplug only with **both** supplies off.
 

@@ -105,3 +105,8 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: the sensor on the extruder is too complicated**, do it lean: few parts, easy to print. -> One printed part instead of two, no screw to buy instead of an M3x50, nothing on the
   extruder unscrewed instead of three screws. It wedges itself into the lower left corner, both its screws come from the original sensor.
 - **CEO: the first drawing would have worked backwards.** The IR board has an inverter: light = filament on the MINI, not the other way round. Nobody has printed it. Wiring table and skill fixed.
+
+## 2026-12-24
+
+- **SH: J5 is the standing connector, as on the xBuddy, and the board is called Převaděč spojitosti.** -> 503154-1290 instead of the lying 503148-1290, the pin order stays, files renamed
+  to `prevadec_spojitosti.*`. The pads come from the 30-pin sister of the same series. Laid over Prusa's photo of the xBuddy they fit within 0.1 mm, pin 1 included.

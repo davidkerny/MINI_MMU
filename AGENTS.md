@@ -39,7 +39,7 @@ board, without breaking anything the printer can do today.
 | `firmware/VERSION` | number of our version in work, `MMU3.<n>` |
 | `firmware/build.sh` | clone upstream, apply patches, build, pack, verify the `.bbf` |
 | `firmware/release/` | released `.bbf` files + SHA-256 |
-| `hardware/` | adapter board (KiCad, BOM, PDF), printed parts of the filament sensor |
+| `hardware/` | adapter board Převaděč spojitosti (KiCad, BOM, PDF), printed part of the filament sensor |
 | `docs/` | deep docs: Buddy I/O bible, wiring, flash diet, test report |
 | `slicer/` | PrusaSlicer config bundle |
 | `tools/` | `bbf_tool.py`, simulator harness, virtual MMU |
