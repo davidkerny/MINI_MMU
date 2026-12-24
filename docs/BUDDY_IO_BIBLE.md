@@ -114,7 +114,8 @@ The four edges are called by what lives there, because "left" depends on how muc
 Notes:
 
 - Mating parts are listed only where there is evidence. J23: Molex documents 51382 housings and 56134
-  crimp terminals for the 55932 header, 3 A per contact with 22 AWG [D]. SL headers 70543: 70066 housing
+  crimp terminals for the 55932 header, 3 A per contact with 22 AWG [D]. Nothing else goes in, not even Dupont
+  wires for 2.0 mm: there are ribs between the pins, higher than the pins. SL headers 70543: 70066 housing
   with 70058 terminals [D] (one distributor lists 70600 housings instead, so compare the latch).
 - J12 to J15 are fiducials. J16 to J19 are the four M3 mounting holes: plated, on **GND**. A metal screw is
   a ground contact, handy for a ring terminal and nasty for a stray 24 V wire.

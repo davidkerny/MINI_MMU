@@ -23,7 +23,7 @@
 ## 1. Buddy board, J23
 
 Molex MicroClasp, one row of 10 pins, 2.0 mm. **Pin 1 is next to the USB-A port.**
-Mating parts: housing `51382-1000`, crimp terminals of the `56134` series.
+What plugs into it and where to buy it: [the cables](#the-two-cables-as-cheap-as-it-gets).
 
 | J23 pin | Signal | Direction | Adapter J1, J11 |
 |---|---|---|---|
@@ -44,6 +44,20 @@ The cable is **1:1**: J23 pin N goes to J1 pin N. J1 on the adapter is a JST XH,
 only passes through, the adapter borrows the 5 V. **Without this cable the adapter has no 5 V and the MMU does not answer.** Only a board with
 [its own converter](../hardware/README.md#where-the-5-v-come-from) does without it, the sensor then stays in J9. J3, J7 and J8 are plain pins, a plug fits both ways: compare
 the names on the board, +5 V is the square pad.
+
+### The two cables, as cheap as it gets
+
+One pack of Dupont wires makes both: 40 pieces, female-female, 2.54 mm, 26 AWG, 20 cm, about 2 €.
+
+| Cable | What to do |
+|---|---|
+| **J9 → J7** | three wires, as they are |
+| **J23 → J1** | six wires: 1, 3, 4, 7, 9, 10. Cut one end off, crimp a Molex contact on it (or squeeze it with pliers and add a drop of solder), click it into the Molex housing. The other end goes straight on the pins of J1. Too loose? Solder a common pin strip into J11 and use that |
+
+Molex parts at LCSC: housing `51382-1000` (C564882, 0.14 $) and contacts `56134-9100` (C588380, 0.10 $), sold by five. **2 $ for one printer.** They can [travel with the boards](https://www.lcsc.com/faqs/ordering-quotation/combine-lcsc-jlcpcb-orders),
+in the EU it is one more kind of goods for the [customs](../hardware/README.md#order-it).
+
+**Do not buy Dupont wires with 2.0 mm ends.** They look right and do not fit: J23 has ribs between the pins, 1.6 mm apart and higher than the pins. Measured on the library models of the connectors, the fit on J1 too, not on the real thing.
 
 Everything else about J23 is in the [I/O bible](BUDDY_IO_BIBLE.md#31-j23-free-expansion-connector).
 

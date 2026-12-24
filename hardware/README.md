@@ -33,7 +33,7 @@ let 24 V through a fuse and a protection against a wrongly wired jack, be the pl
 
 | Connector | What goes there |
 |---|---|
-| J1 | cable to **J23** of the Buddy board, 1:1, JST XH 2.5 mm |
+| J1 | cable to **J23** of the Buddy board, 1:1: [Dupont wires](../docs/WIRING.md#the-two-cables-as-cheap-as-it-gets) or JST XH 2.5 mm |
 | J7 | three wires 1:1 from **J9** (`FILAMENT SENSOR`) of the Buddy board. **The board has no 5 V without it**, unless it has [its own](#where-the-5-v-come-from) |
 | J8 | the filament sensor that used to sit in J9 |
 | J2 | 24 V 2 A adapter, 5.5/2.1 mm, plus in the middle |

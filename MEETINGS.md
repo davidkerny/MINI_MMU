@@ -132,3 +132,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: another model reviewed what is new in revision C.** No mistake in the copper, nine finds, all worked in. The worst: JP2 joined to 3.3 V without cutting it first would have sent 5 V into the
   printer and killed it. A resistor goes there now instead of a third pad, no blob of solder can do it any more. The rest: a 3 A diode for the converter, 0.7 A promised instead of 0.9, J10 further
   from the corner screw, clearer warnings on the board.
+- **SH: the cables as cheap as possible too.** One pack of Dupont wires for both, only the end for J23 gets a Molex housing, 2 $. The board stays as it is: J1 takes Dupont wires as well.
