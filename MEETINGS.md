@@ -144,3 +144,13 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   older MMU now, one ready part with three legs instead of six.
 - **SH: the transistors of the level shifter could live from the 5 V of the filament sensor.** -> They could, it is 2 mA. A Zener diode and a resistor make them from the 24 V for 3 cents and save the
   second cable to the printer. The way from the sensor connector stays possible: 5 V to J8, a drop of solder on JP1.
+- **SH: draw the cheaper converter in after all.** -> Revision F, the one from single parts sits on every board, 0.7 A. The level shifter lives from it and an older MMU without its own power board too.
+- **SH: the converter has to give 5.6 V, 0.6 V get lost on the MMU board. The net is called 5V6.** -> 5.66 V, with the tolerances of the parts 5.4 to 5.9 V. The power board of the MMU3 makes the same.
+  The adjustable chip instead of the fixed one: 2 cents more. The LEDs on J8 stand only 5.3 V, their pin gets a diode in the way.
+- **SH: lights for 3.3 V from the printer, the converter, 24 V in and 24 V out.** -> D3, D4, D5, D7. The CEO added a red one, D6: it shines when plus and minus of the input are swapped.
+- **SH: the test points of RS485 right at the connector.** -> Three small holes right behind the pins of J5, the third one is AC fault.
+- **SH: colours of the wires of the original cable on the other side of J3, white and blue between the pins.** -> Between the pins on purpose: the cables of the MMU2S and of the MMU3 have white
+  and blue one pin apart, the side of the plug is right for both.
+- **SH: on the board stands Katoda Olomóc, as if it was the maker.** -> With a diode for a logo. Cajzli.
+- **CEO: another model reviewed what is new in revision F.** No mistake in the circuit, four finds. Fixed: a track to the empty J8 was cutting the ground of the converter in two. Written down: three pins
+  only for the LEDs. Left: the bigger capacitor of the datasheet is for 2 A, and a short on 5V6 makes the coil hot instead of blowing the fuse.

@@ -1,0 +1,13 @@
+(footprint "TestPoint_D1.2mm_Drill0.6mm" (version 20221018) (generator pcbnew)
+  (layer "F.Cu")
+  (descr "Plated hole as a test point, small enough to stand right behind a pin of a connector with 1.5 mm pitch")
+  (tags "test point")
+  (attr through_hole exclude_from_pos_files exclude_from_bom)
+  (fp_text reference "REF**" (at 0 -1.6) (layer "F.SilkS") hide
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (fp_text value "TestPoint_D1.2mm_Drill0.6mm" (at 0 1.6) (layer "F.Fab")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (pad "1" thru_hole circle (at 0 0) (size 1.2 1.2) (drill 0.6) (layers "*.Cu" "*.Mask"))
+)

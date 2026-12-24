@@ -128,7 +128,8 @@ J23.9 GND ---------------------> GND ---------- MMU P5.6 GND   (only with a sepa
 
 - MMU3 with the PD board makes its own 5 V; never feed 5 V or 24 V into J23.
 - **The MMU3 cables have no 5 V wire** (8 wires, both the MK3S+ and the MK4 one), pin 5 of the xBuddy connector ends in nothing. The 5 V side of a level shifter takes 2 mA for
-  two 4k7 pull-ups: 24 V - 4k7 - LED - 5.1 V Zener is enough, no converter. Only an older MMU without the PD board wants 5 V (about 0.1 A) from outside.
+  two 4k7 pull-ups: 24 V - 4k7 - LED - 5.1 V Zener is enough, no converter. Only an older MMU without the PD board wants 5 V (about 0.15 A) from outside, better 5.6 V: its input
+  fuse and diode take 0.6 V.
 - Separate 24 V PSU recommended (no change to the MINI power path). Tapping the MINI 150 W PSU works too: +24 V by a Y cable at the faston J5 of the Buddy board (no fuse there,
   add 2 A slow), GND under one of its M3 screws.
 - Ground loop: only if both PSUs tie DC- to protective earth; harmless for 115200 Bd
@@ -137,4 +138,5 @@ J23.9 GND ---------------------> GND ---------- MMU P5.6 GND   (only with a sepa
   Pins, seen from the printer: 1 TX, 3 RX, 5 +5 V, 6 RESET, 7/9/11 GND, 10/12 +24 V; 2/4 RS485 and 8 AC fault are not used by the MMU3.
   Odd pins make one row, even pins the other, next to the wide gap of the socket; with the gap down pin 1 is top left. KiCad has no two-row CLIK-Mate,
   the footprint is in `hardware/adapter/MINI_MMU.pretty` of the MINI_MMU repository.
+- Wire colours of that 5-pin plug, from RESET to 5 V: MMU2S brown, empty, green, white, blue; MMU3 for the MK3S+ brown, black, white, blue, empty. Brown = RESET in both, white and blue move by a pin.
 - **MMU cable of the MK3 family**: a 5-pin 2.54 mm plug for the signals (same order as P1) and two separate power wires ending in M4 forks, a board needs two M4 screws for them.

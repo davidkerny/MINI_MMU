@@ -76,7 +76,9 @@ class Sheet:
         if lib not in self.libs:
             path = f'{LIB}/{lib}.kicad_sym'
             self.libs[lib] = {s[1]: s for s in children(parse(open(path, encoding='utf-8').read()), 'symbol')}
-        s = self.libs[lib][name]
+        s = self.libs[lib].get(name)
+        if s is None and lib == 'power':  # a voltage that KiCad does not have: +5V under another name
+            s = parse(dump(self.libs[lib]['+5V']).replace('+5V', name))
         ext = children(s, 'extends')
         if ext:
             base = self.libs[lib][ext[0][1]]

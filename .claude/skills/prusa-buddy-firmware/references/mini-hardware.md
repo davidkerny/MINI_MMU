@@ -102,8 +102,9 @@ Measured in Prusa's CAD (GitHub `Original-Prusa-MINI`), not on a real one.
 ## 5. MMU board MM-control rev 0.3 (MMU2S / MMU3 electronics)
 
 ATmega32U4 (U4), 3x TMC2130, 2x 74HC595. **No 5 V regulator on the board**: logic 5 V
-comes in on P1.1, or from the MMU3 **PD board** (buck 24 V -> 5 V add-on that fixed the
-voltage drop across the P1.1 polyfuse and diode).
+comes in on P1.1, or from the MMU3 **PD board** (buck 24 V -> 5.6 V add-on that fixed the
+voltage drop across the P1.1 polyfuse and diode, about 0.6 V). Feeding P1.1 yourself: aim at 5.6 V,
+not above 5.8 V, VCC_IO of the TMC2130 stands 5.5 V behind that diode.
 
 P1 signal (5 pins, 2.54 mm C-Grid 70543-0004):
 

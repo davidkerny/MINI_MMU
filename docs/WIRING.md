@@ -3,7 +3,7 @@
 **TL;DR**
 
 1. The MMU3 gets 24 V from its own **24 V 2 A** brick, or from the printer through a fused wire ([section 4](#4-24-v-from-the-printer)).
-2. **One cable leaves the Buddy board: J23** (reset, TX, RX, 3.3 V, GND). No 5 V, the MMU3 makes its own.
+2. **One cable leaves the Buddy board: J23** (reset, TX, RX, 3.3 V, GND). No 5 V, the adapter makes them from the 24 V.
 3. Between the printer (3.3 V) and the MMU (5 V) sits the adapter board, [Převaděč spojitosti](../hardware/README.md). Never wire them directly.
 4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
 5. Plug and unplug only with **both** supplies off.
@@ -53,7 +53,7 @@ Everything else about J23 is in the [I/O bible](BUDDY_IO_BIBLE.md#31-j23-free-ex
 ## 2. MMU3
 
 The MMU3 has a small **power board** plugged onto P1 and P2, the cable goes into its white connector. It makes 5 V from the 24 V, there is no 5 V wire in the cable.
-An older MMU takes the cable straight into P1 and P2 and wants 5 V too: [fit the option](../hardware/README.md#does-it-need-a-5-v-converter).
+An older MMU takes the cable straight into P1 and P2 and wants 5 V too. It gets 5.6 V from the pin `5V6`, the fuse and the diode on its input take 0.6 V.
 
 The signal connector P1 on the MMU board (5 pins, 2.54 mm) and what comes to it:
 
@@ -65,7 +65,15 @@ The signal connector P1 on the MMU board (5 pins, 2.54 mm) and what comes to it:
 | 4 | not connected on the MMU | 4 (GND) | - |
 | 5 | RESET, needs a 5 V edge | 5 | 6 |
 
-J3 are plain pins, a plug fits both ways: compare the names on the board, `5V OPT` is the square pad.
+**J3 are plain pins, a plug fits both ways: brown wire to `BRN`, white and blue to the other end.** There are two cables with white and blue one pin apart,
+that is why `WHT` and `BLU` stand between the pins:
+
+| J3 pin | 5 RESET | 4 GND | 3 MMU TX | 2 MMU RX | 1 5V6, square |
+|---|---|---|---|---|---|
+| cable of the MMU2S | brown | empty | green | white | blue |
+| cable of the MMU3 for the MK3S+ | brown | black | white | blue | empty |
+
+From the photos of Prusa, [MMU2S](https://help.prusa3d.com/guide/6-electronics-and-mmu2s-unit-assembly_44728) and [MMU3](https://help.prusa3d.com/guide/1-preparation_689443). A meter beats colours.
 
 The power connector P2 (4 pins):
 
@@ -91,16 +99,16 @@ The power connector P2 (4 pins):
 
    | Where | Right | Wrong means |
    |---|---|---|
-   | J4 `+24V` to `GND` | 23 to 24 V, D2 is red | 0 V: the brick has plus outside and the protection has just earned its keep. Or a short, the fuse is hot |
-   | J3 pins 2 and 5 to 4 | 4.7 to 5.3 V | do not connect anything, look at R7, D2 and D3 |
+   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `SWAPPED`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: a short, the fuse is hot |
+   | J3 pins 1, 2 and 5 to 4 | 5.4 to 5.9 V, `5V6` is green | do not connect anything, look at U1, R13 and R14 |
    | J1 pins 1, 3, 4 and 7 to 9 | under 0.5 V | there is a short between the two sides |
 
 5. Unplug the brick. Connect J23 of the printer, no MMU yet. Switch on the printer, then the brick, and measure:
 
    | Where | Right | Wrong means |
    |---|---|---|
-   | J3 pins 2 and 5 to 4 | still about 5 V | the cable to J23 is the other way round, or a level shifter does not work |
-   | J1 pin 7 to 9 | 3.2 to 3.4 V | do not go on |
+   | J3 pins 2 and 5 to 4 | still the same | the cable to J23 is the other way round, or a level shifter does not work |
+   | J1 pin 7 to 9 | 3.2 to 3.4 V, `3V3` is green | do not go on |
 
 6. Everything off. Connect the MMU with **one** of the two cables. First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on
    the printer.
@@ -139,10 +147,10 @@ For daily use the wires from the printer are nicer.
 **Ground loop?** Not a problem here. With a separate brick the two grounds meet in one place (J23), the current of the MMU motors returns to its own brick. With 24 V from the printer there
 are two ground wires between the same two boards a few centimetres long; at 115200 Bd the UART does not care.
 
-**And 5 V?** Not for an MMU3, its power board makes them, and the 2 mA for the level shifter the adapter makes from the 24 V. An older MMU without the power board takes about 0.1 A:
-fit the converter U1 on the adapter, or bring 5 V to J8 with a Y cable from J9 of the Buddy board (pin 1 = +5 V, 3 = GND).
+**And 5 V?** The adapter makes 5.6 V from the 24 V: 2 mA for its level shifter, the rest for an older MMU without the power board, that one takes about 0.15 A. The MMU3 does not touch them,
+its power board has a converter of its own.
 
-**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
+**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `SWAPPED`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
 saves the J23 cable. At the MMU connectors nothing helps. So measure first, plug in later.
 
 **What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the

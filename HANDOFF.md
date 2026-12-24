@@ -11,7 +11,7 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
-| Převaděč spojitosti, the adapter board | revision E routed, order files for JLCPCB ready ([hardware/](hardware/README.md)). **SH wants to check it before anything is ordered.** J23 is the only cable to the printer. Nobody has built or measured it |
+| Převaděč spojitosti, the adapter board | revision F routed, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. **SH wants to check it before anything is ordered.** J23 is the only cable to the printer. Nobody has built or measured it |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
