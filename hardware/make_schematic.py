@@ -2,8 +2,9 @@
 """Writes the schematic of Převaděč spojitosti, the adapter MINI <-> MMU3 (KiCad 7), and checks its netlist.
 
 usage: make_schematic.py [output directory]     (needs KiCad 7 with its symbol libraries)
+
+Edited the schematic by hand in KiCad? Never run this again, it would throw the changes away.
 """
-import csv
 import os
 import subprocess
 import sys
@@ -21,7 +22,7 @@ RADIAL = 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm'
 TESTPOINT = 'MINI_MMU:TestPoint_D1.2mm_Drill0.6mm'
 
 DATE = '2026-12-24'
-s = Sheet(NAME, 'Převaděč spojitosti: Buddy J23 to MMU3', 'F', DATE,
+s = Sheet(NAME, 'Převaděč spojitosti: Buddy J23 to MMU3', 'G', DATE,
           ('Level shifter, 24 V input and 5.6 V for an MMU on the Original Prusa MINI',
            'Untested on real hardware. Read hardware/README.md before powering anything up.',
            'https://github.com/davidkerny/MINI_MMU'))
@@ -389,7 +390,6 @@ def check(schematic, net_file):
 
 
 FITTED = {ref for ref, (_, _, fields, dnp) in s.parts.items() if 'LCSC' in fields and not dnp}
-ORDERS = {'all': FITTED, 'smd': {ref for ref in FITTED if ref[0] in 'RQDU' or ref == 'C3'}}  # what JLCPCB mounts
 
 
 def names(refs):
@@ -411,29 +411,10 @@ s.text(f'WHAT IS FITTED: {len(FITTED)} parts', (142.24, 167.8), 1.6, True)
 s.text('\n'.join([*textwrap.wrap(names(FITTED), 34), '', 'NOT FITTED:', *textwrap.wrap(names(OPTIONS), 34), '', 'ONLY COPPER:', *textwrap.wrap(names(COPPER), 34)]), (142.24, 171.45), 1.1)
 
 
-def bom(path, refs):
-    """Parts list the way JLCPCB wants it: one line for one part number"""
-    groups, values = {}, {}
-    for ref in refs:
-        value, footprint, fields, _ = s.parts[ref]
-        key = footprint.split(':')[1], fields['LCSC'], fields['MPN']
-        groups.setdefault(key, []).append(ref)
-        values.setdefault(key, set()).add(value)
-    with open(path, 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f)
-        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
-        for (footprint, lcsc, mpn), of in sorted(groups.items(), key=lambda g: min(g[1])):
-            value = values[footprint, lcsc, mpn]
-            w.writerow([value.pop() if len(value) == 1 else mpn, ','.join(sorted(of, key=lambda r: (r.rstrip('0123456789'), int(r.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))))), footprint, lcsc, mpn])
-
-
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'adapter')
-    os.makedirs(os.path.join(out, 'jlc'), exist_ok=True)
+    os.makedirs(out, exist_ok=True)
     sch = os.path.join(out, NAME + '.kicad_sch')
     s.save(sch)
     check(sch, os.path.join(out, NAME + '.net'))
-    for name, refs in ORDERS.items():
-        bom(os.path.join(out, 'jlc', f'bom_{name}.csv'), refs)
-    bom(os.path.join(out, 'jlc', 'bom_options.csv'), OPTIONS)
     subprocess.run(['kicad-cli', 'sch', 'export', 'pdf', '-o', os.path.join(out, NAME + '.pdf'), sch], check=True, stdout=subprocess.DEVNULL)

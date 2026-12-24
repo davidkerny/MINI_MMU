@@ -163,3 +163,8 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   The README sends the lost ones straight to the wiring guide. Tried with a small AI that knew nothing and a blurred picture of the board: it read the address and was in the guide after two clicks.
   It forgot the two power wires of the MK3S+ cable, so now the guide says plug by plug what goes where. The next AI got everything right.
 - **SH: the cable to J23 may come with all ten wires, SH picks 5 and 6 out by hand.** -> In the wiring guide. Ready-made cables from Molex (series 15136) were found only with 2 to 8 wires, not with ten.
+- **SH: drew the board again in person**, tracks, places of the parts and the texts, in KiCad 10. -> Revision G. The 24 V got wider copper, from the jack to the fuse it has half the resistance. The parts stay the same.
+  From now on the board file is the original: `make_pcb.py` is gone, `make_fab.py` only checks the board and makes the order files. The file as it came is one commit before the corrected one.
+- **CEO: what had to be corrected in revision G.** One via belonged to a light instead of the ground, one stood 0.175 mm from a signal (0.2 is the rule). Two forgotten ends of tracks. The copper was
+  filled before R17 moved, so R17 touched the ground. `BROWN`, `WHITE`, `BLUE` and `D1` were upside down. 14 vias made holes in the letters. The empty parts were not marked as empty. The project
+  file had the limits of KiCad instead of those of JLCPCB. The circuit is the same, pad by pad.

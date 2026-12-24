@@ -66,8 +66,8 @@ The signal connector P1 on the MMU board (5 pins, 2.54 mm) and what comes to it:
 | 4 | not connected on the MMU | 4 (GND) | - |
 | 5 | RESET, needs a 5 V edge | 5 | 6 |
 
-**J3 are plain pins, a plug fits both ways: brown wire to `BRN`, white and blue to the other end.** There are two cables with white and blue one pin apart,
-that is why `WHT` and `BLU` stand between the pins:
+**J3 are plain pins, a plug fits both ways: brown wire to `BROWN`, white and blue to the other end.** There are two cables with white and blue one pin apart,
+that is why `WHITE` and `BLUE` stand between the pins:
 
 | J3 pin | 5 RESET | 4 GND | 3 MMU TX | 2 MMU RX | 1 5V6, square |
 |---|---|---|---|---|---|
@@ -100,7 +100,7 @@ The power connector P2 (4 pins):
 
    | Where | Right | Wrong means |
    |---|---|---|
-   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `WRONG`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: a short, the fuse is hot |
+   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `WRONG!!!`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: a short, the fuse is hot |
    | J3 pins 1, 2 and 5 to 4 | 5.4 to 5.9 V, `5V6` is green | do not connect anything, look at U1, R13 and R14 |
    | J23 of the adapter, pins 1, 3, 4 and 7 to 9 | under 0.5 V | there is a short between the two sides |
 
@@ -116,7 +116,7 @@ The power connector P2 (4 pins):
    | Cable | Where |
    |---|---|
    | `MMU MK4 CABLE`, one plug | J5 |
-   | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BRN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
+   | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BROWN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
 
    First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on the printer.
 7. MMU firmware has to be **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
@@ -159,7 +159,7 @@ are two ground wires between the same two boards a few centimetres long; at 1152
 **And 5 V?** The adapter makes 5.6 V from the 24 V: 2 mA for its level shifter, the rest for an older MMU without the power board, that one takes about 0.15 A. The MMU3 does not touch them,
 its power board has a converter of its own.
 
-**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `WRONG`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
+**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `WRONG!!!`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
 saves the J23 cable. At the MMU connectors nothing helps. So measure first, plug in later.
 
 **What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the

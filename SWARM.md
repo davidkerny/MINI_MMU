@@ -33,6 +33,6 @@ back. No worker edits a file somebody else owns; no worker pushes.
 | Firmware | CEO | `MMU3.1` (alpha) released, `MMU3.2` in development |
 | Independent firmware review | Inspector | `MMU3.1` done, 10 findings fixed; `MMU3.2` done, 3 findings fixed |
 | Buddy I/O bible | Archivist | written, checked by the CEO |
-| Adapter board | CEO | revision F routed, waits for the look of SH. C, E and F reviewed by the Inspector (another model), finds fixed |
+| Adapter board | SH draws it in KiCad, CEO checks it and makes the order files | revision G ready, waits for the word of SH to order. C, E and F reviewed by the Inspector (another model); in G the circuit is the same |
 | Filament sensor at the gears | CEO | drawn, waits for somebody with a 3D printer |
 | Tests on a real printer | SH | wait for a printer with an MMU3 |

@@ -5,7 +5,7 @@ _Looking for the printed filament sensor? The part is in [extruder-sensor/](extr
 The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Four jobs: shift the signals,
 let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: revision F, routed, files for JLCPCB ready. Nobody has built or measured it yet.** 84 x 54 mm, 2 layers.
+**State: revision G, files for JLCPCB ready. Nobody has built or measured it yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
@@ -39,7 +39,7 @@ Everything marked `OPTION` on the board stays empty, and so does the row of ten 
 | J2 | 24 V 2 A adapter, 5.5/2.1 mm, plus in the middle |
 | J6 | or 24 V by two wires from the printer, under M4 screws, [with a fuse](../docs/WIRING.md#4-24-v-from-the-printer). **J2 or J6, never both** |
 | J5 | `MMU MK4 CABLE` |
-| J3 + J4 | `MMU MK3S CABLE`: signals + 24 V. [Brown wire to `BRN`](../docs/WIRING.md#2-mmu3). J4 are two holes for M4 screws, for the forks of the cable |
+| J3 + J4 | `MMU MK3S CABLE`: signals + 24 V. [Brown wire to `BROWN`](../docs/WIRING.md#2-mmu3). J4 are two holes for M4 screws, for the forks of the cable |
 
 Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../docs/WIRING.md). Pin names are on the board, the tables on its back.
 
@@ -51,7 +51,7 @@ Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../doc
 | `24V IN` | 24 V came to J2 or J6 |
 | `24V OUT` | they got through the fuse and the protection, the MMU has them |
 | `5V6` | the converter works |
-| `WRONG`, **red** | plus and minus of the input are swapped, unplug it |
+| `WRONG!!!`, **red** | plus and minus of the input are swapped, unplug it |
 
 ## Options, all empty
 
@@ -81,8 +81,9 @@ The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 | File | What |
 |---|---|
 | [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
-| `adapter/prevadec_spojitosti.kicad_pro` | the whole project, KiCad 7 or newer |
+| `adapter/prevadec_spojitosti.kicad_pro` | the whole project, **KiCad 10** or newer. The board is drawn by hand, this is the original |
 | `adapter/MINI_MMU.pretty` | own footprints: J23, J2, J5, F1 from the datasheets, J4 and J6 for M4 screws, the test holes |
 | `adapter/jlc/` | everything for the order |
 | [cable-j23.pdf](cable-j23.pdf) | drawing of the cable to J23 for whoever makes it |
-| `make_schematic.py`, `make_pcb.py` | generate all of it and check it: netlist against the expected one, the rules of JLCPCB. **Changed the board by hand in KiCad? Never run them again**, they would overwrite it |
+| `make_fab.py` | **run it after every change of the board**: checks the rules of JLCPCB and the board against the schematic, then makes `adapter/jlc/` |
+| `make_schematic.py` | drew the schematic and checks its netlist. Changed the schematic by hand in KiCad? Never run it again, it would overwrite it |
