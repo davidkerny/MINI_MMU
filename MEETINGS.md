@@ -174,3 +174,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: the text for an AI tried again**, because the texts on the back changed. A small AI with a blurred photo got every cable right. It stumbled over `J6` in the table of the MK4 cable: on the xBuddy it is
   the MMU connector, on this board the 24 V input. The guide explains it now, the text on the board waits for SH.
 - **SH: rewrite it.** -> The back says `XBUDDY J6 MK4/CORE` and `MMU CABLE   J5` now, still revision G2.
+- **SH: D1, D2 and C3 have to be solderable by hand, and `MINI MMU` belongs before the revision on the front.** -> Their pads sat in the copper areas all around, now they are joined by bridges like the other
+  parts. The ground pad of D2 is the biggest one, so its bridges are narrower (0.4 mm, gap 0.5 mm). Computed for a weak iron: 230 °C in 0.9 s, before not even in 8 s, an ordinary resistor needs 0.7 s.
+  In use D2 gets 1.5 K warmer. What still sits in the copper all around (legs of Q4, Q5, U1, J5, one hole of L1) warms up within a second.
