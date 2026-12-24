@@ -11,7 +11,7 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
-| Převaděč spojitosti, the adapter board | schematic rev A reviewed, FULL and LITE build, parts checked at LCSC and against datasheets, every part has its footprint, J5 is the same standing connector as on the xBuddy. Not routed |
+| Převaděč spojitosti, the adapter board | revision B routed, reviewed, order files for JLCPCB ready ([hardware/](hardware/README.md)). 5 V comes from the printer through J9. Nobody has built or measured it |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -21,8 +21,8 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 ## Next steps, in this order
 
 1. Print the sensor and try it on the extruder, it needs no MMU for that. Watch: whether the fixing screw really wedges the part, whether the finger follows the tension screw all the way, whether one and a half turns back is the middle.
-2. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
-3. Převaděč spojitosti: route it. SH may want to do it in person in KiCad, ask first.
+2. Order Převaděč spojitosti, solder it, measure it the way [docs/WIRING.md](docs/WIRING.md#3-step-by-step) says.
+3. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
 4. Only then more tuning items for the menu, 11 KB of flash wait for them (13 KB are free, 2 have to stay).
 
 ## Traps
@@ -30,6 +30,8 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 - `DEVELOPMENT_ITEMS_ENABLED` defaults to YES in CMake and costs 31 KB. Official builds do not have it.
 - "Snake" in the source is the calibration sequence, not a game.
 - J23 is one row of 10 pins, 2.0 mm. Pins 5 and 6 are the EEPROM of the printer, hands off.
+- `hardware/make_pcb.py` throws away everything done by hand in KiCad. Once SH touches the board there, the script is history.
+- JLCPCB has parts turned differently than KiCad and KiCad does not show it. The placement file is computed from the table `JLC_PADS` in `make_pcb.py`, a new part needs its line there.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
 - The memories of the simulated printer depend on the firmware: after a change of the settings run `scenarios.sh memories` again.
 - Simulator: always with `EXACT=1`, then several can run at once. Without it one at a time: on a busy computer it loses the USB stick

@@ -3,8 +3,8 @@ Comment,Designator,Footprint,LCSC Part #,MPN
 22u 10V,C2,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,C5672,Samsung CL31A226KPHNNNE
 B5819W,D4,D_SOD-123,C8598,CJ B5819W SL
 wires from the Buddy,J10,Terminal_WJ126V-5.0_1x02_P5.00mm,C8404,Kangnex WJ126V-5.0-02P-14-00A
-"the same, 2.54 mm",J11,PinHeader_1x10_P2.54mm_Vertical,,any 2.54 mm pin header
-load,J12,PinHeader_1x02_P2.54mm_Vertical,,any 2.54 mm pin header
+"the same, 2.54 mm",J11,PinHeader_1x10_P2.54mm_Vertical,C492409,XFCN PZ254V-11-10P
+load,J12,PinHeader_1x02_P2.54mm_Vertical,C492401,XFCN PZ254V-11-02P
 5 V I/O,J6,PinHeader_1x03_P2.54mm_Vertical,C49257,BOOMELE 2.54-1*3P
 BSS138,Q5,SOT-23,C7420339,R+O BSS138
 HL3400A,Q6,SOT-23,C7420348,R+O HL3400A

@@ -2,72 +2,82 @@
 
 _Looking for the printed filament sensor? The part is in [extruder-sensor/](extruder-sensor/), how to build it in [docs/FILAMENT_SENSOR.md](../docs/FILAMENT_SENSOR.md)._
 
-The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the UART,
-make 5 V from 24 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
+The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Three jobs: shift the signals,
+let 24 V through a fuse and a protection against a wrongly wired jack, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: schematic done, netlist checked by a script, reviewed once, PCB not routed, nothing built or measured.**
+**State: revision B, routed, files for JLCPCB ready. Nobody has built or measured it yet.** 72 x 54 mm, 2 layers.
 
-| File | What |
-|---|---|
-| [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
-| `adapter/prevadec_spojitosti.kicad_sch` | KiCad 7 or newer, open this one to route the board |
-| [bom_jlc.csv](adapter/bom_jlc.csv) | parts with LCSC numbers for the assembly at JLC |
-| `adapter/MINI_MMU.pretty` | the footprint of J5, KiCad has none |
-| `make_schematic.py` | generates the schematic, the PDF and the parts list and compares the netlist with the expected one |
+<img src="adapter/board.png" width="800" alt="Both sides of the board">
 
-**One board, two builds:**
+## Order it
 
-| | FULL | LITE, for experiments |
+| | You get | 5 boards, without shipping |
 |---|---|---|
-| Fit | everything except J7 | J1, J3, J4, J7, U1, U2, R1 to R7, R10, C6, C7 |
-| 24 V for the MMU | jack J2: own brick, or a Y cable from the printer | goes straight to the MMU, not through this board |
-| Ground of the MMU | in the MMU cable | **a wire from J4 pin 2 to the minus of the MMU supply.** Without it the UART does not work |
-| 5 V | made here by U3 | from J9 of the Buddy board to **J7** |
-| Price | a few euro more | a piece of perfboard would do |
+| **Cheapest** | bare boards and a soldering evening. Upload [gerbers.zip](adapter/jlc/gerbers.zip), buy [bom_all.csv](adapter/jlc/bom_all.csv) at LCSC | 2 $ + 11 $ for parts, they are sold by 5 to 100 pieces |
+| **Reasonable** | JLC mounts the 17 small parts: + [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv). Connectors and the fuse are yours, J5 too, its pads are big enough for an iron | 14 $ + 7 $ for the rest |
+| **Lazy as a pig** | JLC mounts everything: + `bom_all.csv`, [cpl_all.csv](adapter/jlc/cpl_all.csv) | 28 $ |
 
-Never connect J7 when U3 is fitted.
+1. The 2 $ for five boards exist only in the desktop app [JLCONE](https://jlcpcb.com/help/article/jlcone-desktop-app), not on the web any more. Prices from 2026-12-24, computed from the
+   [JLCPCB price list](https://jlcpcb.com/help/article/pcb-assembly-price), the quote decides.
+2. Leave the settings alone: FR-4, 2 layers, 1.6 mm, HASL, 1 oz. Assembly: Economic, top side.
+3. **Check the picture of the mounted parts before you pay.** The files were compared with the library of JLCPCB pad by pad, but nobody has ordered it yet.
+   The one that matters most is J5: its wide gap belongs to the edge of the board, where the text `WIDE GAP` is. **The wrong way round it sends 24 V to the signals.**
+4. Only the MK4 cable needs J5, the dearest part. With the MK3 cable leave it out, the lazy build then costs 21 $.
+5. Something sold out? The column `MPN` says what to replace. The jack J2 has to be a type for 30 V and 2 A, most of its lookalikes are for 12 V.
 
-Wiring and pinouts of the cables: [docs/WIRING.md](../docs/WIRING.md).
+## What goes where
+
+| Connector | What goes there |
+|---|---|
+| J1 | cable to **J23** of the Buddy board, 1:1, JST XH 2.5 mm |
+| J7 | three wires 1:1 from **J9** (`FILAMENT SENSOR`) of the Buddy board. **The board has no 5 V without it** |
+| J8 | the filament sensor that used to sit in J9 |
+| J2 | 24 V 2 A adapter, 5.5/2.1 mm, plus in the middle |
+| J5 | MMU with the MK4 cable |
+| J3 + J4 | MMU with the MK3 cable: signals + 24 V |
+
+Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../docs/WIRING.md). Pin names are on the board, the tables on its back.
+
+## Solder bridges
+
+| Bridge | As it comes | The other way |
+|---|---|---|
+| JP1 | 1-2: 5 V from the Buddy board | 2-3: 5 V from U1. Cut 1-2 first |
+| JP2 | 1-2: the MMU side works with 5 V | 2-3: 3.3 V, for other projects. Cut 1-2 first. **The MMU needs 5 V** |
+| JP3 | open | closed: GND of the sensor cable joined with GND of the board, a second ground path to the printer |
+
+## Empty places for later
+
+They cost nothing, parts are in [bom_options.csv](adapter/jlc/bom_options.csv).
+
+| Fit | You get |
+|---|---|
+| U1, C1, C2, JP1 to 2-3 | own 5 V, 0.5 A, independent of the printer |
+| J10 | 24 V by two wires from the printer instead of the jack, [with a fuse](../docs/WIRING.md#4-24-v-from-the-printer). **One 24 V source only, J2 or J10** |
+| J11 | all pins of J23 on a 2.54 mm header: Dupont cable instead of J1, or a breakout for another project |
+| J6, Q5, R12, R13 | 5 V input or output on PB5, or data for a few WS2812 LEDs |
+| J12, Q6, R14, R15, D4 | a switch for 24 V up to 0.5 A on PB5: fan, light, relay. The load goes between `+24V` and `OUT` |
+
+PB5 can do one of the last two, not both. The firmware drives neither of them yet. TP1 to TP4: RS485 -, RS485 +, AC fault of J5, 24 V behind the fuse.
+Ideas what to hang there: [I/O bible](../docs/BUDDY_IO_BIBLE.md).
 
 ## How it works
 
 | Block | Parts | Why like this |
 |---|---|---|
-| printer → MMU | U1 74AHCT125 at 5 V | 3.3 V is a valid high for AHCT inputs. The output drives RESET with a full 5 V edge, which the MMU needs, its reset input is AC-coupled |
-| MMU → printer | U2 74LVC1G17 at 3.3 V **from the printer** | input takes 5 V. With the printer off the chip is off as well and lets nothing through to the processor |
-| idle levels | R1, R2, R7 | the processor lets its pins float until the firmware runs, the pull-ups hold reset and TX high meanwhile. With the printer off both lines go low: the MMU restarts once and then waits |
-| input | J2, F1, D1, D2 | resettable fuse 2 A, reverse polarity, spikes from the motors |
-| 5 V | U3 XL1509-5.0, L1, D3, C3, C4 | good for 1 A and more, the MMU logic needs about 100 mA. Cheap as a rohlík |
-| LEDs | D4 red, D5 green | printer is on, MMU supply is on |
-| status light | U1 gate C, R11, J6 | 5 V data for WS2812 LEDs from PB5, up to 8 pieces. The hardware is ready, the **firmware does not drive it yet** |
+| signals | Q1 to Q3 BSS138, R1 to R6 | a transistor for a wire, the cheapest shifter there is. The printer or the MMU may be off, no current creeps into the dead one |
+| 24 V | F1, D1, Q4, R10, R11 | resettable fuse 1.35 A, spikes from the motors, and Q4: with plus and minus swapped in the jack it simply does not switch on |
+| 5 V | J7, JP1 | the Buddy board already has a converter, why pay for another one. The adapter takes less than 10 mA, an MMU without its own power board about 100 mA more |
+| LEDs | D2 red, D3 green | 24 V behind the fuse, 5 V |
 
-The printer pays only for the 3.3 V side: two pull-ups, one gate and a LED, about 2 mA of the 50 mA J23 can give.
+The printer pays for the 3.3 V side with 1 mA of the 50 mA J23 can give.
 
-## Before you send it to JLC
+## Files
 
-1. **J5 is the Molex CLIK-Mate 503154-1290**, standing, the same connector and pinout as J6 (MMU) of the xBuddy. No LCSC number found: buy it elsewhere (Farnell 1827507) and
-   solder it by hand, or leave it out and use the MK3 cable with J3 and J4.
-   - Its pads come from the footprint of its 30-pin sister 503154-3090 and fit a photo of the xBuddy within 0.1 mm. Print the board 1:1 on paper and put the connector on it
-     before you order.
-   - **It can be soldered the wrong way round and then 24 V goes to the signals.** The wide gap inside the socket belongs to the even pins, the silkscreen shows where.
-   - **Beep the whole cable before an MMU meets it**, there are 24 V in it.
-2. The pads and pin numbers of J2, J4, L1, F1, U2 and U3 were compared with the datasheets on 2026-12-23, they fit. J4 is a different brand than its footprint, the hole of 1.4 mm
-   and the pitch are the same.
-3. Every LCSC number in [bom_jlc.csv](adapter/bom_jlc.csv) was opened at LCSC on 2026-12-23: right part, right package, at least 600 pieces there. JLC has its own stock and stock changes
-   daily, the column `MPN` says what to replace. The file lists the FULL build, the column `LITE` says what stays in the LITE one.
-   Replacing C1, C3, C4? Take a low impedance type, they sit in a switching supply. The first choice was an ordinary one with half the ripple current.
-4. J3, J6 and J7 have no LCSC number, any 2.54 mm pin header will do.
-5. On the first board load the 5 V with 0.5 A and look at it with a scope. The capacitors are smaller than in the reference circuit of the XL1509,
-   which is made for 2 A.
-
-## Routing notes
-
-- 24 V and its GND: at least 2 mm wide, short, from J2 through F1 and D1 to J4 and J5.
-- C2 right at pins 1 and 5 of U3. Keep the loop U3 pin 2 - D3 - C1 small, that is where the noise lives.
-- L1 away from U2. The feedback track (U3 pin 3) goes to C4, not to the inductor pad.
-- Copper under U3 pins 5 to 8, it is the heatsink.
-- C6 next to U1 pin 14, C7 next to U2 pin 5.
-- Ground plane on the bottom without cuts. One ground, no split.
-- J5 stands: the plug ends about 11 mm above the board and then the cable has to bend, leave room for it.
-- Write pin 1 and the pin names of J1, J3 and J4 on the silkscreen. A swapped plug at 24 V is a one-time experience.
-- The name goes there too, háčky included: **Převaděč spojitosti**.
+| File | What |
+|---|---|
+| [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
+| `adapter/prevadec_spojitosti.kicad_pro` | the whole project, KiCad 7 or newer |
+| `adapter/MINI_MMU.pretty` | footprints drawn from the datasheets: J1, J2, J4, J5, F1 |
+| `adapter/jlc/` | everything for the order |
+| `make_schematic.py`, `make_pcb.py` | generate all of it and check it: netlist against the expected one, the rules of JLCPCB. **Changed the board by hand in KiCad? Never run them again**, they would overwrite it |

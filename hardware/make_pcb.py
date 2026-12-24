@@ -6,6 +6,7 @@ usage: make_pcb.py [output directory]     (after make_schematic.py, needs the Py
 The board can also be edited by hand in KiCad, but then do not run this script again, it would throw the changes away.
 """
 import csv
+import math
 import os
 import re
 import subprocess
@@ -29,12 +30,12 @@ F, B = pcbnew.F_Cu, pcbnew.B_Cu
 # Parts: x, y, angle of the footprint | x, y, angle of its name on the board, None = the name is in TEXTS or nowhere
 PLACE = {
     # top edge: the printer
-    'J1': ((12.5, 4.6, 0), None), 'J11': ((12.32, 16.4, 90), None), 'J7': ((41.2, 4.6, 90), None), 'J8': ((41.2, 16.4, 90), None),
-    'JP3': ((49.9, 16.4, 0), None), 'J10': ((57, 4.6, 180), (48.5, 4.6, 90)),
+    'J1': ((12.5, 4.6, 0), None), 'J11': ((12.32, 16.4, 90), None), 'J7': ((40.9, 4.6, 90), None), 'J8': ((40.9, 16.4, 90), None),
+    'JP3': ((49.7, 16.4, 0), None), 'J10': ((57, 4.6, 180), (48.5, 4.6, 90)),
     # right edge: the 24 V adapter, then the fuse and the protection
-    'J2': ((58.5, 21, 180), None), 'F1': ((53.5, 18, 270), None), 'TP4': ((51.4, 27, 0), (54, 26.5, 0)), 'D1': ((57.5, 28.4, 270), (60, 28.6, 90)),
-    'Q4': ((53.5, 30.2, 90), (56.2, 32.8, 0)), 'R10': ((53.5, 33.2, 180), (53.5, 35, 0)), 'R11': ((49.6, 33.2, 180), (49.6, 35, 0)),
-    'R7': ((57.4, 35.4, 270), (58.95, 35.4, 90)), 'D2': ((57.4, 39.2, 90), (55.4, 39.2, 90)),
+    'J2': ((58.5, 21, 180), None), 'F1': ((53.5, 18, 270), None), 'TP4': ((51.4, 27, 0), None), 'D1': ((57.5, 28.7, 270), (60, 28.8, 90)),
+    'Q4': ((53.5, 30.2, 90), (56.2, 32.8, 0)), 'R10': ((53.6, 33.6, 180), (53.6, 35.4, 0)), 'R11': ((49.6, 33.6, 180), (49.8, 35.4, 0)),
+    'R7': ((57.4, 35.4, 270), (58.95, 35.4, 90)), 'D2': ((57.4, 39.6, 90), (55.4, 39.6, 90)),
     # bottom edge: the MMU
     'J3': ((21.16, 49.5, 270), None), 'J5': ((33.5, 44, 0), None), 'J4': ((49, 49.6, 0), None),
     'TP1': ((15.2, 52.6, 0), None), 'TP2': ((25.4, 52.6, 0), None), 'TP3': ((36.6, 52.6, 0), None),
@@ -44,13 +45,13 @@ PLACE = {
     'R5': ((20.9, 30.3, 90), (22.5, 30.3, 90)),
     'R3': ((22.55, 20.9, 270), (24.2, 20.9, 90)), 'Q3': ((23.5, 25.84, 270), (25.3, 27.9, 0)), 'JP2': ((28.5, 26, 90), (28.5, 22.3, 0)),
     # 5 V
-    'JP1': ((36.6, 20.6, 270), (34.4, 21, 90)), 'U1': ((46.5, 24.5, 180), None), 'C2': ((36.6, 26, 270), (34.7, 26, 90)),
-    'C1': ((45.5, 35.5, 180), (48.9, 37.3, 0)), 'R8': ((35.9, 31, 0), (33, 31, 0)), 'D3': ((35.9, 33.4, 0), (33, 33.2, 0)),
+    'JP1': ((36.2, 20.9, 270), (34, 21, 90)), 'U1': ((46.5, 24.9, 180), None), 'C2': ((36.2, 26, 270), (34.3, 26, 90)),
+    'C1': ((46.1, 38, 180), (49.5, 39.8, 0)), 'R8': ((35.5, 31, 0), (32.4, 31, 0)), 'D3': ((35.5, 33.4, 0), (32.3, 33.2, 0)),
     # extras on PB5
     'J6': ((3.4, 22, 0), (3.4, 19.8, 0)), 'R12': ((7.55, 20.9, 270), (9.2, 20.9, 90)), 'Q5': ((8.5, 25.84, 270), (10.3, 27.3, 0)),
     'R13': ((8.5, 30.3, 90), (10.05, 30.3, 90)),
-    'J12': ((68.4, 33, 0), (70.8, 34.3, 90)), 'D4': ((65, 34.2, 270), (63, 34, 90)), 'Q6': ((63, 38.4, 0), (66, 39.6, 0)),
-    'R14': ((59.9, 39.2, 90), (59.6, 43.6, 0)), 'R15': ((63, 41.9, 0), (63, 43.6, 0)),
+    'J12': ((68.4, 33, 0), (70.8, 34.3, 90)), 'D4': ((65, 34.2, 270), (63, 34, 90)), 'Q6': ((63, 38.9, 0), (66, 40.1, 0)),
+    'R14': ((59.6, 39.7, 90), (59.6, 44, 0)), 'R15': ((63, 42.6, 0), (63, 44.3, 0)),
     'H1': ((4, 4, 0), None), 'H2': ((W - 4, 4, 0), None), 'H3': ((4, H - 4, 0), None), 'H4': ((W - 4, H - 4, 0), None),
 }
 # net, layer (F = top, B = bottom), width, points: pad or x,y; * = via. A slanted stretch goes straight first, then at 45 degrees.
@@ -67,8 +68,8 @@ ROUTES = '''
 /PB5 B .3 J1.2 J11.2
 /PB5 B .3 14.86,10.4 8.4,10.4 7.55,11.25 7.55,23.33*
 /PB5 F .3 R12.2 Q5.2
-/PB5 B .3 14.86,10.4 65.9,10.4 67.5,12 67.5,27.2 59.9,34.8 59.9,41.9*
-/PB5 F .3 59.9,41.9 R14.1
+/PB5 B .3 14.86,10.4 65.9,10.4 67.5,12 67.5,27.2 59.6,35.1 59.6,42.3*
+/PB5 F .3 59.6,42.3 R14.1
 /+3V3 F .5 J1.7 J11.7 J11.8 J1.8
 /+3V3 B .5 J11.7 27.56,19.9*
 /+3V3 F .5 27.56,19.9 R12.1
@@ -93,12 +94,12 @@ Q2.3 F .3 Q2.3 R6.1 R5.2
 J5.2 F .3 J5.2 24.9,48.7 22.4,51.2 16.6,51.2 TP1.1
 J5.4 F .3 J5.4 31.25,50.8 29.45,52.6 TP2.1
 J5.8 F .3 J5.8 34.25,50.9 35.95,52.6 TP3.1
-/+5V_BUDDY F .8 J7.1 J8.1 38.3,19.3 JP1.1
+/+5V_BUDDY F .8 J7.1 J8.1 37.6,19.7 JP1.1
 /+5V_OWN F .8 U1.3 C2.1 JP1.3
-+5V F .6 JP1.2 33.35,20.6 32.75,21.2 32.75,34.4* J5.5
++5V F .6 JP1.2 33.35,20.9 32.75,21.5 32.75,34.4* J5.5
 +5V F .6 32.75,27.3 JP2.1
 +5V F .6 32.75,31 R8.1
-+5V F .6 33.35,20.6 30.75,18 4.4,18 3.4,19 J6.1
++5V F .6 33.35,20.9 30.45,18 4.4,18 3.4,19 J6.1
 +5V B .6 32.75,34.4 21.16,45.99 J3.1
 R8.2 F .3 R8.2 D3.2
 /IO_5V F .3 R13.2 Q5.3 5.638,26.778 J6.2
@@ -107,8 +108,8 @@ R8.2 F .3 R8.2 D3.2
 Q4.1 F .3 Q4.1 R10.2 R11.1
 +24V F 1 U1.1 C1.1
 R7.2 F .3 R7.2 D2.2
-Q6.1 F .3 Q6.1 59.9,37.45 R14.2
-Q6.1 F .3 59.9,37.45 60.5,37.45 60.95,37.9 60.95,40.85 R15.1
+Q6.1 F .3 Q6.1 59.6,37.95 R14.2
+Q6.1 F .3 59.6,37.95 60.4,37.95 60.9,38.45 60.9,41.4 R15.1
 /OUT F 1 Q6.3 D4.2
 /OUT F 1 D4.2 J12.2
 '''
@@ -116,9 +117,9 @@ Q6.1 F .3 59.9,37.45 60.5,37.45 60.95,37.9 60.95,40.85 R15.1
 AREAS = '''
 /24V_IN 54.2,2 59.8,2 59.8,13 58.4,14.4 58.4,17.8 61,17.8 61,24.4 55.8,24.4 55.8,20.8 54.6,19.6 52,19.6 52,15.8 54.2,13.6
 F1.2 51.9,21.4 55.2,21.4 55.2,25.2 59.2,25.2 59.2,28 55.4,28 54.7,28.7 54.7,30.1 52.3,30.1 52.3,28.4 50.1,28.4 50.1,25.6 51.9,25.6
-+24V 53.75,30.4 56.4,30.4 56.8,30.8 70.6,30.8 70.6,34.2 63.7,34.2 63.2,33.7 58.9,33.7 58.9,35.2 54.4,35.2 51.8,37.8 51.8,53.4 46.2,53.4 46.2,51.3 34.9,51.3 34.9,46.4 44.2,46.4 44.2,34.1 53.75,34.1
++24V 53.75,30.4 56.4,30.4 56.8,30.8 70.6,30.8 70.6,34.2 63.7,34.2 63.2,33.7 58.9,33.7 58.9,35.2 54.4,35.2 51.8,37.8 51.8,53.4 46.2,53.4 46.2,51.3 34.9,51.3 34.9,46.4 44.2,46.4 44.2,34.5 53.75,34.5
 '''
-GND_VIAS = '51.2,14.8 36.6,28.9 34,34.7 48.4,31.7 58.9,29 58.9,30 65.4,41.9 65.4,38.4 57.4,41.6 34.25,42 35.75,42 37.25,42 39.8,40.4 24,41 50,8.5 50,12 47.4,20 25.4,29.8 6,14 69.5,14 66,46 6,42 21,52.9 45.2,52.4'
+GND_VIAS = '51.2,14.8 36.2,28.9 34,34.7 48.4,31.7 58.9,29 58.9,30 65.4,42.6 65.8,38.9 57.4,41.8 34.25,42 35.75,42 37.25,42 39.8,40.4 24,41 50,8.5 50,12 47.4,20 25.4,29.8 6,14 69.5,14 66,46 6,42 21,52.9 45.2,52.4'
 FULL_PADS = 'Q4.2 Q4.3 D1.1 D1.2'  # the pulse and the whole current go through them: no thermal relief
 
 # Texts on the board: side, x, y, angle, size, side of the text where x,y is (l, c, r), text
@@ -135,28 +136,33 @@ F 30.05 14.7 90 1 l 3V3
 F 32.57 14.7 90 1 l GND
 F 35.09 14.7 90 1 l GND
 F 11 18.6 0 1 l J11  SAME PINS
-F 43.74 7.2 0 1 c J7 BUDDY J9
-F 41.2 10.3 90 1 c +5V
-F 43.74 10.3 90 1 c SIG
-F 46.28 10.3 90 1 c GND
-F 43.1 13.6 0 1 c J8 SENSOR
+F 43.44 7.2 0 1 c J7 BUDDY J9
+F 40.9 10.3 90 1 c +5V
+F 43.44 10.3 90 1 c SIG
+F 45.98 10.3 90 1 c GND
+F 42.8 13.6 0 1 c J8 SENSOR
 F 51.9 13.6 0 1 c JP3 GND
-F 57 9.8 0 1 c +24V
-F 52 9.8 0 1 c GND
-F 54.5 11.6 0 1 c 2A FUSE
-F 66 9 0 1.2 c J2 24V
-F 66 11 0 1 c PLUS IN
-F 66 12.6 0 1 c THE MIDDLE
+F 57 9.7 0 1 c +24V
+F 52 9.7 0 1 c GND
+F 54.5 11.02 0 1 c 2A FUSE AT
+F 54.5 12.32 0 1 c THE PRINTER
+F 66 8.4 0 1.2 c J2 24V
+F 66 10 0 1 c PLUS IN
+F 66 11.3 0 1 c THE MIDDLE
+F 66 12.75 0 1 c J2 OR J10,
+F 66 14.15 0 1 c NEVER BOTH
 F 50.9 21 90 1 c F1 1.35A
-F 38 19 0 1 l BUDDY
-F 38 20.3 0 1 l 5V
-F 38 21.6 0 1 l U1
-F 43.9 29 0 1 c U1 7805
+F 37.8 19.3 0 1 l BUDDY
+F 37.8 20.6 0 1 l 5V
+F 37.8 21.9 0 1 l U1
+F 43.9 29.4 0 1 c U1 7805
+F 52.8 26.2 0 1 l TP4
+F 52.8 27.5 0 1 l 24V
 F 30.2 24.7 0 1 l 3V3
 F 30.2 26 0 1 l IO
 F 30.2 27.3 0 1 l 5V
-F 39.1 33.4 0 1 c 5V
-F 56.4 42.2 0 1 c 24V
+F 38.8 33.4 0 1 c 5V
+F 56.4 42.6 0 1 c 24V
 F 4.7 21.6 0 1 l 5V
 F 4.7 24.54 0 1 l IO
 F 4.7 28 0 1 l GND
@@ -176,7 +182,8 @@ F 32.75 37.6 90 1 l 5V
 F 34.25 37.6 90 1 l GND
 F 35.75 37.6 90 1 l GND
 F 37.25 37.6 90 1 l GND
-F 42.6 45.2 90 1 c J5 MK4 CABLE
+F 42.2 46.4 90 1 c J5 MK4 CABLE
+F 32.75 50.9 0 1 c RST
 F 36.5 50.9 0 1 c 24V
 F 16.4 52.6 0 1 l TP1 485-
 F 26.6 52.6 0 1 l TP2 485+
@@ -208,8 +215,34 @@ B 66 28.6 0 1 l U1 C1 C2: OWN 5V
 B 66 30.2 0 1 l J6 Q5 R12 R13:
 B 66 31.8 0 1 l 5V IO ON PB5
 B 66 33.4 0 1 l J12 Q6 R14 R15 D4:
-B 66 35 0 1 l 1A SWITCH ON PB5
+B 66 35 0 1 l 0.5A SWITCH ON PB5
 B 66 36.6 0 1 l FIT ONE OF THE TWO
+'''
+
+# Parts in the library of JLCPCB, 2026-12-24: LCSC number, then name and place of every pad in mm from the middle of the part, y up. Pad 1 of a diode is
+# the cathode, as in KiCad. Many parts lie there differently than in KiCad and KiCad does not show it, so the placement file is computed from this.
+JLC_PADS = '''
+C2297  1 -1.05,0  2 1.05,0
+C5672  1 -1.59,0  2 1.59,0
+C8404  1 0,2.5  2 0,-2.5
+C8598  1 -1.7,0  2 1.7,0
+C8885  1 -11.25,0  2 -8.75,0  3 -6.25,0  4 -3.75,0  5 -1.25,0  6 1.25,0  7 3.75,0  8 6.25,0  9 8.75,0  10 11.25,0
+C17414  1 -1,0  2 1,0
+C17513  1 -1,0  2 1,0
+C17633  1 -1,0  2 1,0
+C17673  1 -1,0  2 1,0
+C49257  1 -2.54,0  2 0,0  3 2.54,0
+C84256  1 -1.1,0  2 1.1,0
+C369101  1 -2.54,0  2 2.54,0
+C492404  1 -5.08,0  2 -2.54,0  3 0,0  4 2.54,0  5 5.08,0
+C563952  1 3.75,-4.7  2 3.75,4.7  3 2.25,-4.7  4 2.25,4.7  5 0.75,-4.7  6 0.75,4.7  7 -0.75,-4.7  8 -0.75,4.7  9 -2.25,-4.7  10 -2.25,4.7  11 -3.75,-4.7  12 -3.75,4.7  13 -6.28,1.1  14 6.28,1.1
+C2760864  1 -1.25,0  2 1.25,0
+C3010533  1 -2.35,3.15  2 -2.35,-3.15  3 2.35,0.1
+C7420339  1 1,-0.95  2 1,0.95  3 -1,0
+C7420348  1 1,-0.95  2 1,0.95  3 -1,0
+C7420349  1 1,-0.95  2 1,0.95  3 -1,0
+C19077516  1 -1.7,0  2 1.7,0
+C19188491  1 2.54,0  2 0,0  3 -2.54,0
 '''
 
 
@@ -254,6 +287,8 @@ class Board:
         fp.SetReference(ref)
         fp.SetValue(value)
         fp.SetPath(pcbnew.KIID_PATH('/' + self.path[ref]))
+        for field in fields.items():
+            fp.SetProperty(*field)
         self.b.Add(fp)
         fp.SetPosition(at(*place[:2]))
         fp.SetOrientationDegrees(place[2])
@@ -269,6 +304,8 @@ class Board:
             net = self.of_pad.get((ref, p.GetNumber()))
             if net:
                 p.SetNet(net)
+            if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                p.SetLocalClearance(mm(1.95))  # no copper under the head of the screw
             self.pads.setdefault(f'{ref}.{p.GetNumber()}', []).append(p)
 
     def outline(self):
@@ -351,6 +388,26 @@ class Board:
             self.b.Add(t)
 
 
+def steady(pcb):
+    """The same input gives the same file, good for git: KiCad orders the items by their random numbers"""
+    stamp = re.compile(r'\(tstamp [0-9a-f-]+\)')
+
+    def ordered(text, indent, kinds):
+        items = [item.rstrip() for item in re.split(rf'\n(?={indent}\()', text)]
+        for kind in kinds:
+            which = [n for n, item in enumerate(items) if re.match(rf'{indent}\(({kind})', item)]
+            for n, item in zip(which, sorted((items[n] for n in which), key=lambda item: stamp.sub('', item))):
+                items[n] = item
+        return '\n'.join(items)
+
+    text = open(pcb, encoding='utf-8').read().rstrip()[:-1].rstrip()  # without the last bracket
+    text = re.sub(r'(?ms)^  \(footprint .*?^  \)$', lambda m: ordered(m[0], '    ', ['fp_text user']), text)
+    text = ordered(text, '  ', ['footprint', 'gr_', 'segment|via|arc', 'zone'])
+    count = iter(range(10 ** 6))
+    text = stamp.sub(lambda m: f'(tstamp {uuid.uuid5(NAMESPACE, f"{sch.NAME}.pcb{next(count)}")})', text)
+    open(pcb, 'w', encoding='utf-8').write(text + '\n)\n')
+
+
 def gerbers(pcb, path):
     """Settings from the JLCPCB guide for KiCad: Protel names, no silkscreen on the pads, covered vias, slots as alternate drill"""
     with tempfile.TemporaryDirectory() as d:
@@ -366,20 +423,35 @@ def gerbers(pcb, path):
                 z.writestr(zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED)
 
 
+def lay(part, ours, angle):
+    """Turns a part by the angle and moves it over the pads of the same names. Gives the worst distance of two pads, the angle and the middle"""
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    turned = [(name, x * c - y * s, x * s + y * c) for name, x, y in part]
+    names = {p[0] for p in ours}
+    pairs = [(a, b) for a in turned for b in ours if a[0] == b[0]]
+    x, y = (sum(b[i] - a[i] for a, b in pairs) / len(pairs) for i in (1, 2))
+    worst = max(min(math.hypot(a[1] + x - b[1], a[2] + y - b[2]) for b in ours if b[0] == a[0] or a[0] not in names) for a in turned)
+    return worst, angle, x, y
+
+
 def positions(board, path, wanted):
-    """Turned the way the JLCPCB library has the parts, see transformations.csv of github.com/bennymeg/Fabrication-Toolkit"""
+    """The middle and the angle of every part the way JLCPCB wants them"""
+    library = {}
+    for line in JLC_PADS.strip().splitlines():
+        number, *pads = line.split()
+        library[number] = [(name, *map(float, place.split(','))) for name, place in zip(pads[::2], pads[1::2])]
     with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Rotation', 'Layer'])
         for fp in sorted(board.GetFootprints(), key=lambda fp: fp.GetReference()):
-            if wanted(fp.GetReference()):
-                x, y = fp.GetPosition()
-                if fp.GetAttributes() & pcbnew.FP_THROUGH_HOLE:
-                    boxes = [p.GetBoundingBox() for p in fp.Pads()]
-                    x = (min(b.GetLeft() for b in boxes) + max(b.GetRight() for b in boxes)) / 2
-                    y = (min(b.GetTop() for b in boxes) + max(b.GetBottom() for b in boxes)) / 2
-                turn = 180 if fp.GetFPID().GetUniStringLibItemName().startswith('SOT-23') else 0
-                w.writerow([fp.GetReference(), f'{pcbnew.ToMM(int(x)):.3f}', f'{-pcbnew.ToMM(int(y)):.3f}', f'{(fp.GetOrientationDegrees() + turn) % 360:g}', 'Top'])
+            ref = fp.GetReference()
+            if wanted(ref):
+                number = sch.s.parts[ref][2]['LCSC']
+                ours = [(p.GetNumber(), pcbnew.ToMM(p.GetPosition().x), -pcbnew.ToMM(p.GetPosition().y)) for p in fp.Pads()]
+                worst, angle, x, y = min(lay(library[number], ours, angle) for angle in (0, 90, 180, 270))
+                if worst > 0.4:
+                    sys.exit(f'{ref}: the pads of {number} are {worst:.2f} mm from ours')
+                w.writerow([ref, f'{x:.3f}', f'{y:.3f}', angle, 'Top'])
 
 
 def main():
@@ -395,13 +467,11 @@ def main():
     board.texts()
     pcb = os.path.join(OUT, sch.NAME + '.kicad_pcb')
     pcbnew.SaveBoard(pcb, board.b)
-    filled = pcbnew.LoadBoard(pcb)  # the filler crashes on a board that has never been loaded
+    steady(pcb)  # the filler rounds differently in a different order
+    filled = pcbnew.LoadBoard(pcb)  # and crashes on a board that has never been loaded
     pcbnew.ZONE_FILLER(filled).Fill(filled.Zones())
     pcbnew.SaveBoard(pcb, filled)
-    # the same input gives the same file, good for git
-    count = iter(range(10 ** 6))
-    text = re.sub(r'\(tstamp [0-9a-f-]+\)', lambda m: f'(tstamp {uuid.uuid5(NAMESPACE, f"{sch.NAME}.pcb{next(count)}")})', open(pcb, encoding='utf-8').read())
-    open(pcb, 'w', encoding='utf-8').write(text)
+    steady(pcb)
     done = pcbnew.LoadBoard(pcb)
     with tempfile.TemporaryDirectory() as d:
         pcbnew.WriteDRCReport(done, os.path.join(d, 'drc.txt'), pcbnew.EDA_UNITS_MILLIMETRES, True)

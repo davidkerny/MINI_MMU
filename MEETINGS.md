@@ -110,3 +110,15 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 
 - **SH: J5 is the standing connector, as on the xBuddy, and the board is called Převaděč spojitosti.** -> 503154-1290 instead of the lying 503148-1290, the pin order stays, files renamed
   to `prevadec_spojitosti.*`. The pads come from the 30-pin sister of the same series. Laid over Prusa's photo of the xBuddy they fit within 0.1 mm, pin 1 included.
+- **SH: route the board, as cheap as possible**, from parts JLCPCB has, connectors where the cables want them, 5 V from the Buddy board instead of an own converter. -> Revision B. Three
+  transistors instead of two chips, no converter, only parts without the extra fee of JLCPCB except J5. Five boards: 2 $ bare, 28 $ with everything mounted.
+- **CEO: 5 V through the connector of the filament sensor (J9).** JP1 on the Buddy board is the same rail, but soldering on the printer is not for everybody. The sensor plugs into the adapter.
+- **SH: a P-FET against swapped plus and minus, the 5 V pin of the MMU connector wired like on the xBuddy, 24 V from a jack or by wires from the Buddy board.** -> Q4; J5 pin 5, the only 5 V pin
+  there; J2 or J10.
+- **SH: versatile for later: solder bridges, test points, every pin with its name.** -> JP1 to JP3, TP1 to TP4, J11 with all pins of J23, and on PB5 either a 5 V input and output (J6) or a 24 V
+  switch (J12). The places are empty and cost nothing.
+- **SH: find professional skills for PCB design and use them, then let another model review the board.** -> two of them in `.claude/skills/`. The review: order after fixes. The worst find: JLCPCB would
+  have mounted J5 the wrong way round, 24 V into the signals, and five more connectors turned. Now the placement file is computed from the pads of their library. The other finds are fixed too: more
+  warnings on the board, no copper under the screws, 0.5 A for the switch instead of 1 A. Swapped wires at J10 cannot be caught on the board, the ground is common, that is what the fuse
+  at the printer is for.
+- **CEO: plain pin headers stay on J3, J7 and J8**, against the advice of the review. A keyed one fits only one kind of plug and nobody has the cables on the table yet. The names are on the board.

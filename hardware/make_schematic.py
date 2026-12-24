@@ -49,7 +49,8 @@ PARTS = {
     'C5672': 'Samsung CL31A226KPHNNNE',
     'C7420348': 'R+O HL3400A',
     'C8598': 'CJ B5819W SL',
-    '': 'any 2.54 mm pin header',
+    'C492409': 'XFCN PZ254V-11-10P',
+    'C492401': 'XFCN PZ254V-11-02P',
 }
 
 
@@ -64,7 +65,7 @@ def resistor(ref, value, x, y, horizontal=False, dnp=False):
             justify='center' if horizontal else 'left')
 
 
-def header(ref, pins, value, x, y, lcsc='', **options):
+def header(ref, pins, value, x, y, lcsc, **options):
     s.place(f'Connector_Generic:Conn_01x{pins:02}', ref, value, x, y, footprint=HEADER.format(pins), **part(lcsc),
             **{'ref_at': (2.54, -1.27), 'value_at': (2.54, 1.27), **options})
 
@@ -118,7 +119,7 @@ s.box(12.7, 15.24, 88.9, 113.03)
 s.text('1  PRINTER: Buddy board', (14, 16.6), 1.8, True)
 s.place('Connector_Generic:Conn_01x10', 'J1', 'BUDDY J23, cable 1:1', 40.64, 40.64, footprint='MINI_MMU:XH-10A_1x10_P2.50mm_Vertical',
         ref_at=(-1.27, -16.51), value_at=(-1.27, -14.224), **part('C8885'))
-header('J11', 10, 'the same, 2.54 mm', 78.74, 40.64, dnp=True, ref_at=(-12.7, -16.51), value_at=(-12.7, -14.224))
+header('J11', 10, 'the same, 2.54 mm', 78.74, 40.64, 'C492409', dnp=True, ref_at=(-12.7, -16.51), value_at=(-12.7, -14.224))
 for ref in ('J1', 'J11'):
     for pin, net in ((1, 'PE0'), (2, 'PB5'), (3, 'PB6_TX'), (4, 'PB7_RX'), (7, '+3V3')):
         stub(ref, pin, net, 7.62, True)
@@ -259,6 +260,7 @@ s.junction((81.28, gate[1]))
 s.wire(s.pin('R11', 2), (81.28, BOTTOM))
 s.power('GND', (81.28, BOTTOM))
 s.text('Plus and minus\nswapped: Q4\nstays closed', (62.23, 148.59), 1.1)
+s.text('2 A fuse at the printer end!\nWires swapped: only it helps', (14, 160.3), 1.1)
 s.wire(s.pin('Q4', 2), (138.43, RAIL))
 s.power('+24V', (96.52, RAIL))
 s.power('PWR_FLAG', (105.41, RAIL))
@@ -314,7 +316,7 @@ x, y = s.pin('J6', 1)
 s.wire((x, y), (x, y - 5.08))
 s.power('+5V', (x, y - 5.08))
 ground('J6', 3, 0, 1.27)
-s.text('switch for a load, 1 A', (100.33, 171.45), 1.1)
+s.text('switch for a load, 0.5 A', (100.33, 171.45), 1.1)
 resistor('R14', '1k', 106.68, 184.15, True, dnp=True)
 stub('R14', 1, 'PB5', 2.54, True)
 resistor('R15', '10k', 113.03, 187.96, dnp=True)
@@ -324,7 +326,7 @@ s.junction((113.03, 184.15))
 s.power('GND', s.pin('R15', 2))
 s.power('GND', s.pin('Q6', 2))
 s.place('Device:D_Schottky', 'D4', 'B5819W', 137.16, 175.26, 270, footprint='Diode_SMD:D_SOD-123', dnp=True, **part('C8598'), ref_at=(-2.54, -1.27), value_at=(-2.54, 1.27), justify='right')
-header('J12', 2, 'load', 157.48, 171.45, dnp=True)
+header('J12', 2, 'load', 157.48, 171.45, 'C492401', dnp=True)
 out = s.pin('D4', 2)
 s.wire(s.pin('Q6', 3), out, (147.32, out[1]), (147.32, 173.99), s.pin('J12', 2))
 s.junction(out)
