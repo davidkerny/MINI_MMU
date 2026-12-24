@@ -67,6 +67,7 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 18 | **PrusaLink** over Ethernet | page, login, status, upload, download, delete work |
 | 19 | **Prusa Connect** (our stand-in for the server) | the MINI reports an MMU3 with 5 slots; start, stop, pause, resume and `RETRY` on an MMU error work from there. A print with swapped slots is refused and it says why |
 | 20 | Memory after all that, MMU + Connect + PrusaLink | at least 2.4 KB of the stack of the print task and 17 KB of the heap never used, in all the runs above |
+| 21 | The [new icons](img/tile_icons.png): home screen with the MMU on and off, print running, paused, stopped, finished, and a print from a computer over USB | all 14 show, the plain one and the chosen one |
 
 **Do the MMU and the extruder pull against each other?** Measured with the exact clock of the simulator (`EXACT=1`), over 40 toolchanges, sensor at 0 and 165 mm:
 

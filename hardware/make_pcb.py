@@ -129,12 +129,12 @@ U1.2 44.3,24.8 51.4,24.8 51.9,24.3 53.9,24.3 53.9,26.9 54.6,27.6 54.6,29.3 53.87
 # Vias between the two sides of the ground: along the edges, and where a part or a piece of copper needs one
 GND_VIAS = '''
 1.5,10 1.5,18.5 1.5,27 1.5,35.5 1.5,44 40.4,52.6 71.5,52.5 76,52.5 82.9,44.4 82.5,35.4 82.5,14 76.5,1.5 9.5,1.5
-34.65,40.9 34.65,42.5 34.65,44.1 21.6,33 24.4,39 24.5,45 17.18,37.8 7,27 7,18.5 24.3,10.5 60.5,44.5 51.56,17.5 66,10.2
+34.65,40.9 34.65,42.5 34.65,44.1 21.6,33.05 24.4,39 24.5,45 17.18,37.8 7,22.7 7,18.5 24.3,10.5 60.5,44.5 51.56,17.5 66,10.2
 51.2,21 51.2,22.2 56.8,22.9 56.8,21.6 51.2,30.2 54,31.1 55,31.1 51.7,35.2 53.6,35.2 55.3,35.2
 '''
 FULL_PADS = 'Q4.2 Q4.3 Q5.2 Q5.3 D1.1 D1.2 J4.1 J6.2 J5.10 J5.12 U1.1 U1.2 U1.5 U1.6 U1.7 U1.8 D2.1 D2.2 C3.1 C3.2 L1.1'  # the pulse and the whole current go through them: no thermal relief
-# Frames around the options: x0, y0, x1, y1
-FRAMES = ((38.3, 0.9, 49.85, 20.4),)
+# Frames around the options and around the text for an AI: side, x0, y0, x1, y1
+FRAMES = (('F', 38.3, 0.9, 49.85, 20.4), ('B', 3.2, 25.1, 32.9, 32.45))
 # The mark of the maker, a diode: polygons
 MARK = (((70.7, 47.05), (70.7, 48.45), (72, 47.75)), ((72, 47.05), (72, 48.45), (72.25, 48.45), (72.25, 47.05)), ((70.1, 47.68), (70.1, 47.82), (72.85, 47.82), (72.85, 47.68)))
 
@@ -198,7 +198,10 @@ F 76 45.7 0 1 c KATODA OLOMÓC
 F 73.2 47.75 0 1 l rev F
 B 82 32 0 1.8 l Převaděč spojitosti
 B 82 34.4 0 1.2 l KATODA OLOMÓC, rev F
-B 82 36.1 0 1 l github.com/davidkerny/MINI_MMU
+B 18.05 26.4 0 1.2 c SCAN WITH AI TO WIRE IT UP
+B 18.05 28.25 0 1 c How do I connect this board?
+B 18.05 29.8 0 1 c Read the manual first:
+B 18.05 31.3 0 1 c github.com/davidkerny/MINI_MMU
 B 46.5 18.8 0 1 l J23: PINS 5, 6
 B 46.5 20.4 0 1 l STAY EMPTY (EEPROM)
 B 43.4 36.3 0 1.2 l J5 MMU MK4 CABLE
@@ -393,9 +396,9 @@ class Board:
             sides, x, y, angle, size, align, text = line.split(maxsplit=6)
             for side in {'A': 'FB'}.get(sides, sides):
                 self.write(side, float(x), float(y), float(angle), float(size), align, text)
-        for x0, y0, x1, y1 in FRAMES:
+        for side, x0, y0, x1, y1 in FRAMES:
             s = pcbnew.PCB_SHAPE(self.b, pcbnew.SHAPE_T_RECT)
-            s.SetStart(at(x0, y0)), s.SetEnd(at(x1, y1)), s.SetLayer(pcbnew.F_SilkS), s.SetWidth(mm(0.15))
+            s.SetStart(at(x0, y0)), s.SetEnd(at(x1, y1)), s.SetLayer(pcbnew.F_SilkS if side == 'F' else pcbnew.B_SilkS), s.SetWidth(mm(0.15))
             self.b.Add(s)
         for corners in MARK:
             area = pcbnew.SHAPE_POLY_SET()

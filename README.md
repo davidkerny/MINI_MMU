@@ -24,7 +24,7 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 
 ## Try it
 
-1. Build the wiring: [docs/WIRING.md](docs/WIRING.md).
+1. Build the wiring: [docs/WIRING.md](docs/WIRING.md). Did the text on the back of the board send you or your AI here? This is the page you want.
 2. The firmware is unsigned, so the board needs its appendix broken off. **There is no way back and it is bad for the warranty.**
 3. Copy the `.bbf` from [firmware/release/](firmware/release/) to a USB stick, plug it in, restart the printer.
 4. `Settings > MMU Unit > On`, it asks where the filament sensor is. Then `Settings > Hardware > MMU` for the distances.

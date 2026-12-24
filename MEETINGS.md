@@ -159,3 +159,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: C1 stands in a stupid place, it can sit on the border of its two nets.** -> It does now, every leg in its own copper.
 - **SH: the texts.** -> `SWAPPED` is `WRONG`. Katoda Olomóc is right under the name. The labels of the two MMU cables stand at the edge of the board, J3 and J5 next to the connectors. No text at J7 and
   at the test holes, the table is on the back. Still revision F, nobody has ordered it.
+- **SH: a text on the bottom, so that somebody takes a photo with an AI and gets the wiring explained.** -> `SCAN WITH AI TO WIRE IT UP`, under it the question and the address of this repository.
+  The README sends the lost ones straight to the wiring guide.
+- **SH: the cable to J23 may come with all ten wires, SH picks 5 and 6 out by hand.** -> In the wiring guide. Ready-made cables from Molex (series 15136) were found only with 2 to 8 wires, not with ten.
