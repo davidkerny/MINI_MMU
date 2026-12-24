@@ -141,7 +141,7 @@ for ref in ('J23', 'J7'):
     s.wire((x, y), (x - 2.54, y), (x - 2.54, y + 1.27))
     s.junction((x - 2.54, y))
     s.power('GND', (x - 2.54, y + 1.27))
-s.text('J23 here is JST XH 2.5 mm, J23 of the Buddy board Molex MicroClasp 2.0 mm (plug 51382-1000).', (14, 62.23), 1.1)
+s.text('J23 here is a JST XH, 2.5 mm. J23 of the Buddy board is a Molex\nMicroClasp, 2.0 mm, its plug is 51382-1000.', (14, 63.5), 1.1)
 s.text('Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\n'
        'Pins 7 and 8 are one 3.3 V output, 50 mA at most. The adapter takes 2 mA.\n'
        'R83 on the Buddy board (between pins 3 and 4) must not be fitted.', (14, 106.68), 1.1)

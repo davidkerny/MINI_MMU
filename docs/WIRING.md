@@ -111,10 +111,18 @@ The power connector P2 (4 pins):
    | J3 pins 2 and 5 to 4 | still the same | the cable to J23 is the other way round, or a level shifter does not work |
    | J23 of the adapter, pin 7 to 9 | 3.2 to 3.4 V, `3V3` is green | do not go on |
 
-6. Everything off. Connect the MMU with **one** of the two cables. First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on
-   the printer.
+6. Everything off. Connect the MMU with **one** of the two cables:
+
+   | Cable | Where |
+   |---|---|
+   | `MMU MK4 CABLE`, one plug | J5 |
+   | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BRN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
+
+   First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on the printer.
 7. MMU firmware has to be **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
-8. On the printer: `Settings > MMU Unit > On`. It is off after the installation, the MINI is then a plain MINI.
+8. On the printer with [our firmware](../README.md#try-it): `Settings > MMU Unit > On`. It is off after the installation, the MINI is then a plain MINI. The original firmware does not know the MMU.
+
+Everything marked `OPTION` on the adapter stays empty, [what it is for](../hardware/README.md#options-all-empty). Pins 2, 4 and 8 of J5 are not used.
 
 ## 4. 24 V from the printer
 

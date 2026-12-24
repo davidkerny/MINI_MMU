@@ -4493,8 +4493,8 @@
         (size 1.8 1.8) bold)
       (justify left top))
     (uuid 7ada00ac-8edd-5f42-92db-402f87230798))
-  (text "J23 here is JST XH 2.5 mm, J23 of the Buddy board Molex MicroClasp 2.0 mm (plug 51382-1000)."
-    (at 14 62.23 0)
+  (text "J23 here is a JST XH, 2.5 mm. J23 of the Buddy board is a Molex\nMicroClasp, 2.0 mm, its plug is 51382-1000."
+    (at 14 63.5 0)
     (effects
       (font
         (size 1.1 1.1))

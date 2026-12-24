@@ -796,8 +796,8 @@ Two signals run through it and end on GND: **BOOT0** (inner layer 2, net tie NT3
 | intact | shorted to GND | shorted to GND | no DFU, no debugger, whatever you do with J1 |
 | broken | set by J1 through 4k7 | free | DFU and SWD work, Prusa's `README.md` requires this for custom firmware |
 
-Breaking it is irreversible. Prusa describes the procedure in the article linked from the firmware `README.md`; whether it
-affects your warranty is a question for Prusa, not for this file.
+Breaking it is irreversible. [How to do it](https://help.prusa3d.com/article/flashing-custom-firmware-mini-mini_14), written by Prusa: by itself it does not void the
+warranty, but they do not answer for any damage a printer without it does.
 
 In theory, firmware can also be loaded with the appendix intact, by introducing an electromagnetic pulse at the right moment.
 
