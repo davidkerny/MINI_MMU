@@ -162,7 +162,7 @@ for number, y, net, refs, mmu in (('Q1', 38.1, 'PE0', ('R1', 'R4'), 'MMU_RESET')
     else:
         s.wire(drain, (168.91, y))
     s.label(mmu, (168.91, y), 0)
-s.place('Jumper:SolderJumper_2_Bridged', 'JP2', 'cut it for 3.3 V', 157.48, 74.93, footprint=JUMPER2.replace('Open', 'Bridged'), ref_at=(0, -2.794), value_at=(0, 2.794), justify='center')
+s.place('Jumper:SolderJumper_2_Bridged', 'JP2', 'cut it for 3.3 V', 157.48, 74.93, footprint=JUMPER2.replace('Open', 'Bridged'), ref_at=(0, -2.794), value_at=(-3.81, 2.794), justify='center')
 x, y = s.pin('JP2', 1)
 s.wire((x, y), (x - 2.54, y), (x - 2.54, y - 1.27))
 s.power('+5V', (x - 2.54, y - 1.27))
