@@ -181,3 +181,14 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: should the track from L1 to R13 be as wide as the one to J5?** -> No need, it stays 0.3 mm. Only 1.2 mA flows there, the converter watches its output through it. The power goes from L1 to C2 (1.2 mm)
   and on to J5 (0.8 mm). Tried with 0.8 mm: all checks pass, nothing gets better.
 - **SH: the via at the ground pad of D2 is too close.** -> Its hole is 1.1 mm from the pad now, it was 0.4. The one at the 24 V pad of C3 was even closer, 0.2 mm, so it moved too, to 0.5.
+- **SH: are D8, D9 and the transistors the right way round, and did anybody simulate it?** -> The diodes and all the other parts are right, checked pin by pin against the datasheets. D9 lets 5V6 through to `5V`.
+  D8 blocks on purpose, it catches the kick of a fan; turned round it would be a short. Nobody had simulated anything, now there is `hardware/simulate_link.py`.
+- **SH: motors used to spit into the UART of the MMU, the board has to stand it.** -> Revision G3: R5 1k, R6 220R, new R18, R19 and C4 to C7, 50 cents for five boards. The weak spot was the reset: with a motor
+  wire tied along the whole cable the spike lasted 473 ns, and 400 ns reset the MMU. Now 35 ns, the original printer has 37. The RX of the printer is clean, before it was not: one wrong sample is enough
+  for its UART to stop listening for a while.
+- **CEO let another model judge the signal part from the bare netlist**, without telling it who thinks what. The transistors are right. It found one mistake of the CEO: with C5 straight at the connector
+  the TX of the MMU gave 78 mA at every edge, 40 are allowed. R19 stands between them now, 34 mA.
+- **SH: vias to the ground between the lines to Q1, Q2 and Q3 too.** -> Done. They and the ones SH put around RX and TX are the shield, nobody moves them.
+- **SH: Q1 to Q3 all point the same way, RX and TX need opposite ones.** -> CEO: they stay. The source belongs to the lower voltage whichever way the data go. The one who sends pulls his side to the ground and that
+  opens the transistor: the printer through the source, the MMU through the drain and the diode inside. Simulated turned round: Q3 lets 4.4 V into the printer instead of 3.3 V.
+- **SH: and a real level shifter chip?** -> Not better. 4 $ more for five boards, 5.5 V at most and our supply has 5.66 V. Simulated with the same noise it comes out the same as the transistors.

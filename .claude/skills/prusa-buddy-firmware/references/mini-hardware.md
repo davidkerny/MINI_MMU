@@ -116,6 +116,9 @@ P1 signal (5 pins, 2.54 mm C-Grid 70543-0004):
 | 4 | NC |
 | 5 | RESET, AC-coupled: ferrite L5 -> C4 100 nF -> /RESET (R15 10k pull-up, BAS16 clamp). A falling edge from ~5 V resets; a 3.3 V swing is not guaranteed to. |
 
+The inputs are naked, all filtering has to be done outside: RX low under 0.9 V, high over 1.9 V; /RESET somewhere between 1.0 and 4.25 V, 400 ns are enough, and a spike on the wire goes
+straight through C4. A motor wire tied along 0.8 m of the cable resets the MMU when the driver is only a 4k7 pull-up (SPICE).
+
 P1 has **no GND** - ground reaches the MMU only through P2 (and ICSP).
 P2 power (4 pins): 1, 2 = +24 V (PTC F2 750 mA), 3, 4 = GND.
 P5 ICSP 2x3: 1 MISO, 2 +5 V, 3 SCK, 4 MOSI, 5 /RESET (DC, not AC-coupled), 6 GND.
@@ -125,6 +128,10 @@ selector 530 mA, idler 530 mA (99 mA parked) -> roughly 1-3 W idle, 5-15 W movin
 
 ## 6. Practical constraints for add-ons on J23
 
+- BSS138 as a level shifter: gate to 3.3 V, source to the 3.3 V side, drain to the 5 V side, **the same for both directions**. Turned round it lets 4.4 V into the 3.3 V pin.
+  Against the noise of motors: pull-up 1k and 220 R in series to RX, 1 nF to GND at RX and TX, 100 R between the TX of the MMU and its capacitor (its pin gives
+  78 mA at every edge without it, 40 are allowed), 220 R in series and 100 nF to GND at RESET. In SPICE as good as the 5 V pins of the original Einsy,
+  a chip (SN74LVC1T45) is no better and must not get more than 5.5 V.
 - Level shifting 3.3 V <-> 5 V: BSS138 4-channel module (LV = J23.7, HV = 5 V, 2 mA is enough)
   plus 1 kOhm series resistors on the J23 side limit back-feeding to ~3 mA when one side
   is unpowered.

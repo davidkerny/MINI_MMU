@@ -45,6 +45,8 @@ Reset sequence (`src/mmu2/mmu2_power.cpp`, over-UART variant): activate ext rese
 
 - `src/mmu2/mmu2_serial.cpp` `check_recovery()` reads `USART6->CR3 & USART_CR3_DMAR`
   and `MMU_RX_GPIO_Port/MMU_RX_Pin` directly - generalize to the board's UART.
+- One noisy sample stops the reception: the ST HAL aborts the DMA at any NE, FE or ORE flag, `check_recovery()` opens it again after the line was quiet for 50 ms. The heartbeat and
+  `DropOutFilter` cover it, but a clean RX wire is worth more.
 - `src/mmu2/mmu2_power.cpp` includes `hw_configuration.hpp` (xBuddy only); the BUDDY
   board (MINI) has none.
 - `include/guiconfig/GuiDefaults.hpp`: `MMUNoticeTitleRect/TextRect` are `Rect16(0,0,0,0)`

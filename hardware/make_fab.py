@@ -36,8 +36,10 @@ PINS = {
 # the cathode, as in KiCad. Many parts lie there differently than in KiCad and KiCad does not show it, so the placement file is computed from this.
 JLC_PADS = '''
 C8885  1 -11.25,0  2 -8.75,0  3 -6.25,0  4 -3.75,0  5 -1.25,0  6 1.25,0  7 3.75,0  8 6.25,0  9 8.75,0  10 11.25,0
+C17408  1 -1,0  2 1,0
 C17414  1 -1,0  2 1,0
 C17513  1 -1,0  2 1,0
+C17557  1 -1,0  2 1,0
 C17633  1 -1,0  2 1,0
 C17673  1 -1,0  2 1,0
 C18359  1 -1,0  2 1,0
@@ -47,7 +49,9 @@ C74192  1 -1.91,-2.68  2 -0.64,-2.68  3 0.64,-2.68  4 1.91,-2.68  5 1.91,2.68  6
 C84256  1 -1.1,0  2 1.1,0
 C369101  1 -2.54,0  2 2.54,0
 C400315  1 -2.5,0  2 2.5,0
+C46653  1 -1,0  2 1,0
 C492404  1 -5.08,0  2 -2.54,0  3 0,0  4 2.54,0  5 5.08,0
+C49678  1 -1,0  2 1,0
 C563952  1 3.75,-4.7  2 3.75,4.7  3 2.25,-4.7  4 2.25,4.7  5 0.75,-4.7  6 0.75,4.7  7 -0.75,-4.7  8 -0.75,4.7  9 -2.25,-4.7  10 -2.25,4.7  11 -3.75,-4.7  12 -3.75,4.7  13 -6.28,1.1  14 6.28,1.1
 C3010533  1 -2.35,3.15  2 -2.35,-3.15  3 2.35,0.1
 C6718396  1 -1.25,0  2 1.25,0
@@ -212,7 +216,7 @@ def main():
     parts = read_parts(board)
     fitted = {ref: p for ref, p in parts.items() if p['fitted']}
     gerbers(os.path.join(jlc, 'gerbers.zip'))
-    for name, some in (('all', fitted), ('smd', {ref: p for ref, p in fitted.items() if ref[0] in 'RQDU' or ref == 'C3'})):
+    for name, some in (('all', fitted), ('smd', {ref: p for ref, p in fitted.items() if ref[0] in 'RQDU' or p['footprint'].startswith('C_0805')})):
         bom(os.path.join(jlc, f'bom_{name}.csv'), some)
         positions(os.path.join(jlc, f'cpl_{name}.csv'), some)
         print(f'{name}: {len(some)} parts')
