@@ -14,13 +14,14 @@ NAME = 'prevadec_spojitosti'
 R0805 = 'Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder'
 LED0805 = 'LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder'
 SOT23, HEADER = 'Package_TO_SOT_SMD:SOT-23', 'Connector_PinHeader_2.54mm:PinHeader_1x{:02}_P2.54mm_Vertical'
-TERMINAL = 'MINI_MMU:Terminal_WJ126V-5.0_1x02_P5.00mm'
+SCREWS = 'MINI_MMU:Terminal_2xM4_P14.0mm'
+RADIAL, SMA = 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm', 'Diode_SMD:D_SMA'
 JUMPER3 = 'Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm'
 JUMPER2 = 'Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm'
 TESTPOINT = 'TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm'
 
 DATE = '2026-12-24'
-s = Sheet(NAME, 'Převaděč spojitosti: Buddy J23 to MMU3', 'B', DATE,
+s = Sheet(NAME, 'Převaděč spojitosti: Buddy J23 to MMU3', 'C', DATE,
           ('Level shifter and 24 V input for the MMU3 on the Original Prusa MINI',
            'Untested on real hardware. Read hardware/README.md before powering anything up.',
            'https://github.com/davidkerny/MINI_MMU'))
@@ -41,14 +42,14 @@ PARTS = {
     'C3010533': 'HCTL HC-DC-005-2.0T',
     'C492404': 'XFCN PZ254V-11-05P',
     'C49257': 'BOOMELE 2.54-1*3P',
-    'C8404': 'Kangnex WJ126V-5.0-02P-14-00A',
     'C563952': 'Molex 503154-1290',
     # options
-    'C19188491': 'EVISUN K7805-500R3',
-    'C2760864': 'KNSCHA 47uF 50V 6.3x11 mm',
-    'C5672': 'Samsung CL31A226KPHNNNE',
+    'C61063': 'XLSEMI XL1509-5.0E1',
+    'C400315': 'Shun Xiang Nuo PK0810-101MB',
+    'C18199176': 'R+O SS16',
+    'C6718396': 'KNSCHA 152EC0416',
+    'C28323': 'Samsung CL21B105KBFNNNE',
     'C7420348': 'R+O HL3400A',
-    'C8598': 'CJ B5819W SL',
     'C492409': 'XFCN PZ254V-11-10P',
     'C492401': 'XFCN PZ254V-11-02P',
 }
@@ -216,93 +217,108 @@ s.power('GND', (x - 22.86, y))
 stub('J3', 5, 'MMU_RESET', 7.62, True)
 s.text('Dupont 1x5, the same order as on the MMU board (P1) and as the outer row of P3 on the Einsy:\n'
        '+5V, RX of the MMU, TX of the MMU, GND, RESET', (191.8, 83.82), 1.1)
-s.place('Connector:Screw_Terminal_01x02', 'J4', 'MMU 24 V, MK3 cable', 233.68, 96.52, footprint=TERMINAL, **part('C8404'), ref_at=(2.54, 0), value_at=(2.54, 2.54))
+s.place('Connector:Screw_Terminal_01x02', 'J4', 'MMU 24 V, MK3 cable', 233.68, 96.52, footprint=SCREWS, ref_at=(2.54, 0), value_at=(2.54, 2.54))
 x, y = s.pin('J4', 1)
 s.wire((x, y), (x - 7.62, y))
 s.power('+24V', (x - 7.62, y))
 ground('J4', 2, -7.62, 2.54)
-s.text('The two power wires of the MMU: red to pin 1, black to pin 2', (191.8, 109.22), 1.1)
+s.text('Two holes for M4 screws, the power wires of the MK3 cable have M4 forks', (191.8, 109.22), 1.1)
 
 # --- Power -------------------------------------------------------------------------------------------------------
 s.box(12.7, 115.57, 284.48, 163.83)
 s.text('4  24 V INPUT: jack 5.5/2.1 mm (plus in the middle) OR two wires from the Buddy board, never both', (14, 116.9), 1.8, True)
-RAIL, RAIL5, BOTTOM = 133.35, 128.27, 154.94
+RAIL, RAIL5, BOTTOM = 133.35, 128.27, 157.48
+
+
+def column(ref, first, last, x):
+    """A part standing between the rail and the ground"""
+    s.wire((x, RAIL), s.pin(ref, first))
+    s.wire(s.pin(ref, last), (x, BOTTOM))
+    s.power('GND', (x, BOTTOM))
+
+
 s.place('Connector:Barrel_Jack_Switch', 'J2', '24 V 2 A adapter', 25.4, RAIL + 2.54, footprint='MINI_MMU:BarrelJack_DC-005',
         **part('C3010533'), ref_at=(-5.08, -9.652), value_at=(-5.08, -7.366))
 s.wire(s.pin('J2', 3), (35.56, s.pin('J2', 3)[1]), (35.56, 140.97))
 s.wire(s.pin('J2', 2), (35.56, s.pin('J2', 2)[1]))
 s.junction((35.56, s.pin('J2', 2)[1]))
 s.power('GND', (35.56, 140.97))
-s.place('Connector:Screw_Terminal_01x02', 'J10', 'wires from the Buddy', 25.4, 152.4, 180, dnp=True, footprint=TERMINAL,
-        ref_at=(-10.16, -1.27), value_at=(-10.16, 5.08), justify='right', **part('C8404'))
+s.place('Connector:Screw_Terminal_01x02', 'J10', 'wires from the Buddy', 25.4, 152.4, 180, footprint=SCREWS, ref_at=(-10.16, -1.27), value_at=(-10.16, 5.08), justify='right')
 stub('J10', 1, '24V_IN', 2.54)
 x, y = s.pin('J10', 2)
 s.wire((x, y), (x + 15.24, y), (x + 15.24, y + 2.54))
 s.power('GND', (x + 15.24, y + 2.54))
+s.text('Two holes for M4 screws. 2 A fuse at the\nprinter end! Wires swapped: only it helps', (14, 160), 1.1)
 s.place('Device:Polyfuse', 'F1', '1.35A 30V', 48.26, RAIL, 90, footprint='MINI_MMU:PTC_Radial_9.2x3.0mm_P5.10mm', **part('C369101'),
         ref_at=(0, -3.302), value_at=(0, 3.302), justify='center')
 s.wire(s.pin('J2', 1), s.pin('F1', 1))
 s.label('24V_IN', (35.56, RAIL), 0)
 testpoint('TP4', 'behind the fuse', 58.42, RAIL)
-s.place('Device:D_TVS', 'D1', 'SMF26CA', 58.42, 143.51, 270, footprint='Diode_SMD:D_SOD-123F', **part('C19077516'), ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
-s.wire((58.42, RAIL), s.pin('D1', 1))
-s.wire(s.pin('D1', 2), (58.42, BOTTOM))
-s.power('GND', (58.42, BOTTOM))
-s.place('Transistor_FET:AO3401A', 'Q4', 'HL3401A', 76.2, RAIL + 2.54, 90, footprint=SOT23, **part('C7420349'), ref_at=(0, -7.62), value_at=(0, -5.334), justify='center')
+s.place('Device:D_TVS', 'D1', 'SMF26CA', 58.42, 143.51, 270, footprint='Diode_SMD:D_SOD-123F', **part('C19077516'), ref_at=(1.905, -1.27), value_at=(1.905, 1.27))
+column('D1', 1, 2, 58.42)
+for ref, y in (('Q4', RAIL + 2.54), ('Q7', RAIL + 17.78)):
+    s.place('Transistor_FET:AO3401A', ref, 'HL3401A', 80.01, y, 90, footprint=SOT23, **part('C7420349'), ref_at=(0, -7.62), value_at=(0, -5.334), justify='center')
+gate, low = s.pin('Q4', 1), s.pin('Q7', 1)
 s.wire(s.pin('F1', 2), s.pin('Q4', 3))
-s.junction((58.42, RAIL))
-gate = s.pin('Q4', 1)
-resistor('R10', '10k', 87.63, RAIL + 3.81)
-s.wire(gate, (87.63, gate[1]))
-resistor('R11', '33k', 81.28, gate[1] + 6.35)
-s.wire((81.28, gate[1]), s.pin('R11', 1))
-s.junction((81.28, gate[1]))
-s.wire(s.pin('R11', 2), (81.28, BOTTOM))
-s.power('GND', (81.28, BOTTOM))
-s.text('Plus and minus\nswapped: Q4\nstays closed', (62.23, 148.59), 1.1)
-s.text('2 A fuse at the printer end!\nWires swapped: only it helps', (14, 160.3), 1.1)
-s.wire(s.pin('Q4', 2), (138.43, RAIL))
-s.power('+24V', (96.52, RAIL))
-s.power('PWR_FLAG', (105.41, RAIL))
-resistor('R7', '10k', 114.3, RAIL + 3.81)
-led('D2', 'red', 114.3, RAIL + 11.43, 'C84256')
-s.wire(s.pin('D2', 1), (114.3, BOTTOM))
-s.power('GND', (114.3, BOTTOM))
-s.junction((87.63, RAIL), (96.52, RAIL), (105.41, RAIL), (114.3, RAIL))
-s.text('5 V: JP1 1-2 from the Buddy board (as it comes), 2-3 own converter U1 with C1 and C2 (not fitted)', (131, 120.396), 1.1, True)
-s.place('Device:C_Polarized', 'C1', '47u 50V', 138.43, 142.24, dnp=True, footprint='Capacitor_THT:CP_Radial_D6.3mm_P2.50mm', **part('C2760864'),
-        ref_at=(2.794, -1.27), value_at=(2.794, 1.27))
-s.wire((138.43, RAIL), s.pin('C1', 1))
-s.wire(s.pin('C1', 2), (138.43, BOTTOM))
-s.power('GND', (138.43, BOTTOM))
-s.place('Regulator_Switching:R-78E5.0-0.5', 'U1', 'K7805-500R3', 160.02, RAIL, dnp=True, footprint='Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT', **part('C19188491'),
-        ref_at=(-3.81, -6.35), value_at=(-3.81, -4.064))
-s.wire((138.43, RAIL), s.pin('U1', 1))
-s.junction((138.43, RAIL))
-s.wire(s.pin('U1', 2), (160.02, BOTTOM))
-s.power('GND', (160.02, BOTTOM))
-s.place('Device:C', 'C2', '22u 10V', 180.34, 142.24, dnp=True, footprint='Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder', **part('C5672'),
-        ref_at=(2.794, -1.27), value_at=(2.794, 1.27))
-s.wire((180.34, RAIL), s.pin('C2', 1))
-s.wire(s.pin('C2', 2), (180.34, BOTTOM))
-s.power('GND', (180.34, BOTTOM))
-s.place('Jumper:SolderJumper_3_Bridged12', 'JP1', '5 V source', 200.66, RAIL, 180, footprint=JUMPER3, ref_at=(0, 3.302), value_at=(0, 5.588), justify='center')
-s.wire(s.pin('U1', 3), s.pin('JP1', 3))
-s.label('+5V_OWN', (182.88, RAIL), 0)
-s.junction((180.34, RAIL))
+s.wire(s.pin('Q7', 3), (71.12, s.pin('Q7', 3)[1]), (71.12, RAIL))
+s.wire(s.pin('Q7', 2), (88.9, s.pin('Q7', 2)[1]), (88.9, RAIL))
+resistor('R10', '10k', 97.79, RAIL + 3.81)
+resistor('R11', '33k', 97.79, gate[1] + 6.35)
+s.wire(gate, (97.79, gate[1]), s.pin('R11', 1))
+s.wire(low, (92.71, low[1]), (92.71, gate[1]))
+s.wire(s.pin('R11', 2), (97.79, BOTTOM))
+s.power('GND', (97.79, BOTTOM))
+s.junction((58.42, RAIL), (71.12, RAIL), (88.9, RAIL), (92.71, gate[1]), (97.79, gate[1]))
+s.text('Plus and minus\nswapped: both\nstay closed', (61, 152.4), 1.1)
+s.wire(s.pin('Q4', 2), (157.48, RAIL))
+s.power('+24V', (105.41, RAIL))
+s.power('PWR_FLAG', (113.03, RAIL))
+resistor('R7', '10k', 120.65, RAIL + 3.81)
+led('D2', 'red', 120.65, RAIL + 11.43, 'C84256')
+s.wire(s.pin('D2', 1), (120.65, BOTTOM))
+s.power('GND', (120.65, BOTTOM))
+s.junction(*[(x, RAIL) for x in (97.79, 105.41, 113.03, 120.65, 130.81, 147.32)])
+s.text('5 V: JP1 1-2 from the Buddy board (as it comes), 2-3 own switching converter U1, 0.9 A (not fitted)', (128, 120.396), 1.1, True)
+electrolytic = dict(footprint=RADIAL, dnp=True, ref_at=(2.794, -1.27), value_at=(2.794, 1.27), **part('C6718396'))
+s.place('Device:C_Polarized', 'C1', '100u 35V', 130.81, 142.24, **electrolytic)
+column('C1', 1, 2, 130.81)
+s.place('Device:C', 'C3', '1u 50V', 147.32, 142.24, dnp=True, footprint='Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder', **part('C28323'),
+        ref_at=(2.794, 2.54), value_at=(2.794, 5.08))
+column('C3', 1, 2, 147.32)
+s.place('Regulator_Switching:XL1509-5.0', 'U1', 'XL1509-5.0E1', 167.64, RAIL + 2.54, dnp=True, footprint='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', **part('C61063'),
+        ref_at=(-7.112, -7.366), value_at=(-3.81, -7.366))
+x, y = s.pin('U1', 4)
+s.wire((x, y), (x, BOTTOM))
+s.power('GND', (x, BOTTOM))
+s.wire(s.pin('U1', 5), (167.64, BOTTOM))
+s.power('GND', (167.64, BOTTOM))
+x, y = s.pin('U1', 3)
+s.wire((x, y), (x, 152.4))
+s.label('+5V_OWN', (x, 152.4), 180)
+s.place('Device:D_Schottky', 'D5', 'SS16', 184.15, 142.24, 270, footprint=SMA, dnp=True, **part('C18199176'), ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
+column('D5', 1, 2, 184.15)
+s.place('Device:L', 'L1', '100u 0.9A', 195.58, RAIL, 90, footprint='Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07M', dnp=True, **part('C400315'),
+        ref_at=(0, -4.572), value_at=(0, -2.286), justify='center')
+s.wire(s.pin('U1', 2), s.pin('L1', 1))
+s.place('Device:C_Polarized', 'C2', '100u 35V', 205.74, 142.24, **electrolytic)
+column('C2', 1, 2, 205.74)
+s.place('Jumper:SolderJumper_3_Bridged12', 'JP1', '5 V source', 224.79, RAIL, 180, footprint=JUMPER3, ref_at=(0, 3.302), value_at=(0, 5.588), justify='center')
+s.wire(s.pin('L1', 2), s.pin('JP1', 3))
+s.label('+5V_OWN', (208.28, RAIL), 0)
+s.junction((184.15, RAIL), (205.74, RAIL))
 stub('JP1', 1, '+5V_BUDDY', 2.54)
-s.wire(s.pin('JP1', 2), (200.66, RAIL5), (232.41, RAIL5))
-s.power('+5V', (210.82, RAIL5))
-s.power('PWR_FLAG', (222.25, RAIL5))
-s.junction((210.82, RAIL5), (222.25, RAIL5))
-resistor('R8', '1k', 236.22, RAIL5, True)
-led('D3', 'green', 247.65, 142.24, 'C2297')
-s.wire(s.pin('R8', 2), (247.65, RAIL5), s.pin('D3', 2))
-s.wire(s.pin('D3', 1), (247.65, BOTTOM))
-s.power('GND', (247.65, BOTTOM))
-s.power('GND', (271.78, BOTTOM))
-s.wire((271.78, BOTTOM), (271.78, 149.86))
-s.power('PWR_FLAG', (271.78, 149.86))
+s.wire(s.pin('JP1', 2), (224.79, RAIL5), (248.92, RAIL5))
+s.power('+5V', (231.14, RAIL5))
+s.power('PWR_FLAG', (241.3, RAIL5))
+s.junction((231.14, RAIL5), (241.3, RAIL5))
+resistor('R8', '1k', 252.73, RAIL5, True)
+led('D3', 'green', 264.16, 142.24, 'C2297')
+s.wire(s.pin('R8', 2), (264.16, RAIL5), s.pin('D3', 2))
+s.wire(s.pin('D3', 1), (264.16, BOTTOM))
+s.power('GND', (264.16, BOTTOM))
+s.power('GND', (276.86, BOTTOM))
+s.wire((276.86, BOTTOM), (276.86, 152.4))
+s.power('PWR_FLAG', (276.86, 152.4))
 
 # --- Options -----------------------------------------------------------------------------------------------------
 s.box(12.7, 166.37, 170.18, 198.12)
@@ -325,7 +341,7 @@ s.wire(s.pin('R14', 2), s.pin('Q6', 1))
 s.junction((113.03, 184.15))
 s.power('GND', s.pin('R15', 2))
 s.power('GND', s.pin('Q6', 2))
-s.place('Device:D_Schottky', 'D4', 'B5819W', 137.16, 175.26, 270, footprint='Diode_SMD:D_SOD-123', dnp=True, **part('C8598'), ref_at=(-2.54, -1.27), value_at=(-2.54, 1.27), justify='right')
+s.place('Device:D_Schottky', 'D4', 'SS16', 137.16, 175.26, 270, footprint=SMA, dnp=True, **part('C18199176'), ref_at=(-2.54, -1.27), value_at=(-2.54, 1.27), justify='right')
 header('J12', 2, 'load', 157.48, 171.45, 'C492401', dnp=True)
 out = s.pin('D4', 2)
 s.wire(s.pin('Q6', 3), out, (147.32, out[1]), (147.32, 173.99), s.pin('J12', 2))
@@ -337,12 +353,13 @@ s.power('+24V', (x - 5.08, y), 90)
 s.wire(s.pin('D4', 1), s.pin('J12', 1))
 
 NETS = {
-    '24V_IN': 'J2.1 J10.1 F1.1', 'fused': 'F1.2 D1.1 Q4.3 TP4.1', 'gate': 'Q4.1 R10.2 R11.1',
-    '+24V': 'Q4.2 R10.1 R7.1 J5.10 J5.12 J4.1 C1.1 U1.1 J12.1 D4.1',
-    '+5V_BUDDY': 'J7.1 J8.1 JP1.1', '+5V_OWN': 'U1.3 C2.1 JP1.3', '+5V': 'JP1.2 R8.1 J5.5 J3.1 J6.1 JP2.1',
+    '24V_IN': 'J2.1 J10.1 F1.1', 'fused': 'F1.2 D1.1 Q4.3 Q7.3 TP4.1', 'gate': 'Q4.1 Q7.1 R10.2 R11.1',
+    '+24V': 'Q4.2 Q7.2 R10.1 R7.1 J5.10 J5.12 J4.1 C1.1 C3.1 U1.1 J12.1 D4.1', 'switching': 'U1.2 D5.1 L1.1',
+    '+5V_BUDDY': 'J7.1 J8.1 JP1.1', '+5V_OWN': 'L1.2 U1.3 C2.1 JP1.3', '+5V': 'JP1.2 R8.1 J5.5 J3.1 J6.1 JP2.1',
     'VIO': 'JP2.2 R4.1 R5.1 R13.1', 'SENSOR': 'J7.2 J8.2', 'SENSOR_GND': 'J7.3 J8.3 JP3.1',
     '+3V3': 'J1.7 J1.8 J11.7 J11.8 R1.1 R2.1 R3.1 R12.1 Q1.1 Q2.1 Q3.1 Q5.1 JP2.3',
-    'GND': 'J1.9 J1.10 J11.9 J11.10 J2.2 J2.3 J3.4 J4.2 J5.7 J5.9 J5.11 J5.MP J6.3 J10.2 D1.2 D2.1 D3.1 R11.2 C1.2 C2.2 U1.2 JP3.2 Q6.2 R15.2',
+    'GND': 'J1.9 J1.10 J11.9 J11.10 J2.2 J2.3 J3.4 J4.2 J5.7 J5.9 J5.11 J5.MP J6.3 J10.2 D1.2 D2.1 D3.1 R11.2 JP3.2 Q6.2 R15.2 '
+           'C1.2 C2.2 C3.2 D5.2 U1.4 U1.5 U1.6 U1.7 U1.8',
     'PE0': 'J1.1 J11.1 R1.2 Q1.2', 'PB5': 'J1.2 J11.2 R12.2 Q5.2 R14.1', 'PB6_TX': 'J1.3 J11.3 R2.2 Q2.2', 'PB7_RX': 'J1.4 J11.4 R3.2 Q3.2',
     'MMU_RESET': 'Q1.3 R4.2 J5.6 J3.5', 'tx': 'Q2.3 R5.2 R6.1', 'MMU_RX': 'R6.2 J5.1 J3.2', 'MMU_TX': 'Q3.3 J5.3 J3.3',
     'spare 2': 'J5.2 TP1.1', 'spare 4': 'J5.4 TP2.1', 'spare 8': 'J5.8 TP3.1',
@@ -372,23 +389,28 @@ def check(schematic, net_file):
     print(f'netlist OK: {len(NETS)} nets, {len(known)} pins')
 
 
-FITTED = {ref for ref, p in s.parts.items() if not p[3]}
+FITTED = {ref for ref, (_, _, fields, dnp) in s.parts.items() if 'LCSC' in fields and not dnp}
+ORDERS = {  # what JLCPCB mounts
+    'smd': {ref for ref in FITTED if ref[0] in 'RQD'},
+    'all': FITTED,
+    'all_own_5v': FITTED - {'J7', 'J8'} | {'U1', 'L1', 'D5', 'C1', 'C2', 'C3'},  # the converter instead of the cable to J9
+}
 
 
-def bom(path, wanted):
+def bom(path, refs):
     """Parts list the way JLCPCB wants it: one line for one part number"""
     groups, values = {}, {}
-    for ref, (value, footprint, fields, _) in s.parts.items():
-        if not ref.startswith(('#', 'H', 'TP', 'JP')) and wanted(ref):
-            key = footprint.split(':')[1], fields['LCSC'], fields['MPN']
-            groups.setdefault(key, []).append(ref)
-            values.setdefault(key, set()).add(value)
+    for ref in refs:
+        value, footprint, fields, _ = s.parts[ref]
+        key = footprint.split(':')[1], fields['LCSC'], fields['MPN']
+        groups.setdefault(key, []).append(ref)
+        values.setdefault(key, set()).add(value)
     with open(path, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
-        for key, refs in sorted(groups.items(), key=lambda g: g[1][0]):
-            footprint, lcsc, mpn = key
-            w.writerow([values[key].pop() if len(values[key]) == 1 else mpn, ','.join(sorted(refs, key=lambda r: (r.rstrip('0123456789'), int(r.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))))), footprint, lcsc, mpn])
+        for (footprint, lcsc, mpn), of in sorted(groups.items(), key=lambda g: min(g[1])):
+            value = values[footprint, lcsc, mpn]
+            w.writerow([value.pop() if len(value) == 1 else mpn, ','.join(sorted(of, key=lambda r: (r.rstrip('0123456789'), int(r.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))))), footprint, lcsc, mpn])
 
 
 if __name__ == '__main__':
@@ -397,7 +419,7 @@ if __name__ == '__main__':
     sch = os.path.join(out, NAME + '.kicad_sch')
     s.save(sch)
     check(sch, os.path.join(out, NAME + '.net'))
-    bom(os.path.join(out, 'jlc', 'bom_smd.csv'), lambda r: r in FITTED and r[0] in 'RQD')
-    bom(os.path.join(out, 'jlc', 'bom_all.csv'), lambda r: r in FITTED)
-    bom(os.path.join(out, 'jlc', 'bom_options.csv'), lambda r: r not in FITTED)
+    for name, refs in ORDERS.items():
+        bom(os.path.join(out, 'jlc', f'bom_{name}.csv'), refs)
+    bom(os.path.join(out, 'jlc', 'bom_options.csv'), {ref for ref, (_, _, fields, _) in s.parts.items() if 'LCSC' in fields} - FITTED)
     subprocess.run(['kicad-cli', 'sch', 'export', 'pdf', '-o', os.path.join(out, NAME + '.pdf'), sch], check=True, stdout=subprocess.DEVNULL)

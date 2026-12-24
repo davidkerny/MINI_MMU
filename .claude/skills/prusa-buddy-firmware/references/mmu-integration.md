@@ -136,3 +136,4 @@ J23.9 GND ---------------------> GND ---------- MMU P5.6 GND   (only with a sepa
   Pins, seen from the printer: 1 TX, 3 RX, 5 +5 V, 6 RESET, 7/9/11 GND, 10/12 +24 V; 2/4 RS485 and 8 AC fault are not used by the MMU3.
   Odd pins make one row, even pins the other, next to the wide gap of the socket; with the gap down pin 1 is top left. KiCad has no two-row CLIK-Mate,
   the footprint is in `hardware/adapter/MINI_MMU.pretty` of the MINI_MMU repository.
+- **MMU cable of the MK3 family**: a 5-pin 2.54 mm plug for the signals (same order as P1) and two separate power wires ending in M4 forks, a board needs two M4 screws for them.

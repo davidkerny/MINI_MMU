@@ -41,7 +41,8 @@ Mating parts: housing `51382-1000`, crimp terminals of the `56134` series.
 The cable is **1:1**: J23 pin N goes to J1 pin N. J1 on the adapter is a JST XH, 2.5 mm, 10 pins. J11 next to it has the same pins on 2.54 mm, for Dupont wires.
 
 **J9, the filament sensor connector** (2.54 mm): 1 = +5 V, 2 = signal, 3 = GND. A cable 1:1 with three wires goes from J9 to J7 of the adapter, the sensor goes to J8. The signal
-only passes through, the adapter borrows the 5 V. **Without this cable the adapter has no 5 V and the MMU does not answer.** J3, J7 and J8 are plain pins, a plug fits both ways: compare
+only passes through, the adapter borrows the 5 V. **Without this cable the adapter has no 5 V and the MMU does not answer.** Only a board with
+[its own converter](../hardware/README.md#where-the-5-v-come-from) does without it, the sensor then stays in J9. J3, J7 and J8 are plain pins, a plug fits both ways: compare
 the names on the board, +5 V is the square pad.
 
 Everything else about J23 is in the [I/O bible](BUDDY_IO_BIBLE.md#31-j23-free-expansion-connector).
@@ -65,6 +66,11 @@ The power connector P2 (4 pins):
 | 1, 2 | +24 V | 1 | 10, 12 |
 | 3, 4 | GND | 2 | 7, 9, 11 |
 
+**J4 and J10 are holes for M4 screws**, the power wires of the MK3 cable end in M4 forks:
+
+1. Screw M4x8 from the top, fork under its head, nut from below. **Red to `+24V`, black to `GND`.**
+2. The ends of the screws are live. Spacers under the board at least as long as the screws, nothing metal below.
+
 **P1 has no GND.** The MMU gets its ground only through the 24 V cable, so the UART does not work without it.
 
 ## 3. Step by step
@@ -76,7 +82,7 @@ The power connector P2 (4 pins):
 
    | Where | Right | Wrong means |
    |---|---|---|
-   | J4 pin 1 to 2 | 23 to 24 V, D2 is red | 0 V: the brick has plus outside and the protection has just earned its keep. Or a short, the fuse is hot |
+   | J4 `+24V` to `GND` | 23 to 24 V, D2 is red | 0 V: the brick has plus outside and the protection has just earned its keep. Or a short, the fuse is hot |
    | J3 pin 1 to 4 | 0 V, the 5 V come from the printer. Own converter U1 fitted: 4.8 to 5.2 V | do not connect anything, look for a short |
    | J1 pins 1, 3, 4 and 7 to 9 | 0 V | there is a short between the two sides |
 
@@ -104,7 +110,7 @@ J5 faston of the Buddy board (+24 V, behind the power switch) ─┬─ back to 
 M3 screw of the Buddy board (GND) ── ring terminal ────────────────────────────────────────────────────────► J10 GND
 ```
 
-J10 are two holes for soldered wires, or for the same screw terminal as J4. **Nothing in the jack J2 then**, one 24 V source only. Before J1 gets its cable, measure
+J10 are two holes for M4 screws like J4, put M4 rings or forks on the wires. **Nothing in the jack J2 then**, one 24 V source only. Before J1 gets its cable, measure
 +24 V and GND at J10: with the two swapped the current goes through the J23 cable.
 
 | Wire | From | Notes |
@@ -138,7 +144,7 @@ saves the J23 cable. At the MMU connectors nothing helps. So measure first, plug
 **What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the
 MMU off the printer reports that it does not answer; switch the MMU off in the menu and print as before.
 
-**Which cable?** Whatever lies in your drawer. The MK3 cable: 5-pin plug to J3, two power wires to J4. The MK4 cable: J5.
+**Which cable?** Whatever lies in your drawer. The MK3 cable: 5-pin plug to J3, two forks under the screws of J4. The MK4 cable: J5.
 Colours of the MK4 cable on the photos of Prusa: 1 white, 3 green, 6 brown, 7, 9 and 11 black, 10 and 12 red, the rest is empty. A meter beats colours.
 
 ## 6. No adapter board yet?

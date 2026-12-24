@@ -26,8 +26,8 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 - `Filament Sensor Calibration` works with the sensor at the gears: they turn and pull the filament in.
 - `FSENSOR FIL. STUCK` says also what to do when there is no filament: adjust the sensor. It used to send you hunting for a ghost.
 - **Printed part for the sensor at the gears**: one part, screws from the original sensor, set by one of them. Drawn, not printed yet: [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)
-- **The adapter board Převaděč spojitosti can be ordered**, revision B: routed, files for JLCPCB, 5 V from the printer instead of its own converter, protection against a jack with plus and minus swapped, the
-  connector for the MK4 cable is the very same as on the xBuddy. Places for later: own 5 V, 5 V input or output, a 24 V switch. Nobody has built it yet: [hardware/](hardware/)
+- **The adapter board Převaděč spojitosti can be ordered**, revision C: routed, files for JLCPCB. Connector for the MK4 cable the very same as on the xBuddy, M4 screws for the forks of the
+  MK3 cable, 5 V from the printer or from its own converter, protection against a jack with plus and minus swapped. Places for later: 5 V input or output, a 24 V switch. Nobody has built it yet: [hardware/](hardware/)
 - The extruder starts at once when the filament arrives. It used to stand for 0.2 s while the MMU was already pushing.
 - A plain MINI file printed with the MMU on, right after the power-on: the filament stopped 75 mm in front of the nozzle, the print would start with nothing.
 - **First layer calibration with the MMU.** The type of the filament chosen in the menu got lost, the printer had no temperature to print with and stood there.

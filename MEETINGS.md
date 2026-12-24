@@ -122,3 +122,10 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   warnings on the board, no copper under the screws, 0.5 A for the switch instead of 1 A. Swapped wires at J10 cannot be caught on the board, the ground is common, that is what the fuse
   at the printer is for.
 - **CEO: plain pin headers stay on J3, J7 and J8**, against the advice of the review. A keyed one fits only one kind of plug and nobody has the cables on the table yet. The names are on the board.
+- **SH: the power wires of the MK3 cable end in M4 forks, the board has to take them under screws.** -> J4 and J10 are plated holes for M4, no terminal to buy. Revision C, 84 x 54 mm, the price of
+  the board stays the same up to 100 x 100.
+- **SH: where is the converter to 5 V, a linear one would heat, compare the prices.** -> There was never a linear one, only a stupid name `7805` at an empty place. Compared: 5 V of the printer 0 $, a
+  switching converter from single parts 0.62 $ a board, a module 1.42 $, a linear one 0.29 $ and 2 W of heat with an old MMU. The printer stays the default, the converter from single parts
+  has its place and its own order files.
+- **SH: the whole 24 V goes through one tiny P-FET.** -> The narrow place is the fuse, on purpose. The transistor would get warmer by some 12 °C, but the spike from a live plug pushed into the
+  jack is near its limit. Two side by side: a quarter of the heat in each, twice the reserve, 5 cents.
