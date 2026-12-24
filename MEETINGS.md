@@ -173,3 +173,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   the pins of the connectors, is checked by `make_fab.py`.
 - **CEO: the text for an AI tried again**, because the texts on the back changed. A small AI with a blurred photo got every cable right. It stumbled over `J6` in the table of the MK4 cable: on the xBuddy it is
   the MMU connector, on this board the 24 V input. The guide explains it now, the text on the board waits for SH.
+- **SH: rewrite it.** -> The back says `XBUDDY J6 MK4/CORE` and `MMU CABLE   J5` now, still revision G2.

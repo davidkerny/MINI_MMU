@@ -17312,10 +17312,22 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "XBUDDY MK4 / CORE\n\nMMU CABLE   J6"
-		(at 134.5 130.775 0)
+	(gr_text "XBUDDY J6 MK4/CORE"
+		(at 134.5 128.55 0)
 		(layer "B.SilkS")
 		(uuid "99ea18e3-18b4-49cc-ae02-7d76c92611a8")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.16)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "MMU CABLE   J5"
+		(at 134.5 132.395 0)
+		(layer "B.SilkS")
+		(uuid "e1bb6672-ccc6-5ef7-af99-cabb46a88cda")
 		(effects
 			(font
 				(size 1 1)

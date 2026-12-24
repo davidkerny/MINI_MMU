@@ -115,7 +115,7 @@ The power connector P2 (4 pins):
 
    | Cable | Where |
    |---|---|
-   | `MMU MK4 CABLE`, one plug | J5. The `J6` in the table on the back is the name of this connector on the xBuddy board. **J6 of the adapter is the 24 V input** |
+   | `MMU MK4 CABLE`, one plug | J5. On the xBuddy board this connector is called J6. **J6 of the adapter is the 24 V input** |
    | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BROWN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
 
    First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on the printer.
