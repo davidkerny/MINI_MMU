@@ -46,10 +46,11 @@ PARTS = {
     # options
     'C61063': 'XLSEMI XL1509-5.0E1',
     'C400315': 'Shun Xiang Nuo PK0810-101MB',
-    'C18199176': 'R+O SS16',
+    'C7420367': 'R+O SS36',
     'C6718396': 'KNSCHA 152EC0416',
     'C28323': 'Samsung CL21B105KBFNNNE',
     'C7420348': 'R+O HL3400A',
+    'C17408': 'UNI-ROYAL 0805W8F1000T5E',
     'C492409': 'XFCN PZ254V-11-10P',
     'C492401': 'XFCN PZ254V-11-02P',
 }
@@ -60,7 +61,7 @@ def part(lcsc):
 
 
 def resistor(ref, value, x, y, horizontal=False, dnp=False):
-    lcsc = {'10k': 'C17414', '1k': 'C17513', '33k': 'C17633', '4k7': 'C17673'}[value]
+    lcsc = {'100': 'C17408', '10k': 'C17414', '1k': 'C17513', '33k': 'C17633', '4k7': 'C17673'}[value]
     s.place('Device:R', ref, value, x, y, 90 if horizontal else 0, footprint=R0805, dnp=dnp, **part(lcsc),
             ref_at=(0, -2.286) if horizontal else (1.778, -1.016), value_at=(0, 2.286) if horizontal else (1.778, 1.016),
             justify='center' if horizontal else 'left')
@@ -161,18 +162,21 @@ for number, y, net, refs, mmu in (('Q1', 38.1, 'PE0', ('R1', 'R4'), 'MMU_RESET')
     else:
         s.wire(drain, (168.91, y))
     s.label(mmu, (168.91, y), 0)
-s.place('Jumper:SolderJumper_3_Bridged12', 'JP2', 'level of the MMU side', 167.64, 74.93, footprint=JUMPER3, ref_at=(0, -2.794), value_at=(1.27, 9.144), justify='center')
+s.place('Jumper:SolderJumper_2_Bridged', 'JP2', 'cut it for 3.3 V', 157.48, 74.93, footprint=JUMPER2.replace('Open', 'Bridged'), ref_at=(0, -2.794), value_at=(0, 2.794), justify='center')
 x, y = s.pin('JP2', 1)
 s.wire((x, y), (x - 2.54, y), (x - 2.54, y - 1.27))
 s.power('+5V', (x - 2.54, y - 1.27))
-stub('JP2', 3, '+3V3', 2.54)
-x, y = s.pin('JP2', 2)
+resistor('R16', '100', 173.99, y, True, dnp=True)
+s.wire(s.pin('JP2', 2), s.pin('R16', 1))
+x = s.pin('JP2', 2)[0] + 3.81
 s.wire((x, y), (x, y + 2.54))
+s.junction((x, y))
 s.label('VIO', (x, y + 2.54), 0)
+stub('R16', 2, '+3V3', 1.27)
 s.text('Printer off: the transistors are closed, no 5 V gets to its processor.\n'
        'MMU off: R6 keeps the current into the dead chip at 2 mA.\n'
        'RESET needs the whole step from 5 V to 0 V, the input of the MMU goes through a capacitor.\n'
-       'JP2 at 3.3 V is for other projects, the MMU wants 5 V.', (92.74, 102.87), 1.1)
+       '3.3 V instead of 5 V on the MMU side, for other projects: cut JP2, fit R16. The MMU wants 5 V.', (92.74, 102.87), 1.1)
 
 # --- MMU ---------------------------------------------------------------------------------------------------------
 s.box(190.5, 15.24, 284.48, 113.03)
@@ -278,7 +282,7 @@ led('D2', 'red', 120.65, RAIL + 11.43, 'C84256')
 s.wire(s.pin('D2', 1), (120.65, BOTTOM))
 s.power('GND', (120.65, BOTTOM))
 s.junction(*[(x, RAIL) for x in (97.79, 105.41, 113.03, 120.65, 130.81, 147.32)])
-s.text('5 V: JP1 1-2 from the Buddy board (as it comes), 2-3 own switching converter U1, 0.9 A (not fitted)', (128, 120.396), 1.1, True)
+s.text('5 V: JP1 1-2 from the Buddy board (as it comes), 2-3 own switching converter U1, 0.7 A (not fitted)', (128, 120.396), 1.1, True)
 electrolytic = dict(footprint=RADIAL, dnp=True, ref_at=(2.794, -1.27), value_at=(2.794, 1.27), **part('C6718396'))
 s.place('Device:C_Polarized', 'C1', '100u 35V', 130.81, 142.24, **electrolytic)
 column('C1', 1, 2, 130.81)
@@ -295,7 +299,7 @@ s.power('GND', (167.64, BOTTOM))
 x, y = s.pin('U1', 3)
 s.wire((x, y), (x, 152.4))
 s.label('+5V_OWN', (x, 152.4), 180)
-s.place('Device:D_Schottky', 'D5', 'SS16', 184.15, 142.24, 270, footprint=SMA, dnp=True, **part('C18199176'), ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
+s.place('Device:D_Schottky', 'D5', 'SS36', 184.15, 142.24, 270, footprint=SMA, dnp=True, **part('C7420367'), ref_at=(2.54, -1.27), value_at=(2.54, 1.27))
 column('D5', 1, 2, 184.15)
 s.place('Device:L', 'L1', '100u 0.9A', 195.58, RAIL, 90, footprint='Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07M', dnp=True, **part('C400315'),
         ref_at=(0, -4.572), value_at=(0, -2.286), justify='center')
@@ -341,7 +345,7 @@ s.wire(s.pin('R14', 2), s.pin('Q6', 1))
 s.junction((113.03, 184.15))
 s.power('GND', s.pin('R15', 2))
 s.power('GND', s.pin('Q6', 2))
-s.place('Device:D_Schottky', 'D4', 'SS16', 137.16, 175.26, 270, footprint=SMA, dnp=True, **part('C18199176'), ref_at=(-2.54, -1.27), value_at=(-2.54, 1.27), justify='right')
+s.place('Device:D_Schottky', 'D4', 'SS36', 137.16, 175.26, 270, footprint=SMA, dnp=True, **part('C7420367'), ref_at=(-2.54, -1.27), value_at=(-2.54, 1.27), justify='right')
 header('J12', 2, 'load', 157.48, 171.45, 'C492401', dnp=True)
 out = s.pin('D4', 2)
 s.wire(s.pin('Q6', 3), out, (147.32, out[1]), (147.32, 173.99), s.pin('J12', 2))
@@ -356,8 +360,8 @@ NETS = {
     '24V_IN': 'J2.1 J10.1 F1.1', 'fused': 'F1.2 D1.1 Q4.3 Q7.3 TP4.1', 'gate': 'Q4.1 Q7.1 R10.2 R11.1',
     '+24V': 'Q4.2 Q7.2 R10.1 R7.1 J5.10 J5.12 J4.1 C1.1 C3.1 U1.1 J12.1 D4.1', 'switching': 'U1.2 D5.1 L1.1',
     '+5V_BUDDY': 'J7.1 J8.1 JP1.1', '+5V_OWN': 'L1.2 U1.3 C2.1 JP1.3', '+5V': 'JP1.2 R8.1 J5.5 J3.1 J6.1 JP2.1',
-    'VIO': 'JP2.2 R4.1 R5.1 R13.1', 'SENSOR': 'J7.2 J8.2', 'SENSOR_GND': 'J7.3 J8.3 JP3.1',
-    '+3V3': 'J1.7 J1.8 J11.7 J11.8 R1.1 R2.1 R3.1 R12.1 Q1.1 Q2.1 Q3.1 Q5.1 JP2.3',
+    'VIO': 'JP2.2 R16.1 R4.1 R5.1 R13.1', 'SENSOR': 'J7.2 J8.2', 'SENSOR_GND': 'J7.3 J8.3 JP3.1',
+    '+3V3': 'J1.7 J1.8 J11.7 J11.8 R1.1 R2.1 R3.1 R12.1 Q1.1 Q2.1 Q3.1 Q5.1 R16.2',
     'GND': 'J1.9 J1.10 J11.9 J11.10 J2.2 J2.3 J3.4 J4.2 J5.7 J5.9 J5.11 J5.MP J6.3 J10.2 D1.2 D2.1 D3.1 R11.2 JP3.2 Q6.2 R15.2 '
            'C1.2 C2.2 C3.2 D5.2 U1.4 U1.5 U1.6 U1.7 U1.8',
     'PE0': 'J1.1 J11.1 R1.2 Q1.2', 'PB5': 'J1.2 J11.2 R12.2 Q5.2 R14.1', 'PB6_TX': 'J1.3 J11.3 R2.2 Q2.2', 'PB7_RX': 'J1.4 J11.4 R3.2 Q3.2',

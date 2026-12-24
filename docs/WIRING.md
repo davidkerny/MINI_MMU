@@ -70,6 +70,7 @@ The power connector P2 (4 pins):
 
 1. Screw M4x8 from the top, fork under its head, nut from below. **Red to `+24V`, black to `GND`.**
 2. The ends of the screws are live. Spacers under the board at least as long as the screws, nothing metal below.
+3. With a brick in J2 the pads of J10 are live too: no screws there, tape over them.
 
 **P1 has no GND.** The MMU gets its ground only through the 24 V cable, so the UART does not work without it.
 

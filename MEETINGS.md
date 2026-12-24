@@ -125,7 +125,10 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: the power wires of the MK3 cable end in M4 forks, the board has to take them under screws.** -> J4 and J10 are plated holes for M4, no terminal to buy. Revision C, 84 x 54 mm, the price of
   the board stays the same up to 100 x 100.
 - **SH: where is the converter to 5 V, a linear one would heat, compare the prices.** -> There was never a linear one, only a stupid name `7805` at an empty place. Compared: 5 V of the printer 0 $, a
-  switching converter from single parts 0.62 $ a board, a module 1.42 $, a linear one 0.29 $ and 2 W of heat with an old MMU. The printer stays the default, the converter from single parts
+  switching converter from single parts 0.63 $ a board, a module 1.42 $, a linear one 0.29 $ and 2 W of heat with an old MMU. The printer stays the default, the converter from single parts
   has its place and its own order files.
 - **SH: the whole 24 V goes through one tiny P-FET.** -> The narrow place is the fuse, on purpose. The transistor would get warmer by some 12 °C, but the spike from a live plug pushed into the
   jack is near its limit. Two side by side: a quarter of the heat in each, twice the reserve, 5 cents.
+- **CEO: another model reviewed what is new in revision C.** No mistake in the copper, nine finds, all worked in. The worst: JP2 joined to 3.3 V without cutting it first would have sent 5 V into the
+  printer and killed it. A resistor goes there now instead of a third pad, no blob of solder can do it any more. The rest: a 3 A diode for the converter, 0.7 A promised instead of 0.9, J10 further
+  from the corner screw, clearer warnings on the board.

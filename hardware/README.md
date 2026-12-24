@@ -16,7 +16,7 @@ let 24 V through a fuse and a protection against a wrongly wired jack, be the pl
 | **Cheapest** | bare boards and a soldering evening. Upload [gerbers.zip](adapter/jlc/gerbers.zip), buy [bom_all.csv](adapter/jlc/bom_all.csv) at LCSC | 2 $ + 11 $ for parts, they are sold by 5 to 100 pieces |
 | **Reasonable** | JLC mounts the 18 small parts: + [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv). Connectors and the fuse are yours, J5 too, its pads are big enough for an iron | 14 $ + 6 $ for the rest |
 | **Lazy as a pig** | JLC mounts everything: + `bom_all.csv`, [cpl_all.csv](adapter/jlc/cpl_all.csv) | 27 $ |
-| **... with its own 5 V** | the converter instead of J7 and J8, no cable to J9: + [bom_all_own_5v.csv](adapter/jlc/bom_all_own_5v.csv), [cpl_all_own_5v.csv](adapter/jlc/cpl_all_own_5v.csv). **JP1 then has to go to 2-3** | 30 $ |
+| **... with its own 5 V** | the converter instead of J7 and J8, no cable to J9: + [bom_all_own_5v.csv](adapter/jlc/bom_all_own_5v.csv), [cpl_all_own_5v.csv](adapter/jlc/cpl_all_own_5v.csv). **Then cut JP1 at 1-2 and join 2-3** | 30 $ |
 
 1. The 2 $ for five boards exist only in the desktop app [JLCONE](https://jlcpcb.com/help/article/jlcone-desktop-app), not on the web any more. Prices from 2026-12-24, computed from the
    [JLCPCB price list](https://jlcpcb.com/help/article/pcb-assembly-price), the quote decides.
@@ -44,8 +44,10 @@ Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../doc
 | Bridge | As it comes | The other way |
 |---|---|---|
 | JP1 | 1-2: 5 V from the Buddy board | 2-3: 5 V from U1. Cut 1-2 first |
-| JP2 | 1-2: the MMU side works with 5 V | 2-3: 3.3 V, for other projects. Cut 1-2 first. **The MMU needs 5 V** |
+| JP2 | closed: the MMU side works with 5 V | cut, and 100 Ω in R16: 3.3 V, for other projects. **The MMU needs 5 V** |
 | JP3 | open | closed: GND of the sensor cable joined with GND of the board, a second ground path to the printer |
+
+R16 is a resistor on purpose: forget to cut JP2 and the printer gets 17 mA, not 5 V straight into its processor.
 
 ## Empty places for later
 
@@ -53,7 +55,7 @@ They cost nothing, parts are in [bom_options.csv](adapter/jlc/bom_options.csv).
 
 | Fit | You get |
 |---|---|
-| U1, L1, D5, C1 to C3, JP1 to 2-3 | own 5 V, up to 0.9 A, independent of the printer |
+| U1, L1, D5, C1 to C3, JP1 to 2-3 | own 5 V, up to 0.7 A, independent of the printer |
 | two M4 screws into J10 | 24 V by two wires from the printer instead of the jack, [with a fuse](../docs/WIRING.md#4-24-v-from-the-printer). **One 24 V source only, J2 or J10** |
 | J11 | all pins of J23 on a 2.54 mm header: Dupont cable instead of J1, or a breakout for another project |
 | J6, Q5, R12, R13 | 5 V input or output on PB5, or data for a few WS2812 LEDs |
@@ -67,7 +69,7 @@ Ideas what to hang there: [I/O bible](../docs/BUDDY_IO_BIBLE.md).
 | | Price per board | Heat | Verdict |
 |---|---|---|---|
 | **the Buddy board**, cable from J9 | 0 $ | none | as it comes. 300 mA for everything, enough for any MMU |
-| **U1**, a switching converter from six parts | 0.62 $ mounted | 0.2 W | the place is ready. No cable to J9, up to 0.9 A |
+| **U1**, a switching converter from six parts | 0.63 $ mounted | 0.2 W | the place is ready. No cable to J9, up to 0.7 A |
 | a ready switching module, 0.5 A | 1.42 $ | 0.1 W | the same thing for twice the money |
 | a linear 78M05 | 0.29 $ | 0.2 W, **2 W with an MMU without its power board** | an oven. Not on this board |
 
