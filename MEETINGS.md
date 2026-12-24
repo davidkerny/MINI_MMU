@@ -161,5 +161,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   at the test holes, the table is on the back. Still revision F, nobody has ordered it.
 - **SH: a text on the bottom, so that somebody takes a photo with an AI and gets the wiring explained.** -> `SCAN WITH AI TO WIRE IT UP`, under it the question and the address of this repository.
   The README sends the lost ones straight to the wiring guide. Tried with a small AI that knew nothing and a blurred picture of the board: it read the address and was in the guide after two clicks.
-  It forgot the two power wires of the MK3S+ cable, so now the guide says plug by plug what goes where.
+  It forgot the two power wires of the MK3S+ cable, so now the guide says plug by plug what goes where. The next AI got everything right.
 - **SH: the cable to J23 may come with all ten wires, SH picks 5 and 6 out by hand.** -> In the wiring guide. Ready-made cables from Molex (series 15136) were found only with 2 to 8 wires, not with ten.

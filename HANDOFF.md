@@ -30,6 +30,7 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 - `DEVELOPMENT_ITEMS_ENABLED` defaults to YES in CMake and costs 31 KB. Official builds do not have it.
 - "Snake" in the source is the calibration sequence, not a game.
 - J23 is one row of 10 pins, 2.0 mm. Pins 5 and 6 are the EEPROM of the printer, hands off.
+- The back of the board sends people and their AIs to this repository: it has to keep its name, and `docs/WIRING.md` has to make sense to somebody who has read nothing else.
 - `hardware/make_pcb.py` throws away everything done by hand in KiCad. Once SH touches the board there, the script is history.
 - JLCPCB has parts turned differently than KiCad and KiCad does not show it. The placement file is computed from the table `JLC_PADS` in `make_pcb.py`, a new part needs its line there.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
