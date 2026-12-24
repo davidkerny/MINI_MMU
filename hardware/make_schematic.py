@@ -126,10 +126,10 @@ def shifter(number, x, y, printer_net, r_printer, r_mmu=None, pull_up='4k7', lef
 # --- Printer -----------------------------------------------------------------------------------------------------
 s.box(12.7, 15.24, 88.9, 113.03)
 s.text('1  PRINTER: Buddy board', (14, 16.6), 1.8, True)
-s.place('Connector_Generic:Conn_01x10', 'J1', 'BUDDY J23, cable 1:1', 40.64, 40.64, footprint='MINI_MMU:XH-10A_1x10_P2.50mm_Vertical',
+s.place('Connector_Generic:Conn_01x10', 'J23', 'BUDDY J23, cable 1:1', 40.64, 40.64, footprint='MINI_MMU:XH-10A_1x10_P2.50mm_Vertical',
         ref_at=(-1.27, -16.51), value_at=(-1.27, -14.224), **part('C8885'))
 header('J7', 10, 'the same, 2.54 mm', 40.64, 86.36, 'C492409', dnp=True, ref_at=(-1.27, -16.51), value_at=(-1.27, -14.224))
-for ref in ('J1', 'J7'):
+for ref in ('J23', 'J7'):
     for pin, net in ((1, 'PE0'), (2, 'PB5'), (3, 'PB6_TX'), (4, 'PB7_RX'), (7, '+3V3')):
         stub(ref, pin, net, 7.62, True)
     s.no_connect(s.pin(ref, 5), s.pin(ref, 6))
@@ -141,7 +141,7 @@ for ref in ('J1', 'J7'):
     s.wire((x, y), (x - 2.54, y), (x - 2.54, y + 1.27))
     s.junction((x - 2.54, y))
     s.power('GND', (x - 2.54, y + 1.27))
-s.text('J1 is JST XH 2.5 mm, J23 is Molex MicroClasp 2.0 mm (plug 51382-1000).', (14, 62.23), 1.1)
+s.text('J23 here is JST XH 2.5 mm, J23 of the Buddy board Molex MicroClasp 2.0 mm (plug 51382-1000).', (14, 62.23), 1.1)
 s.text('Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\n'
        'Pins 7 and 8 are one 3.3 V output, 50 mA at most. The adapter takes 2 mA.\n'
        'R83 on the Buddy board (between pins 3 and 4) must not be fitted.', (14, 106.68), 1.1)
@@ -247,7 +247,7 @@ s.wire(s.pin('J2', 1), s.pin('F1', 1))
 s.label('24V_IN', (33.528, RAIL), 0)
 resistor('R11', '10k', 45.72, RAIL + 3.81)
 led('D5', '24V IN', 45.72, RAIL + 11.43)
-led('D6', 'SWAPPED', 58.42, RAIL + 11.43, 'C84256', 270)
+led('D6', 'WRONG', 58.42, RAIL + 11.43, 'C84256', 270)
 s.wire(s.pin('D5', 2), s.pin('D6', 1))
 s.wire(s.pin('D5', 1), s.pin('D6', 2))
 s.junction((45.72, RAIL), s.pin('D5', 2), s.pin('D5', 1))
@@ -356,16 +356,16 @@ NETS = {
     '24V_IN': 'J2.1 J6.2 F1.1 R11.1', 'fused': 'F1.2 D1.1 Q4.3 Q5.3', 'gate': 'Q4.1 Q5.1 R8.2 R9.1',
     '+24V': 'Q4.2 Q5.2 R8.1 R12.1 J5.10 J5.12 J4.1 C1.1 C3.1 U1.1 D8.1 J8.4', 'switching': 'U1.2 D2.1 L1.1',
     '+5V6': 'L1.2 C2.1 R13.1 R10.1 R4.1 R5.1 J5.5 J3.1 D9.2', 'FB': 'U1.3 R13.2 R14.1', '5 V for the light': 'D9.1 R17.1 J8.1',
-    '+3V3': 'J1.7 J1.8 J7.7 J7.8 R1.1 R2.1 R3.1 Q1.1 Q2.1 Q3.1 R7.1',
-    'GND': 'J1.9 J1.10 J7.9 J7.10 J2.2 J2.3 J6.1 J3.4 J4.2 J5.7 J5.9 J5.11 J5.MP J8.2 D1.2 R9.2 R16.2 Q6.2 '
+    '+3V3': 'J23.7 J23.8 J7.7 J7.8 R1.1 R2.1 R3.1 Q1.1 Q2.1 Q3.1 R7.1',
+    'GND': 'J23.9 J23.10 J7.9 J7.10 J2.2 J2.3 J6.1 J3.4 J4.2 J5.7 J5.9 J5.11 J5.MP J8.2 D1.2 R9.2 R16.2 Q6.2 '
            'C1.2 C2.2 C3.2 D2.2 R14.2 U1.4 U1.5 U1.6 U1.7 U1.8 D3.1 D4.1 D5.1 D6.2 D7.1',
     'light 3V3': 'R7.2 D3.2', 'light 5V6': 'R10.2 D4.2', 'light 24V IN': 'R11.2 D5.2 D6.1', 'light 24V OUT': 'R12.2 D7.2',
-    'PE0': 'J1.1 J7.1 R1.2 Q1.2', 'PB5': 'J1.2 J7.2 R15.1', 'PB6_TX': 'J1.3 J7.3 R2.2 Q2.2', 'PB7_RX': 'J1.4 J7.4 R3.2 Q3.2',
+    'PE0': 'J23.1 J7.1 R1.2 Q1.2', 'PB5': 'J23.2 J7.2 R15.1', 'PB6_TX': 'J23.3 J7.3 R2.2 Q2.2', 'PB7_RX': 'J23.4 J7.4 R3.2 Q3.2',
     'MMU_RESET': 'Q1.3 R4.2 J5.6 J3.5', 'tx': 'Q2.3 R5.2 R6.1', 'MMU_RX': 'R6.2 J5.1 J3.2', 'MMU_TX': 'Q3.3 J5.3 J3.3',
     'spare 2': 'J5.2 TP1.1', 'spare 4': 'J5.4 TP2.1', 'spare 8': 'J5.8 TP3.1',
     'gate of the output': 'R15.2 R16.1 Q6.1', 'OUT': 'Q6.3 D8.2 R17.2 J8.3',
 }
-NOT_CONNECTED = 'J1.5 J1.6 J7.5 J7.6'
+NOT_CONNECTED = 'J23.5 J23.6 J7.5 J7.6'
 
 
 def check(schematic, net_file):

@@ -17,7 +17,7 @@ let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 
 | Only the small parts | JLC mounts 28 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 16 $ + 7 $ for the rest |
 | Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 14 $ for parts, they are sold by 5 to 100 pieces |
 
-Everything marked `OPTION` on the board stays empty, it is not in these files.
+Everything marked `OPTION` on the board stays empty, and so does the row of ten holes under J23. It is not in these files.
 
 1. The 2 $ for five boards exist only in the desktop app [JLCONE](https://jlcpcb.com/help/article/jlcone-desktop-app), not on the web any more. Prices from 2026-12-24, computed from the
    [JLCPCB price list](https://jlcpcb.com/help/article/pcb-assembly-price), the quote decides.
@@ -35,11 +35,11 @@ Everything marked `OPTION` on the board stays empty, it is not in these files.
 
 | Connector | What goes there |
 |---|---|
-| J1 | [the cable](../docs/WIRING.md#the-cable-to-j23-without-crimping) to **J23** of the Buddy board, 1:1 |
+| J23 | [the cable](../docs/WIRING.md#the-cable-to-j23-without-crimping) to J23 of the Buddy board, pin to the same pin |
 | J2 | 24 V 2 A adapter, 5.5/2.1 mm, plus in the middle |
 | J6 | or 24 V by two wires from the printer, under M4 screws, [with a fuse](../docs/WIRING.md#4-24-v-from-the-printer). **J2 or J6, never both** |
-| J5 | MMU with the MK4 cable |
-| J3 + J4 | MMU with the MK3 cable: signals + 24 V. [Brown wire to `BRN`](../docs/WIRING.md#2-mmu3). J4 are two holes for M4 screws, for the forks of the cable |
+| J5 | `MMU MK4 CABLE` |
+| J3 + J4 | `MMU MK3S CABLE`: signals + 24 V. [Brown wire to `BRN`](../docs/WIRING.md#2-mmu3). J4 are two holes for M4 screws, for the forks of the cable |
 
 Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../docs/WIRING.md). Pin names are on the board, the tables on its back.
 
@@ -51,7 +51,7 @@ Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../doc
 | `24V IN` | 24 V came to J2 or J6 |
 | `24V OUT` | they got through the fuse and the protection, the MMU has them |
 | `5V6` | the converter works |
-| `SWAPPED`, **red** | plus and minus of the input are swapped, unplug it |
+| `WRONG`, **red** | plus and minus of the input are swapped, unplug it |
 
 ## Options, all empty
 
@@ -59,11 +59,11 @@ They cost nothing, parts are in [bom_options.csv](adapter/jlc/bom_options.csv).
 
 | Fit | You get |
 |---|---|
-| J7 | all pins of J23 on a 2.54 mm header: Dupont cable instead of J1, or a breakout for another project |
+| J7, the row under J23 | the same ten pins on a 2.54 mm header: for a cable from Dupont wires, or a breakout for another project |
 | J8, Q6, R15, R16 and **D8** | a switch for 24 V up to 0.5 A on PB5: fan, light, relay. The load goes between `24V` and `OUT` |
 | J8, Q6, R15, R16, **D9 and R17** | 5 V and data for a few WS2812 LEDs on PB5. Solder only three pins of J8, `24V` stays empty: a plug one pin off kills the first LED. **D8 or R17, never both** |
 
-The firmware does not drive PB5 yet. The holes behind J5 are its unused pins: RS485 -, RS485 + and AC fault. Ideas what to hang there: [I/O bible](../docs/BUDDY_IO_BIBLE.md).
+The firmware does not drive PB5 yet. The three small holes behind J5 are its unused pins 2, 4 and 8: RS485 -, RS485 + and AC fault. Ideas what to hang there: [I/O bible](../docs/BUDDY_IO_BIBLE.md).
 
 ## How it works
 
@@ -82,7 +82,7 @@ The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 |---|---|
 | [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
 | `adapter/prevadec_spojitosti.kicad_pro` | the whole project, KiCad 7 or newer |
-| `adapter/MINI_MMU.pretty` | own footprints: J1, J2, J5, F1 from the datasheets, J4 and J6 for M4 screws, the test holes |
+| `adapter/MINI_MMU.pretty` | own footprints: J23, J2, J5, F1 from the datasheets, J4 and J6 for M4 screws, the test holes |
 | `adapter/jlc/` | everything for the order |
 | [cable-j23.pdf](cable-j23.pdf) | drawing of the cable to J23 for whoever makes it |
 | `make_schematic.py`, `make_pcb.py` | generate all of it and check it: netlist against the expected one, the rules of JLCPCB. **Changed the board by hand in KiCad? Never run them again**, they would overwrite it |

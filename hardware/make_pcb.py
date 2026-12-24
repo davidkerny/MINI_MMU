@@ -30,7 +30,7 @@ F, B = pcbnew.F_Cu, pcbnew.B_Cu
 # Parts: x, y, angle of the footprint | x, y, angle of its name on the board, None = the name is in TEXTS or nowhere
 PLACE = {
     # left: the printer at the top edge, the level shifter with one column for every signal, the MMU at the bottom edge
-    'J1': ((12.5, 4.6, 0), None), 'J7': ((12.5, 16.4, 90), None),
+    'J23': ((12.5, 4.6, 0), None), 'J7': ((12.5, 16.4, 90), None),
     'R1': ((14.4, 21.3, 90), (16.1, 21.3, 90)), 'Q1': ((13.45, 27.1, 270), (15.4, 28.7, 0)), 'R4': ((10.83, 31.4, 90), (9.1, 31.4, 90)),
     'R2': ((19.4, 21.3, 90), (21.1, 21.3, 90)), 'Q2': ((18.45, 27.1, 270), (20.4, 28.7, 0)), 'R6': ((18.45, 31.4, 270), (20.1, 31.4, 90)),
     'R5': ((15.91, 31.4, 90), (14.35, 31.4, 90)),
@@ -44,7 +44,7 @@ PLACE = {
     'R7': ((28.74, 20.6, 0), (28.74, 18.9, 0)), 'D3': ((32.6, 20.6, 180), (31.6, 18.9, 0)), 'R10': ((28.74, 23, 0), (28.74, 24.8, 0)), 'D4': ((32.6, 23, 180), (31.6, 24.8, 0)),
     'C3': ((56.6, 25.4, 90), (55.36, 22.6, 90)), 'U1': ((53.6, 31, 270), (57.2, 34.3, 0)), 'D2': ((52.9, 23.6, 90), (52.9, 19.3, 0)),
     'R14': ((49.65, 29.6, 90), (48.1, 30.1, 90)), 'R13': ((49.65, 33.3, 90), (48.1, 33.4, 90)),
-    'L1': ((45.6, 26, 180), (43.1, 32.05, 0)), 'C2': ((34.6, 29.25, 90), (37.4, 31.6, 0)), 'C1': ((45.05, 38, 0), (50.8, 37.4, 0)),
+    'L1': ((45.6, 26, 180), (43.1, 32.05, 0)), 'C2': ((34.6, 29.25, 90), (37.4, 31.6, 0)), 'C1': ((56, 40.1, 90), (51.4, 38.85, 0)),
     # right: 24 V from the top and from the right edge, the fuse, the protection, down to the MMU
     'J6': ((69.5, 5.5, 180), None), 'J2': ((70.5, 21, 180), None), 'F1': ((63.5, 14, 270), None), 'D1': ((59.5, 19.4, 90), (57.7, 19.8, 90)),
     'Q4': ((60.3, 26.5, 90), (62.8, 26.5, 90)), 'Q5': ((65.3, 26.5, 90), (67.7, 26.5, 90)), 'R9': ((59.35, 31.6, 270), (61.05, 31.6, 90)), 'R8': ((64.35, 31.6, 90), (66.05, 31.6, 90)),
@@ -55,17 +55,17 @@ PLACE = {
 }
 # net, layer (F = top, B = bottom), width, points: pad or x,y; * = via. A slanted stretch goes straight first, then at 45 degrees. Corners are cut.
 ROUTES = '''
-/PE0 F .3 J1.1 12.5,16.4 Q1.2
+/PE0 F .3 J23.1 12.5,16.4 Q1.2
 /PE0 F .3 12.5,20.3 R1.2
-/PB6_TX F .3 J1.3 17.5,16.4 Q2.2
+/PB6_TX F .3 J23.3 17.5,16.4 Q2.2
 /PB6_TX F .3 17.5,20.3 R2.2
-/PB7_RX F .3 J1.4 20,16.4 22.5,18.9 Q3.2
+/PB7_RX F .3 J23.4 20,16.4 22.5,18.9 Q3.2
 /PB7_RX F .3 22.5,20.3 R3.2
-/PB5 F .3 J1.2 15,16.4
-/PB5 B .3 J1.2 15,7.6 36.5,7.6 42.51,13.61 43.75,13.61
+/PB5 F .3 J23.2 15,16.4
+/PB5 B .3 J23.2 15,7.6 36.5,7.6 42.51,13.61 43.75,13.61
 /PB5 F .3 43.75,13.61* R15.1
-/+3V3 F .5 J1.7 27.5,16.4
-/+3V3 F .5 J1.8 30,16.4
+/+3V3 F .5 J23.7 27.5,16.4
+/+3V3 F .5 J23.8 30,16.4
 /+3V3 F .5 J7.7 J7.8
 /+3V3 B .5 J7.7 27.74,24.1 14.4,24.1
 /+3V3 F .3 R1.1 14.4,24.1* Q1.1
@@ -123,24 +123,24 @@ GND F .5 Q6.2 47.5,19.75*
 AREAS = '''
 /24V_IN 49.9,0.6 61.1,0.6 61.1,11.8 69.7,11.8 69.7,18.9 73.7,18.9 73.7,24.6 67.4,24.6 67.4,16.2 57.6,16.2 57.6,11.1 49.9,11.1
 F1.2 61.6,17.2 66.3,17.2 66.3,26.2 58.6,26.2 58.6,20 61.6,20
-+24V 60.35,26.8 67.3,26.8 67.3,41.6 56.4,41.6 56.4,53.4 43.4,53.4 43.4,50.6 35.1,50.6 35.1,47.4 43.4,47.4 43.4,36.2 56.2,36.2 56.2,29.9 55,29.9 55,25.9 57.9,25.9 57.9,36.2 60.35,36.2
++24V 60.35,26.8 67.3,26.8 67.3,42.4 56.4,42.4 56.4,53.4 43.4,53.4 43.4,50.6 35.1,50.6 35.1,47.4 43.4,47.4 43.4,38.85 57.1,38.85 57.1,37.2 56.2,36.3 56.2,29.9 55,29.9 55,25.9 57.9,25.9 57.9,36.2 60.35,36.2
 U1.2 44.3,24.8 51.4,24.8 51.9,24.3 53.9,24.3 53.9,26.9 54.6,27.6 54.6,29.3 53.87,29.3 53.87,27.83 53.24,27.2 44.3,27.2
 '''
 # Vias between the two sides of the ground: along the edges, and where a part or a piece of copper needs one
 GND_VIAS = '''
-1.5,10 1.5,18.5 1.5,27 1.5,35.5 1.5,44 40.4,52.6 71.5,52.5 76,52.5 82.5,45.6 82.5,35.4 82.5,14 76.5,1.5 9.5,1.5
+1.5,10 1.5,18.5 1.5,27 1.5,35.5 1.5,44 40.4,52.6 71.5,52.5 76,52.5 82.9,44.4 82.5,35.4 82.5,14 76.5,1.5 9.5,1.5
 34.65,40.9 34.65,42.5 34.65,44.1 21.6,33 24.4,39 24.5,45 17.18,37.8 7,27 7,18.5 24.3,10.5 60.5,44.5 51.56,17.5 66,10.2
 51.2,21 51.2,22.2 56.8,22.9 56.8,21.6 51.2,30.2 54,31.1 55,31.1 51.7,35.2 53.6,35.2 55.3,35.2
 '''
 FULL_PADS = 'Q4.2 Q4.3 Q5.2 Q5.3 D1.1 D1.2 J4.1 J6.2 J5.10 J5.12 U1.1 U1.2 U1.5 U1.6 U1.7 U1.8 D2.1 D2.2 C3.1 C3.2 L1.1'  # the pulse and the whole current go through them: no thermal relief
 # Frames around the options: x0, y0, x1, y1
 FRAMES = ((38.3, 0.9, 49.85, 20.4),)
-# The mark of the maker, a diode standing on its anode: polygons
-MARK = (((3.5, 39.5), (5.7, 39.5), (4.6, 37.5)), ((3.5, 37.5), (5.7, 37.5), (5.7, 37.1), (3.5, 37.1)), ((4.5, 40.3), (4.7, 40.3), (4.7, 36.5), (4.5, 36.5)))
+# The mark of the maker, a diode: polygons
+MARK = (((70.7, 47.05), (70.7, 48.45), (72, 47.75)), ((72, 47.05), (72, 48.45), (72.25, 48.45), (72.25, 47.05)), ((70.1, 47.68), (70.1, 47.82), (72.85, 47.82), (72.85, 47.68)))
 
 # Texts on the board: side (F front, B back, A both), x, y, angle, size, side of the text where x,y is (l, c, r), text
 TEXTS = '''
-A 23.75 1.25 0 1 c J1 TO J23 OF THE BUDDY BOARD
+A 23.75 1.25 0 1 c J23  MINI BUDDY BOARD
 A 12.5 14.7 90 1 l PE0 RST
 A 15.04 14.7 90 1 l PB5
 A 17.58 14.7 90 1 l PB6 TX
@@ -151,7 +151,6 @@ A 27.74 14.7 90 1 l 3V3
 A 30.28 14.7 90 1 l 3V3
 A 32.82 14.7 90 1 l GND
 A 35.36 14.7 90 1 l GND
-F 19.7 18.9 0 1 c J7 OPTION
 A 44.1 2.1 0 1 c J8 OPTION
 A 40.3 9.2 90 1 l 5V
 A 42.84 9.2 90 1 l GND
@@ -160,7 +159,7 @@ A 47.92 9.2 90 1 l 24V
 F 34.7 20.6 0 1 l 3V3
 F 34.7 23 0 1 l 5V6
 F 76.1 28.2 0 1 l 24V IN
-F 76.1 30.5 0 1 l SWAPPED
+F 76.1 30.5 0 1 l WRONG
 F 76.1 32.8 0 1 l 24V OUT
 A 55.5 12.2 0 1.2 c +24V
 A 69.5 12.2 0 1.2 c GND
@@ -174,7 +173,8 @@ F 76.3 36.6 0 1 c J2 OR J6
 F 76.3 38.2 0 1 c NEVER BOTH
 B 76.5 27.4 0 1 c J2 OR J6
 B 76.5 29 0 1 c NEVER BOTH
-A 15.4 52.6 0 1 c J3 MMU, MK3 CABLE
+A 15.9 52.6 0 1 c MMU MK3S CABLE
+A 7.6 46.5 0 1 c J3
 A 10.83 44.3 90 1 l RESET
 A 13.37 44.3 90 1 l GND
 A 15.91 44.3 90 1 l MMU TX
@@ -187,29 +187,21 @@ F 29.75 37.3 90 1 l MMU RX
 F 31.25 37.3 90 1 l MMU TX
 F 32.75 37.3 90 1 l 5V6
 F 35.75 36.8 0 1 c GND
-F 42.3 52.4 90 1 l J5 MMU, MK4 CABLE
-F 28.8 50.5 0 1 r RS485
-F 29.75 52 0 1 c -
-F 31.25 52 0 1 c +
-F 35.2 50.5 0 1 l FAULT
-B 28.8 50.5 0 1 l RS485
-B 29.75 52 0 1 c -
-B 31.25 52 0 1 c +
-B 35.2 50.5 0 1 r FAULT
+F 33.5 52.6 0 1 c MMU MK4 CABLE
+F 42.35 43.5 0 1 c J5
 A 50.5 42.05 0 1.2 c +24V
 A 64.5 42.05 0 1.2 c GND
 A 57.5 53 90 1 l J4 MMU 24V
 F 76 40.6 0 1.8 c Převaděč
 F 76 43.2 0 1.8 c spojitosti
-F 76 45.6 0 1 c rev F
-F 4.6 35.7 90 1.8 l KATODA OLOMÓC
+F 76 45.7 0 1 c KATODA OLOMÓC
+F 73.2 47.75 0 1 l rev F
 B 82 32 0 1.8 l Převaděč spojitosti
-B 82 34.5 0 1 l PRUSA MINI TO MMU3, rev F
-B 82 36.3 0 1 l github.com/davidkerny/MINI_MMU
-B 82 38.6 0 1.2 l KATODA OLOMÓC
-B 46.5 18.8 0 1 l J1 J7: PINS 5, 6
+B 82 34.4 0 1.2 l KATODA OLOMÓC, rev F
+B 82 36.1 0 1 l github.com/davidkerny/MINI_MMU
+B 46.5 18.8 0 1 l J23: PINS 5, 6
 B 46.5 20.4 0 1 l STAY EMPTY (EEPROM)
-B 43.4 36.3 0 1.2 l J5 MMU, MK4 CABLE
+B 43.4 36.3 0 1.2 l J5 MMU MK4 CABLE
 B 43.4 38.2 0 1 l 1 MMU RX
 B 43.4 40 0 1 l 3 MMU TX
 B 43.4 41.8 0 1 l 5 5V6
@@ -302,6 +294,10 @@ class Board:
             fp.Reference().SetPosition(at(*name_place[:2]))
             fp.Reference().SetTextAngleDegrees(name_place[2] - place[2])
             fp.Reference().SetKeepUpright(False)
+        if ref == 'C1':  # its plus sign goes to the other side, left of it stands +24V of J4
+            for g in fp.GraphicalItems():
+                if g.GetLayer() == pcbnew.F_SilkS and isinstance(g, pcbnew.FP_SHAPE) and g.GetEnd0().x < -mm(1.5):
+                    g.Move(pcbnew.VECTOR2I(0, mm(3.678)))
         if dnp:
             fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
         for p in fp.Pads():

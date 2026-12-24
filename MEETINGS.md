@@ -155,3 +155,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: another model reviewed what is new in revision F.** No mistake in the circuit, four finds. Fixed: a track to the empty J8 was cutting the ground of the converter in two. Written down: three pins
   only for the LEDs. Left: the bigger capacitor of the datasheet is for 2 A, and a short on 5V6 makes the coil hot instead of blowing the fuse.
 - **SH: add the new icons another agent made and check that they show.** -> Pull request 1, patch 0033. Two of the chosen ones had square corners, now they are round like the rest.
+- **SH: the connector to the printer is J23 on this board too, the same as on the Buddy board.** -> Renamed on the board, in the schematic, the order files, the documents and the drawing of the cable. No `J1` any more.
+- **SH: C1 stands in a stupid place, it can sit on the border of its two nets.** -> It does now, every leg in its own copper.
+- **SH: the texts.** -> `SWAPPED` is `WRONG`. Katoda Olomóc is right under the name. The labels of the two MMU cables stand at the edge of the board, J3 and J5 next to the connectors. No text at J7 and
+  at the test holes, the table is on the back. Still revision F, nobody has ordered it.

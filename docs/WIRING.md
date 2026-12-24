@@ -15,7 +15,7 @@
  24 V 2 A brick ────────────► J2  ┐ one of
  24 V wires from the printer ► J6  ┘ the two         one of ┌ J5 ─────── MK4 cable ──► MMU3
                                         ADAPTER      the two └ J3 + J4 ── MK3 cable ──► MMU3
- Buddy J23 ── 1:1 ──────────► J1
+ Buddy J23 ── 1:1 ──────────► J23
 ```
 
 ## 1. Buddy board, J23
@@ -23,7 +23,7 @@
 Molex MicroClasp, one row of 10 pins, 2.0 mm. **Pin 1 is next to the USB-A port.**
 What plugs into it: [the cable](#the-cable-to-j23-without-crimping).
 
-| J23 pin | Signal | Direction | Adapter J1, J7 |
+| J23 pin | Signal | Direction | Adapter J23, J7 |
 |---|---|---|---|
 | **1** | RESET of the MMU (PE0) | printer → MMU | 1 |
 | 2 | PB5, free: LEDs, a switch, an input | the firmware does not use it yet | 2 (optional) |
@@ -36,7 +36,7 @@ What plugs into it: [the cable](#the-cable-to-j23-without-crimping).
 | **9** | GND | - | 9 |
 | 10 | GND | - | 10 (optional) |
 
-The cable is **1:1**: J23 pin N goes to J1 pin N. J1 on the adapter is a JST XH, 2.5 mm, 10 pins. The empty place J7 below it has the same pins on 2.54 mm, for Dupont wires.
+The cable is **1:1**: pin N goes to pin N. Both ends are called J23 but the connectors are different, the one on the adapter is a JST XH, 2.5 mm. The empty row J7 below it has the same pins on 2.54 mm, for Dupont wires.
 
 ### The cable to J23, without crimping
 
@@ -99,16 +99,16 @@ The power connector P2 (4 pins):
 
    | Where | Right | Wrong means |
    |---|---|---|
-   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `SWAPPED`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: a short, the fuse is hot |
+   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `WRONG`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: a short, the fuse is hot |
    | J3 pins 1, 2 and 5 to 4 | 5.4 to 5.9 V, `5V6` is green | do not connect anything, look at U1, R13 and R14 |
-   | J1 pins 1, 3, 4 and 7 to 9 | under 0.5 V | there is a short between the two sides |
+   | J23 of the adapter, pins 1, 3, 4 and 7 to 9 | under 0.5 V | there is a short between the two sides |
 
 5. Unplug the brick. Connect J23 of the printer, no MMU yet. Switch on the printer, then the brick, and measure:
 
    | Where | Right | Wrong means |
    |---|---|---|
    | J3 pins 2 and 5 to 4 | still the same | the cable to J23 is the other way round, or a level shifter does not work |
-   | J1 pin 7 to 9 | 3.2 to 3.4 V, `3V3` is green | do not go on |
+   | J23 of the adapter, pin 7 to 9 | 3.2 to 3.4 V, `3V3` is green | do not go on |
 
 6. Everything off. Connect the MMU with **one** of the two cables. First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on
    the printer.
@@ -126,7 +126,7 @@ J5 faston of the Buddy board (+24 V, behind the power switch) ─┬─ back to 
 M3 screw of the Buddy board (GND) ── ring terminal ────────────────────────────────────────────────────────► J6 GND
 ```
 
-J6 are two holes for M4 screws like J4, put M4 rings or forks on the wires. **Nothing in the jack J2 then**, one 24 V source only. Before J1 gets its cable, measure
+J6 are two holes for M4 screws like J4, put M4 rings or forks on the wires. **Nothing in the jack J2 then**, one 24 V source only. Before you plug in the cable to J23, measure
 +24 V and GND at J6: with the two swapped the current goes through the J23 cable.
 
 | Wire | From | Notes |
@@ -150,7 +150,7 @@ are two ground wires between the same two boards a few centimetres long; at 1152
 **And 5 V?** The adapter makes 5.6 V from the 24 V: 2 mA for its level shifter, the rest for an older MMU without the power board, that one takes about 0.15 A. The MMU3 does not touch them,
 its power board has a converter of its own.
 
-**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `SWAPPED`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
+**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `WRONG`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
 saves the J23 cable. At the MMU connectors nothing helps. So measure first, plug in later.
 
 **What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the
