@@ -13,7 +13,7 @@ let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 
 
 | | You get | 5 boards, without shipping |
 |---|---|---|
-| **Lazy as a pig** | JLC mounts everything but J23, that one is yours to solder, 1 $ in any big shop (Molex 55932-1010): [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 30 $ |
+| **Lazy as a pig** | JLC mounts all 43 parts, but has to buy J23 first (point 7): [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 39 $ |
 | Only the small parts | JLC mounts 35 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 8 $ for the rest |
 | Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 17 $ for parts, they are sold by 5 to 100 pieces |
 
@@ -26,9 +26,10 @@ Everything marked `OPTION` on the board stays empty, and so does the row of ten 
    The one that matters most is J5: its wide gap belongs to the edge of the board, next to the three test holes. **The wrong way round it sends 24 V to the signals.**
 4. Only the MK4 cable needs J5, the dearest part. With the MK3 cable leave it out, it saves 7 $.
 5. Something sold out? The column `MPN` says what to replace. The jack J2 has to be a type for 30 V and 2 A, most of its lookalikes are for 12 V.
-6. Two mounted boards are enough? 23 $ instead of 30 $, the other three come bare.
-7. **J23 is out of stock at JLCPCB** (2026-12-25), the page will say so. Untick it and solder its ten pins, or let them buy it:
-   [Global Sourcing](https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service), two or three weeks more, some 8 $ for five boards.
+6. **Two mounted boards are enough? 27 $ instead of 39 $**, the other three come bare.
+7. **J23 is out of stock at JLCPCB** (2026-12-25), let them buy it as `0559321010` through
+   [Global Sourcing](https://jlcpcb.com/features/global-sourcing-parts) before you order the boards. It takes two to four weeks. The terms speak of 20 $ for the inspection of a connector, the page says nobody pays it now: look into the cart.
+   A single one from a shop costs 1 $ and the postage many times more.
 8. **Into the EU there is more to pay.** A private person pays shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. DHL, UPS and FedEx charge another
    [364 to 416 CZK at least](https://jlcpcb.com/help/article/eu-customs-reform-faq) in the Czech Republic for paying the duty for you, more than half of what the boards cost. Compare the whole price, not only the shipping.
 9. The cable to J23 is not a part of it: [how to get one](../docs/WIRING.md#the-cable-to-j23-without-crimping).

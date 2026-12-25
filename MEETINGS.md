@@ -217,3 +217,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: the same connector on both ends of the cable to J23.** -> Revision G5. J23 of the adapter is the one of the printer, Molex 55932-1010, instead of a JST XH. Pin 1 did not move, the lines run into the new pins,
   the name stands around the latch, everything else is G4. The JST was there because JLCPCB has the Molex out of stock: J23 gets soldered by hand or JLCPCB buys it. The cable has a wire on pin 8 too, so it is the same
   from both ends whichever way somebody counts the pins. No soldering and no crimping any more: two housings and eight wires with contacts on both ends.
+- **SH: find a ready-made cable, the cheapest with the postage, in one order with the boards.** -> There is none with ten pins, Molex ends at eight. The cheapest is the one LCSC makes after our drawing, in one parcel with the
+  boards. J23 of the board is cheapest when JLCPCB buys and mounts it: the connector is 1 $, the postage from a shop is many times that. The CEO advised to solder it by hand and forgot the postage.

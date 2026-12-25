@@ -40,6 +40,8 @@ The cable is **1:1**: pin N goes to pin N. **Both ends are the same connector, p
 
 ### The cable to J23, without crimping
 
+Nobody sells this one off the shelf: Molex makes the ready cables (series 15136) with 2 to 8 pins only.
+
 | | What to buy | Your work |
 |---|---|---|
 | **Ready-made** | [the drawing](../hardware/cable-j23.pdf) for [LCSC](https://www.lcsc.com/help-center/custom-cables/submit-custom-cables-order). 20 cm. They make a single piece too, answer with a price within 24 hours, make it in 7 to 15 days, and it can [travel with the boards](https://www.lcsc.com/help-center/custom-cables/combine-orders-with-custom-cables): the same account, address and currency, before the boards are packed | upload the drawing, plug it in |
