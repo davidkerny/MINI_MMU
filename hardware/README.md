@@ -17,7 +17,7 @@ let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 
 | Only the small parts | JLC mounts 35 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 8 $ for the rest |
 | Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 17 $ for parts, they are sold by 5 to 100 pieces |
 
-Everything marked `OPTION` on the board stays empty, and so does the row of ten holes under J23. It is not in these files.
+Everything marked `OPTION` on the board stays empty, and so do J23 and the row of ten holes under it. They are not in these files.
 
 1. The 2 $ for five boards exist only in the desktop app [JLCONE](https://jlcpcb.com/help/article/jlcone-desktop-app), not on the web any more. Prices from 2026-12-24, computed from the
    [JLCPCB price list](https://jlcpcb.com/help/article/pcb-assembly-price), the quote decides.
@@ -27,12 +27,10 @@ Everything marked `OPTION` on the board stays empty, and so does the row of ten 
 4. Only the MK4 cable needs J5, the dearest part. With the MK3 cable leave it out, it saves 7 $.
 5. Something sold out? The column `MPN` says what to replace. The jack J2 has to be a type for 30 V and 2 A, most of its lookalikes are for 12 V.
 6. **Two mounted boards are enough? 23 $ instead of 30 $**, the other three come bare.
-7. **Untick J23**, JLCPCB does not have it in stock (2026-12-25). The wires of the cable go straight into the row of holes under it. Want the connector? Let them buy it as `0559321010` through
-   [Global Sourcing](https://jlcpcb.com/features/global-sourcing-parts) first: two to four weeks more, 39 $ for five boards, 27 $ with two mounted. The terms speak of 20 $ for the inspection of a connector,
-   the page says nobody pays it now: look into the cart.
+7. J23 is not in the files on purpose: the wires of the cable go straight into the row of holes under it, and JLCPCB does not have it in stock (2026-12-25). Want the connector? Solder in a Molex 55932-1010.
 8. **Into the EU there is more to pay.** A private person pays shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. DHL, UPS and FedEx charge another
    [364 to 416 CZK at least](https://jlcpcb.com/help/article/eu-customs-reform-faq) in the Czech Republic for paying the duty for you, more than half of what the boards cost. Compare the whole price, not only the shipping.
-9. The cable to J23 is not a part of it: [how to get one](../docs/WIRING.md#the-cable-to-j23-without-crimping).
+9. The cable to J23 is not a part of it: [how to get one, even in the same parcel](../docs/WIRING.md#the-cable-to-j23-without-crimping).
 
 ## What goes where
 

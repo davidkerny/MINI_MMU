@@ -21,6 +21,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'adapter')
 PCB, SCH = (os.path.join(OUT, NAME + end) for end in ('.kicad_pcb', '.kicad_sch'))
 
 # What the pins of the connectors carry, the same as in docs/WIRING.md. "-" goes nowhere, "*" only to a test hole.
+# Not ordered although the board has a place for it: the wires of the cable get soldered into J7 instead
+LEFT_OUT = {'J23'}
+
 # The worst mistakes hide here: 24 V in a signal wire, or something on pins 5 and 6 of J23, the memory with the settings of the printer
 PINS = {
     'J23': 'PE0 PB5 PB6_TX PB7_RX - - +3V3 +3V3 GND GND',
@@ -136,7 +139,7 @@ def read_parts(board):
         for p in children(f, 'pad'):
             px, py = map(float, children(p, 'at')[0][1:3])
             pads.append((p[1], x + px * c + py * s, -(y - px * s + py * c)))
-        fields.update(footprint=f[1].split(':')[1], turn=turn, pads=pads, fitted='dnp' not in children(f, 'attr')[0], side='Top' if children(f, 'layer')[0][1] == 'F.Cu' else 'Bottom')
+        fields.update(footprint=f[1].split(':')[1], turn=turn, pads=pads, fitted='dnp' not in children(f, 'attr')[0] and fields['Reference'] not in LEFT_OUT, side='Top' if children(f, 'layer')[0][1] == 'F.Cu' else 'Bottom')
         parts[fields['Reference']] = fields
     return dict(sorted(parts.items(), key=lambda p: number(p[0])))
 

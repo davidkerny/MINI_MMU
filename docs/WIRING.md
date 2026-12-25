@@ -45,11 +45,19 @@ Nobody sells this one off the shelf: Molex makes the ready cables (series 15136)
 | | What to buy | Your work |
 |---|---|---|
 | **One plug and bare wires, the cheapest** | [this drawing](../hardware/cable-j23-one-plug.pdf) for [LCSC](https://www.lcsc.com/help-center/custom-cables/submit-custom-cables-order), 20 cm | solder the wires into the holes of J7 on the adapter: white `PE0 RST`, blue `PB5`, green `PB6 TX`, yellow `PB7 RX`, red `3V3` twice, black `GND` twice. The adapter needs no J23 |
-| **A plug on both ends** | [this drawing](../hardware/cable-j23.pdf) for the same LCSC, 20 cm | plug it in |
+| **A plug on both ends** | [this drawing](../hardware/cable-j23.pdf) for the same LCSC, 20 cm | solder a Molex 55932-1010 into J23 of the adapter, the board comes without it. Then plug it in |
 | **Click it together** | TME, Farnell or RS: two housings `51382-1000` and eight wires `79758-1002`, 30 cm with contacts on both ends, about 12 $ | click the wires in, the same number on both ends: 1 to 4 and 7 to 10. No tools |
 | **With all ten wires** | a cable with `51382-1000` on both ends, wired 1:1 | **first pull the wires 5 and 6 out of both plugs**, before it goes anywhere near the printer: a needle under the tongue of the contact, out it goes |
 
-LCSC makes a single piece too, answers with a price within 24 hours and makes it in 7 to 15 days. It can [travel with the boards](https://www.lcsc.com/help-center/custom-cables/combine-orders-with-custom-cables): the same account, address and currency, before the boards are packed.
+LCSC makes a single piece too, answers with a price within 24 hours and makes it in 7 to 15 days. 
+
+**In one parcel with the boards?** They are two orders under one account, both in the same currency, and [LCSC sends them together](https://www.lcsc.com/help-center/ordering-quotation/combine-lcsc-jlcpcb-orders):
+
+1. Let LCSC price the cable.
+2. Order the boards at JLCPCB **to the warehouse of LCSC in Hong Kong**, the address is on that page. It cannot be changed after you pay.
+3. Pay the cable at LCSC to your own address and tick the order of the boards as the one to combine. It is not there? Write to their support before you pay.
+
+Compare it with two parcels first: the way to Hong Kong is not free either, and a combined order cannot be split again.
 
 - **Where is 1?** Wires towards you, latch up: on the left. In J23 it sits next to the USB-A port. Do not count by a catalogue, some libraries have it the other way round.
 - **Do not buy Dupont wires with 2.0 mm ends.** They look right and do not fit: J23 has ribs between the pins, higher than the pins (measured on the library models, not on the real thing).

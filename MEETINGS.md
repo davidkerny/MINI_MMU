@@ -221,3 +221,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   boards. J23 of the board is cheapest when JLCPCB buys and mounts it: the connector is 1 $, the postage from a shop is many times that. The CEO advised to solder it by hand and forgot the postage.
 - **SH: a cable with one plug is fine too, the wires get soldered to the board.** -> The cheapest and the fastest way: the wires go into J7, J23 of the board stays empty and nobody has to buy it. The board does not change.
   Nobody sells such a cable with the right plug for sure, LCSC makes it after the second drawing.
+- **SH: the wires get soldered to the board for good.** -> J23 of the adapter is not ordered, the files for JLCPCB are without it (`LEFT_OUT` in `make_fab.py`), its holes stay. One parcel with the cable only when the boards go
+  to the warehouse of LCSC in Hong Kong, the CEO said "the same address" before and was wrong.
