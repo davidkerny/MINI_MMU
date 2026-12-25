@@ -58,7 +58,7 @@ An older MMU takes the cable straight into P1 and P2 and wants 5 V too. It gets 
 
 | | MMU2S without the power board | MMU3, or an MMU2S with the power board |
 |---|---|---|
-| Cable | **its own MMU2S cable only**, J3 + J4. The other two have no 5 V wire | the MK4 cable to J5, or the one for the MK3S+ to J3 + J4 |
+| Cable | its own MMU2S cable, J3 + J4. The cables of the MMU3 do not fit it, they have another connector | the MK4 cable to J5, or the one for the MK3S+ to J3 + J4 |
 | 5.6 V from | our board, through the blue wire | its power board, ours is not connected to it |
 | Firmware inside | **flash 3.0.4 first**, the file is called `MMU2S_MMU3_FW3.0.4.hex` | 3.0.4 |
 | VCC on the MMU board, computed | 5.0 V, worst case 4.1 to 5.6 V | 5.0 V, worst case 4.0 to 5.5 V |

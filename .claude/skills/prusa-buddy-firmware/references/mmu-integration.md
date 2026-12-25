@@ -140,7 +140,7 @@ J23.9 GND ---------------------> GND ---------- MMU P5.6 GND   (only with a sepa
   Pins, seen from the printer: 1 TX, 3 RX, 5 +5 V, 6 RESET, 7/9/11 GND, 10/12 +24 V; 2/4 RS485 and 8 AC fault are not used by the MMU3.
   Odd pins make one row, even pins the other, next to the wide gap of the socket; with the gap down pin 1 is top left. KiCad has no two-row CLIK-Mate,
   the footprint is in `hardware/adapter/MINI_MMU.pretty` of the MINI_MMU repository.
-- An MMU2S without the PD board works with firmware 3.0.4 (`MMU2S_MMU3_FW3.0.4.hex`), but only its own cable has the 5 V wire. The factory 1.0.x answers `ok` to `S0`, the printer then
+- An MMU2S without the PD board works with firmware 3.0.4 (`MMU2S_MMU3_FW3.0.4.hex`), with its own cable: it has the 5 V wire, those of the MMU3 end in another connector and do not fit P1. The factory 1.0.x answers `ok` to `S0`, the printer then
   shows `MMU FW UPDATE NEEDED` (04504), the same as for 3.0.3. An MMU that is silent from the start gives no error until the first command, only a grey `Filament` tile.
 - Wire colours of that 5-pin plug, from RESET to 5 V: MMU2S brown, empty, green, white, blue; MMU3 for the MK3S+ brown, black, white, blue, empty. Brown = RESET in both, white and blue move by a pin.
 - **MMU cable of the MK3 family**: a 5-pin 2.54 mm plug for the signals (same order as P1) and two separate power wires ending in M4 forks, a board needs two M4 screws for them.

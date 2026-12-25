@@ -198,6 +198,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: does it work with an MMU2S without the power board, fed by our 5.6 V, and with an MMU3 that makes its own?** -> CEO: yes for both, on a PC. The 5 V input of the MMU board is in the simulation now
   (wire, fuse, diode, 0.1 A) and the levels of its processor move with what is left: 5.0 V typical, 4.0 to 5.6 V when all parts are at their worst. No wrong message anywhere, with a motor along the cable
   either, the reset works. Our 5V6 and the power board of the MMU3 never meet, no cable joins them. The board stays as it is.
-- **CEO: two conditions for the MMU2S.** Its own cable, the other two have no 5 V wire. And 3.0.4 inside: tried in the simulator with an MMU that answers like the old 1.0.6, the printer says `MMU FW UPDATE NEEDED`.
+- **CEO: a condition for the MMU2S**: 3.0.4 inside. Tried in the simulator with an MMU that answers like the old 1.0.6, the printer says `MMU FW UPDATE NEEDED`.
 - **SH: a shorter text for a wrong firmware of the MMU**: `MMU firmware 3.0.4 required. Connect MMU to a computer and flash it using PrusaSlicer.` -> In the firmware, Czech too.
+- **SH: nobody can mix the cables up**, those of the MMU3 have another connector at the MMU. -> The guide says so.
 - **SH: the hourly check goes.** -> Cancelled.
