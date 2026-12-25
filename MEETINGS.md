@@ -209,4 +209,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   round it fits. Read from the picture and from the gerber, not mirrored. Letters of 0.7 mm stay, SH is sure they print well. Still revision G4.
 - **SH: small changes of the silkscreen in G4**: crosses at the pins 5 and 6 of J23 on the back, a lightning at `WRONG!!!`, texts and a few ground vias moved. -> Taken over, all checks pass, nothing corrected.
 - **SH: 24V IN is green, WRONG is red, and both have the same resistor. Will one be too bright?** -> Both get about 2 mA from R11, the green one is some ten times brighter (computed from the datasheets, not measured).
-  They never shine together. One resistor is on purpose: the two LEDs stand against each other and each keeps the 24 V the wrong way round off the other one, they stand only 5 V. CEO proposes to leave it, SH decides.
+  They never shine together. One resistor is on purpose: the two LEDs stand against each other and each keeps the 24 V the wrong way round off the other one, they stand only 5 V. **SH: leave them.** R11 stays 10k.
