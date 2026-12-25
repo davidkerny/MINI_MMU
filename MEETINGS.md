@@ -213,4 +213,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: the cable to J23 20 cm long, in one parcel with the boards.** -> The drawing says 200 mm instead of 300. LCSC makes the cable and ships it together with an order from JLCPCB, JLCPCB alone does not sell it.
 - **SH: J7 stays without a header, its holes are test points for development.** -> It was never in the order files, the guide says so now.
 - **SH: what would the output for addressable LEDs cost, only in theory?** -> D9, Q6, R15 to R17 mounted by JLCPCB: 0.3 $ for five boards. J8 by hand, three pins: a mounted one has four and the fourth is 24 V.
-  Not ordered, the firmware does not drive it yet.
+  The firmware does not drive it yet. **SH: leave it out.** J8 and the parts around it stay empty.
