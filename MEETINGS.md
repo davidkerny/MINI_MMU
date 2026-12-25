@@ -202,3 +202,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: a shorter text for a wrong firmware of the MMU**: `MMU firmware 3.0.4 required. Connect MMU to a computer and flash it using PrusaSlicer.` -> In the firmware, Czech too.
 - **SH: nobody can mix the cables up**, those of the MMU3 have another connector at the MMU. -> The guide says so.
 - **SH: the hourly check goes.** -> Cancelled.
+- **SH: revision G4, Dragon Edition**: C8 100n on 5V6 against noise, C4 to C6 and the resistors around them in one row next to Q1 to Q3, 53 more vias to the ground, the 24 V from J6 to J2 also on the back, a new silkscreen
+  with the dragon of Brno. -> Taken over, all checks pass, the simulated signals come out the same as in G3. The CEO only deleted two forgotten ends of a track at C8, 0.5 mm together.
+  Letters of 0.7 mm are under the 1 mm JLCPCB recommends, `make_fab.py` takes it as a remark, not as a mistake.

@@ -5518,16 +5518,16 @@
 		(uuid "f52ceacd-b643-5d47-a5c6-a2af37bc563a")
 	)
 	(junction
-		(at 250.19 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0c68b21c-4b06-5571-92dd-677c4a51aed5")
-	)
-	(junction
 		(at 149.86 38.1)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "1697f458-0fbb-5908-885c-f14f247bd9f6")
+	)
+	(junction
+		(at 250.19 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "201e51c2-955f-4321-80a7-bfbf17ec96a6")
 	)
 	(junction
 		(at 45.72 148.59)
@@ -5564,12 +5564,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "58651ede-6909-5acf-a0ea-502c43bb576a")
-	)
-	(junction
-		(at 214.63 133.35)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "67367207-63b6-5ce6-a5fb-91b1038669e0")
 	)
 	(junction
 		(at 33.02 45.72)
@@ -5632,6 +5626,12 @@
 		(uuid "954a907b-d929-5470-b364-2351920c0261")
 	)
 	(junction
+		(at 236.22 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9d98eac9-9429-46b7-929c-15fee3bb5286")
+	)
+	(junction
 		(at 116.84 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5642,6 +5642,18 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a91dc643-0b0f-5c93-ba7a-631ec3ca17b3")
+	)
+	(junction
+		(at 226.06 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ba57cfd1-77f8-4570-ab5e-6f05c9c0e31e")
+	)
+	(junction
+		(at 149.86 88.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bb421ba8-0dd2-56e5-a8e6-c3b80b9f9b1f")
 	)
 	(junction
 		(at 250.19 144.78)
@@ -5686,6 +5698,12 @@
 		(uuid "d1dc45e2-2d1f-52ae-b11e-447ef7355393")
 	)
 	(junction
+		(at 166.37 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d5e444fd-eda6-5b70-ae89-b08c0e6a6ed5")
+	)
+	(junction
 		(at 162.56 133.35)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5704,16 +5722,22 @@
 		(uuid "de4d8ea2-f962-5463-9034-f8764c26876a")
 	)
 	(junction
+		(at 214.63 133.35)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e00a12db-29ac-497c-ac20-98cdaaf98996")
+	)
+	(junction
 		(at 120.65 133.35)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e4e78626-dacd-536c-8400-6066953ffc6b")
 	)
 	(junction
-		(at 233.68 133.35)
+		(at 166.37 38.1)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e7cca773-30d8-5144-ae7b-fd133bb5faa9")
+		(uuid "ec4320ac-6977-5867-abdc-49df2997173a")
 	)
 	(junction
 		(at 33.02 91.44)
@@ -5748,6 +5772,16 @@
 	(no_connect
 		(at 35.56 43.18)
 		(uuid "e9f7e2fa-9800-52f2-9995-30c83d364719")
+	)
+	(wire
+		(pts
+			(xy 236.22 144.78) (xy 236.22 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00b44b42-0b89-4a8c-aa7e-7ce1bd253a7b")
 	)
 	(wire
 		(pts
@@ -5811,6 +5845,16 @@
 	)
 	(wire
 		(pts
+			(xy 149.86 38.1) (xy 156.21 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09a775d7-3ecc-59e3-ba1e-4f449b91a6d6")
+	)
+	(wire
+		(pts
 			(xy 241.3 39.37) (xy 243.84 39.37)
 		)
 		(stroke
@@ -5821,7 +5865,17 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 133.35) (xy 233.68 133.35)
+			(xy 163.83 38.1) (xy 166.37 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e7e2745-9883-59ee-a700-9e40c132065e")
+	)
+	(wire
+		(pts
+			(xy 223.52 133.35) (xy 226.06 133.35)
 		)
 		(stroke
 			(width 0)
@@ -5981,6 +6035,16 @@
 	)
 	(wire
 		(pts
+			(xy 166.37 38.1) (xy 168.91 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2d402936-7c3f-5bfe-88c4-921f0e3b7af7")
+	)
+	(wire
+		(pts
 			(xy 33.02 45.72) (xy 35.56 45.72)
 		)
 		(stroke
@@ -6118,6 +6182,16 @@
 			(type default)
 		)
 		(uuid "46f5213b-88cc-572a-85bf-6d3783197207")
+	)
+	(wire
+		(pts
+			(xy 163.83 63.5) (xy 166.37 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b5fce70-d5db-5ced-9183-40141462f11b")
 	)
 	(wire
 		(pts
@@ -6411,6 +6485,16 @@
 	)
 	(wire
 		(pts
+			(xy 236.22 157.48) (xy 236.22 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "791545a2-8a1e-459c-8937-d21c419db02b")
+	)
+	(wire
+		(pts
 			(xy 220.98 31.75) (xy 228.6 31.75)
 		)
 		(stroke
@@ -6421,7 +6505,7 @@
 	)
 	(wire
 		(pts
-			(xy 214.63 133.35) (xy 220.98 133.35)
+			(xy 214.63 133.35) (xy 215.9 133.35)
 		)
 		(stroke
 			(width 0)
@@ -6491,6 +6575,16 @@
 	)
 	(wire
 		(pts
+			(xy 163.83 88.9) (xy 168.91 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8648b28c-443b-5e06-9d8a-8776426c1ca2")
+	)
+	(wire
+		(pts
 			(xy 41.91 184.15) (xy 46.99 184.15)
 		)
 		(stroke
@@ -6541,7 +6635,7 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 133.35) (xy 233.68 138.43)
+			(xy 226.06 133.35) (xy 226.06 138.43)
 		)
 		(stroke
 			(width 0)
@@ -6601,6 +6695,16 @@
 	)
 	(wire
 		(pts
+			(xy 139.7 88.9) (xy 149.86 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a420d725-3b11-5287-8d9a-216fe84f176a")
+	)
+	(wire
+		(pts
 			(xy 226.06 44.45) (xy 226.06 45.72)
 		)
 		(stroke
@@ -6631,6 +6735,16 @@
 	)
 	(wire
 		(pts
+			(xy 149.86 88.9) (xy 156.21 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a98e5ab3-d08c-5339-990d-4dc4685c0f62")
+	)
+	(wire
+		(pts
 			(xy 33.02 48.26) (xy 35.56 48.26)
 		)
 		(stroke
@@ -6641,7 +6755,7 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 146.05) (xy 233.68 157.48)
+			(xy 226.06 146.05) (xy 226.06 157.48)
 		)
 		(stroke
 			(width 0)
@@ -6688,16 +6802,6 @@
 			(type default)
 		)
 		(uuid "b77f8927-1ed1-513c-b5ba-4eb01e52c4f4")
-	)
-	(wire
-		(pts
-			(xy 233.68 133.35) (xy 250.19 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b78bf6b6-bda2-5264-8bfa-4e69accdd536")
 	)
 	(wire
 		(pts
@@ -6851,6 +6955,16 @@
 	)
 	(wire
 		(pts
+			(xy 226.06 133.35) (xy 236.22 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d262784b-2fc1-456b-9f0d-25572d52933d")
+	)
+	(wire
+		(pts
 			(xy 220.98 73.66) (xy 228.6 73.66)
 		)
 		(stroke
@@ -6868,6 +6982,16 @@
 			(type default)
 		)
 		(uuid "d73471eb-2467-5bac-b6fb-62f9a5fe6672")
+	)
+	(wire
+		(pts
+			(xy 236.22 133.35) (xy 250.19 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d7c8d8b3-10f8-44ae-b316-2dbd3de13768")
 	)
 	(wire
 		(pts
@@ -7071,6 +7195,16 @@
 	)
 	(wire
 		(pts
+			(xy 166.37 63.5) (xy 168.91 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8aefe1d-a608-5b94-9a16-5854cb3ece50")
+	)
+	(wire
+		(pts
 			(xy 74.93 133.35) (xy 74.93 139.7)
 		)
 		(stroke
@@ -7138,6 +7272,16 @@
 			(justify right bottom)
 		)
 		(uuid "03ba1bd1-7393-5c06-9024-b1407b6ed0eb")
+	)
+	(label "+3V3"
+		(at 99.06 27.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0becff6c-b0d6-5212-87f5-2928ff81b9af")
 	)
 	(label "PB5"
 		(at 27.94 78.74 180)
@@ -7677,6 +7821,184 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 99.06 35.56 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "042f8f97-8115-5cc4-95d4-1bb119fc1b96")
+		(property "Reference" "#PWR41"
+			(at 101.6 34.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 99.06 40.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 99.06 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 99.06 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 99.06 35.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "be532f7c-26d4-5b56-9234-64cd60907f2e")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 236.22 148.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0732d94c-2c2d-4a19-8698-ec1f9b6fbae5")
+		(property "Reference" "C8"
+			(at 239.014 147.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n 50V"
+			(at 239.014 145.034 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 236.22 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 236.22 148.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
+			(at 236.22 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "YAGEO CC0805KRX7R9BB104"
+			(at 236.22 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8bd04392-2687-494d-856d-78284269618d")
+		)
+		(pin "2"
+			(uuid "696a21e1-7f38-4c7e-b3e1-611fe8cf5a0e")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "C8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Transistor_FET:BSS138")
 		(at 134.62 86.36 270)
 		(unit 1)
@@ -8198,6 +8520,108 @@
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
 					(reference "#FLG31")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 99.06 31.75 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1a2a9986-fa35-51fa-aeb0-1801634e5c62")
+		(property "Reference" "C7"
+			(at 101.854 30.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n 50V"
+			(at 101.854 33.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 99.06 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 99.06 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 99.06 31.75 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
+			(at 99.06 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "YAGEO CC0805KRX7R9BB104"
+			(at 99.06 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a5ec6450-97b7-5f4a-9c7d-44861bbe40de")
+		)
+		(pin "2"
+			(uuid "1819a86b-7161-5dbb-b8cd-e43dd280dce2")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "C7")
 					(unit 1)
 				)
 			)
@@ -8976,7 +9400,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 233.68 157.48 0)
+		(at 226.06 157.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8986,7 +9410,7 @@
 		(dnp no)
 		(uuid "32767c63-6433-55bb-b9f9-e082739cefd1")
 		(property "Reference" "#PWR28"
-			(at 236.22 156.21 0)
+			(at 228.6 156.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8997,7 +9421,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 233.68 162.56 0)
+			(at 226.06 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9007,7 +9431,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 233.68 157.48 0)
+			(at 226.06 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9018,7 +9442,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 157.48 0)
+			(at 226.06 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9029,7 +9453,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 233.68 157.48 0)
+			(at 226.06 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9706,6 +10130,108 @@
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
 					(reference "TP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 166.37 67.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3daa312c-8b10-5c40-a796-962f24c1c817")
+		(property "Reference" "C4"
+			(at 169.164 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1n 50V"
+			(at 169.164 68.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 166.37 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 166.37 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C46653"
+			(at 166.37 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21B102KBCNNNC"
+			(at 166.37 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a4011750-5930-5221-90db-6407007dd436")
+		)
+		(pin "2"
+			(uuid "4879438c-83fa-5d03-bd81-376ac7514f81")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "C4")
 					(unit 1)
 				)
 			)
@@ -10580,6 +11106,82 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 166.37 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5c789d19-1f8e-560f-a4dc-25d08f63629c")
+		(property "Reference" "#PWR39"
+			(at 168.91 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 166.37 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 166.37 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 166.37 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d76b8a5f-82bf-5e9f-86bd-acaa510e1c9e")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR39")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 214.63 157.48 0)
 		(unit 1)
 		(body_style 1)
@@ -11155,6 +11757,82 @@
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
 					(reference "D4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 149.86 96.52 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "67ca0ad7-4941-51f3-90d7-7c582c964b11")
+		(property "Reference" "#PWR40"
+			(at 152.4 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 149.86 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 149.86 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 149.86 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "16df99a9-a553-5bdb-9752-f76869e921f7")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR40")
 					(unit 1)
 				)
 			)
@@ -12280,6 +12958,106 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 160.02 88.9 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8a0c3f31-3ac5-5b61-bca8-b8c53d1ca044")
+		(property "Reference" "R19"
+			(at 160.02 86.614 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100R"
+			(at 160.02 91.186 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 160.02 88.9 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 88.9 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 160.02 88.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17408"
+			(at 160.02 88.9 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F1000T5E"
+			(at 160.02 88.9 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9cbe9efc-f487-5415-a289-61696d5cca8f")
+		)
+		(pin "2"
+			(uuid "cb7d7a0b-5122-56a5-a8ce-de7c5fd62d1a")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:LED")
 		(at 45.72 144.78 90)
 		(unit 1)
@@ -12969,6 +13747,82 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 236.22 157.48 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a8193799-2784-4887-992f-90cacad6c005")
+		(property "Reference" "#PWR042"
+			(at 238.76 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 236.22 162.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 236.22 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 157.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 236.22 157.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1d510dd8-4a83-4282-9503-4e7afb91a0f4")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR042")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 220.98 101.6 0)
 		(unit 1)
 		(body_style 1)
@@ -13582,6 +14436,106 @@
 	)
 	(symbol
 		(lib_id "Device:R")
+		(at 160.02 38.1 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b18b593b-b768-5e4d-904f-67f7a4c2b2b5")
+		(property "Reference" "R18"
+			(at 160.02 35.814 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "220R"
+			(at 160.02 40.386 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 160.02 38.1 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 38.1 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 160.02 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17557"
+			(at 160.02 38.1 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F2200T5E"
+			(at 160.02 38.1 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7a79e983-ea79-5ee2-8fa9-e8b8d9d6534e")
+		)
+		(pin "2"
+			(uuid "f700e17a-c836-52b0-8402-62e05b1bb20a")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
 		(at 250.19 151.13 0)
 		(unit 1)
 		(body_style 1)
@@ -13753,6 +14707,108 @@
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
 					(reference "#PWR21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 166.37 41.91 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bc55df4f-b315-5da6-a3a8-9b7bf5fd2216")
+		(property "Reference" "C6"
+			(at 169.164 40.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n 50V"
+			(at 169.164 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 166.37 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 166.37 41.91 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
+			(at 166.37 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "YAGEO CC0805KRX7R9BB104"
+			(at 166.37 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0a446fb2-599d-582d-97f0-1b901401f60f")
+		)
+		(pin "2"
+			(uuid "05f1cddb-556a-52a1-901b-5cdbd65d7aa2")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "C6")
 					(unit 1)
 				)
 			)
@@ -13991,18 +15047,19 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:L")
-		(at 224.79 133.35 90)
+		(lib_id "power:GND")
+		(at 166.37 45.72 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c4f7f739-7157-5884-8b62-2c48d94765a5")
-		(property "Reference" "L1"
-			(at 224.79 128.778 90)
+		(uuid "c0791444-6d49-5648-ae14-14564ce71abb")
+		(property "Reference" "#PWR38"
+			(at 168.91 44.45 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14011,8 +15068,8 @@
 				)
 			)
 		)
-		(property "Value" "100u 0.9A"
-			(at 224.79 131.064 90)
+		(property "Value" "GND"
+			(at 166.37 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14021,8 +15078,8 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07M"
-			(at 224.79 133.35 90)
+		(property "Footprint" ""
+			(at 166.37 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14033,7 +15090,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 224.79 133.35 90)
+			(at 166.37 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14044,7 +15101,82 @@
 			)
 		)
 		(property "Description" ""
-			(at 224.79 133.35 0)
+			(at 166.37 45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "afa2c4ed-72a7-5651-9e46-d2702a609213")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:L")
+		(at 219.71 133.35 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c4f7f739-7157-5884-8b62-2c48d94765a5")
+		(property "Reference" "L1"
+			(at 219.71 128.778 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100u 0.9A"
+			(at 219.71 131.064 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07M"
+			(at 219.71 133.35 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 219.71 133.35 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 219.71 133.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14054,7 +15186,7 @@
 			)
 		)
 		(property "LCSC" "C400315"
-			(at 224.79 133.35 90)
+			(at 219.71 133.35 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14065,7 +15197,7 @@
 			)
 		)
 		(property "MPN" "Shun Xiang Nuo PK0810-101MB"
-			(at 224.79 133.35 90)
+			(at 219.71 133.35 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14573,7 +15705,7 @@
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
-		(at 233.68 142.24 0)
+		(at 226.06 142.24 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14583,7 +15715,7 @@
 		(dnp no)
 		(uuid "e36197c4-a62a-520f-8b64-eff6e2420087")
 		(property "Reference" "C2"
-			(at 236.474 140.97 0)
+			(at 228.854 140.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14594,7 +15726,7 @@
 			)
 		)
 		(property "Value" "100u 35V"
-			(at 236.474 143.51 0)
+			(at 228.092 153.924 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14605,7 +15737,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"
-			(at 233.68 142.24 0)
+			(at 226.06 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14616,7 +15748,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 142.24 0)
+			(at 226.06 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14627,7 +15759,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 233.68 142.24 0)
+			(at 226.06 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14637,7 +15769,7 @@
 			)
 		)
 		(property "LCSC" "C6718396"
-			(at 233.68 142.24 0)
+			(at 226.06 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14648,7 +15780,7 @@
 			)
 		)
 		(property "MPN" "KNSCHA 152EC0416"
-			(at 233.68 142.24 0)
+			(at 226.06 142.24 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15667,762 +16799,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 66.04 90.17 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "fb608ca2-2ac7-405f-83a5-e80af0cfacce")
-		(property "Reference" "R7"
-			(at 67.818 89.154 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1k"
-			(at 67.818 91.186 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 66.04 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 66.04 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 66.04 90.17 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C17513"
-			(at 66.04 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "UNI-ROYAL 0805W8F1001T5E"
-			(at 66.04 90.17 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a5b44f12-b652-49d8-9a80-444a33dae03e")
-		)
-		(pin "2"
-			(uuid "ee03ff8c-ceb9-4952-a543-bcdb4f543c92")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "R7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 149.86 38.1) (xy 156.21 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "09a775d7-3ecc-59e3-ba1e-4f449b91a6d6")
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 160.02 38.1 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b18b593b-b768-5e4d-904f-67f7a4c2b2b5")
-		(property "Reference" "R18"
-			(at 160.02 35.814 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "220R"
-			(at 160.02 40.386 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 160.02 38.1 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 38.1 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 160.02 38.1 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C17557"
-			(at 160.02 38.1 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "UNI-ROYAL 0805W8F2200T5E"
-			(at 160.02 38.1 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "7a79e983-ea79-5ee2-8fa9-e8b8d9d6534e")
-		)
-		(pin "2"
-			(uuid "f700e17a-c836-52b0-8402-62e05b1bb20a")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "R18")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 163.83 38.1) (xy 166.37 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0e7e2745-9883-59ee-a700-9e40c132065e")
-	)
-	(wire
-		(pts
-			(xy 166.37 38.1) (xy 168.91 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2d402936-7c3f-5bfe-88c4-921f0e3b7af7")
-	)
-	(wire
-		(pts
-			(xy 163.83 63.5) (xy 166.37 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b5fce70-d5db-5ced-9183-40141462f11b")
-	)
-	(wire
-		(pts
-			(xy 166.37 63.5) (xy 168.91 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f8aefe1d-a608-5b94-9a16-5854cb3ece50")
-	)
-	(wire
-		(pts
-			(xy 139.7 88.9) (xy 149.86 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a420d725-3b11-5287-8d9a-216fe84f176a")
-	)
-	(wire
-		(pts
-			(xy 149.86 88.9) (xy 156.21 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a98e5ab3-d08c-5339-990d-4dc4685c0f62")
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 160.02 88.9 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "8a0c3f31-3ac5-5b61-bca8-b8c53d1ca044")
-		(property "Reference" "R19"
-			(at 160.02 86.614 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "100R"
-			(at 160.02 91.186 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 160.02 88.9 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 160.02 88.9 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 160.02 88.9 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C17408"
-			(at 160.02 88.9 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "UNI-ROYAL 0805W8F1000T5E"
-			(at 160.02 88.9 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9cbe9efc-f487-5415-a289-61696d5cca8f")
-		)
-		(pin "2"
-			(uuid "cb7d7a0b-5122-56a5-a8ce-de7c5fd62d1a")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "R19")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 163.83 88.9) (xy 168.91 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8648b28c-443b-5e06-9d8a-8776426c1ca2")
-	)
-	(junction
-		(at 166.37 38.1)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ec4320ac-6977-5867-abdc-49df2997173a")
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 166.37 41.91 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "bc55df4f-b315-5da6-a3a8-9b7bf5fd2216")
-		(property "Reference" "C6"
-			(at 169.164 40.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100n 50V"
-			(at 169.164 43.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
-			(at 166.37 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 166.37 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 166.37 41.91 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C49678"
-			(at 166.37 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "YAGEO CC0805KRX7R9BB104"
-			(at 166.37 41.91 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0a446fb2-599d-582d-97f0-1b901401f60f")
-		)
-		(pin "2"
-			(uuid "05f1cddb-556a-52a1-901b-5cdbd65d7aa2")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "C6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 166.37 45.72 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c0791444-6d49-5648-ae14-14564ce71abb")
-		(property "Reference" "#PWR38"
-			(at 168.91 44.45 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 166.37 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 166.37 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 166.37 45.72 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 166.37 45.72 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "afa2c4ed-72a7-5651-9e46-d2702a609213")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "#PWR38")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(junction
-		(at 166.37 63.5)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d5e444fd-eda6-5b70-ae89-b08c0e6a6ed5")
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 166.37 67.31 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3daa312c-8b10-5c40-a796-962f24c1c817")
-		(property "Reference" "C4"
-			(at 169.164 66.04 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1n 50V"
-			(at 169.164 68.58 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
-			(at 166.37 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 166.37 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 166.37 67.31 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C46653"
-			(at 166.37 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "MPN" "Samsung CL21B102KBCNNNC"
-			(at 166.37 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a4011750-5930-5221-90db-6407007dd436")
-		)
-		(pin "2"
-			(uuid "4879438c-83fa-5d03-bd81-376ac7514f81")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "C4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 166.37 71.12 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5c789d19-1f8e-560f-a4dc-25d08f63629c")
-		(property "Reference" "#PWR39"
-			(at 168.91 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 166.37 76.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 166.37 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 166.37 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 166.37 71.12 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d76b8a5f-82bf-5e9f-86bd-acaa510e1c9e")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "#PWR39")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(junction
-		(at 149.86 88.9)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "bb421ba8-0dd2-56e5-a8e6-c3b80b9f9b1f")
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 149.86 92.71 0)
 		(unit 1)
@@ -16525,84 +16901,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 149.86 96.52 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "67ca0ad7-4941-51f3-90d7-7c582c964b11")
-		(property "Reference" "#PWR40"
-			(at 152.4 95.25 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 149.86 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 149.86 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 149.86 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 149.86 96.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "16df99a9-a553-5bdb-9752-f76869e921f7")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "#PWR40")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 99.06 31.75 0)
+		(lib_id "Device:R")
+		(at 66.04 90.17 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16610,9 +16910,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1a2a9986-fa35-51fa-aeb0-1801634e5c62")
-		(property "Reference" "C7"
-			(at 101.854 30.48 0)
+		(uuid "fb608ca2-2ac7-405f-83a5-e80af0cfacce")
+		(property "Reference" "R7"
+			(at 67.818 89.154 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16622,8 +16922,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100n 50V"
-			(at 101.854 33.02 0)
+		(property "Value" "1k"
+			(at 67.818 91.186 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16633,8 +16933,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
-			(at 99.06 31.75 0)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 66.04 90.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16645,7 +16945,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 99.06 31.75 0)
+			(at 66.04 90.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16656,7 +16956,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 99.06 31.75 0)
+			(at 66.04 90.17 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16665,8 +16965,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C49678"
-			(at 99.06 31.75 0)
+		(property "LCSC" "C17513"
+			(at 66.04 90.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16676,8 +16976,8 @@
 				)
 			)
 		)
-		(property "MPN" "YAGEO CC0805KRX7R9BB104"
-			(at 99.06 31.75 0)
+		(property "MPN" "UNI-ROYAL 0805W8F1001T5E"
+			(at 66.04 90.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16688,105 +16988,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "a5ec6450-97b7-5f4a-9c7d-44861bbe40de")
+			(uuid "a5b44f12-b652-49d8-9a80-444a33dae03e")
 		)
 		(pin "2"
-			(uuid "1819a86b-7161-5dbb-b8cd-e43dd280dce2")
+			(uuid "ee03ff8c-ceb9-4952-a543-bcdb4f543c92")
 		)
 		(instances
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "C7")
+					(reference "R7")
 					(unit 1)
 				)
 			)
 		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 99.06 35.56 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "042f8f97-8115-5cc4-95d4-1bb119fc1b96")
-		(property "Reference" "#PWR41"
-			(at 101.6 34.29 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 99.06 40.64 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 99.06 35.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 99.06 35.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 99.06 35.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "be532f7c-26d4-5b56-9234-64cd60907f2e")
-		)
-		(instances
-			(project "prevadec_spojitosti"
-				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "#PWR41")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "+3V3"
-		(at 99.06 27.94 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "0becff6c-b0d6-5212-87f5-2928ff81b9af")
 	)
 	(sheet_instances
 		(path "/"

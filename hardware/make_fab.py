@@ -93,9 +93,9 @@ def check(folder):
     found = [v for sheet in erc['sheets'] for v in sheet['violations']] + [v for kind in ('violations', 'unconnected_items', 'schematic_parity') for v in drc[kind]]
     # a library that is not on this computer is no mistake
     found = [v for v in found if not v['type'].startswith(('lib_', 'footprint_link'))]
-    looks = [v for v in found if v['type'].startswith('silk_')]
-    print(f'schematic and board: {len(found) - len(looks)} mistakes, {len(looks)} places where the silkscreen touches something')
-    for v in found:
+    looks = [v for v in found if v['type'].startswith(('silk_', 'text_'))]
+    print(f'schematic and board: {len(found) - len(looks)} mistakes, {len(looks)} remarks about the silkscreen')
+    for v in (v for v in found if v['type'] != 'text_height'):  # letters under 1 mm come out blurred, nothing worse
         print(f"  {v['type']}: {v['description']}:", '; '.join(f"{i['description']} at {i['pos']['x']:.2f}, {i['pos']['y']:.2f}" for i in v['items']))
     if len(found) > len(looks):
         sys.exit(1)

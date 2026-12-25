@@ -5,7 +5,7 @@ _Looking for the printed filament sensor? The part is in [extruder-sensor/](extr
 The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Four jobs: shift the signals,
 let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: revision G3, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
+**State: revision G4, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
@@ -13,8 +13,8 @@ let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 
 
 | | You get | 5 boards, without shipping |
 |---|---|---|
-| **Lazy as a pig** | JLC mounts all 42 parts: [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 31 $ |
-| Only the small parts | JLC mounts 34 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 7 $ for the rest |
+| **Lazy as a pig** | JLC mounts all 43 parts: [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 31 $ |
+| Only the small parts | JLC mounts 35 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 7 $ for the rest |
 | Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 16 $ for parts, they are sold by 5 to 100 pieces |
 
 Everything marked `OPTION` on the board stays empty, and so does the row of ten holes under J23. It is not in these files.
@@ -73,7 +73,7 @@ The firmware does not drive PB5 yet. The three small holes behind J5 are its unu
 | noise | C4 to C7, R18, R19, small R5 and R6, ground vias around the lines | the motors of the printer spit into the cables. With a motor wire tied along all 0.8 m of the MMU cable every message still arrives, and the spike on the reset lasts 35 ns; 400 ns would reset the MMU, the original printer has 37. **Simulated on a PC**, `simulate_link.py` |
 | 24 V | F1, Q4, Q5, R8, R9 | resettable fuse 1.35 A and two transistors side by side: with plus and minus swapped in the jack they simply do not switch on. Switched on they are two tiny resistors, so they share the current by themselves even when one is weaker. Together they burn 0.02 W |
 | spikes | D1 | sleeps up to 26 V, above some 30 V it sends the spike to the ground. A jack plugged in live makes one |
-| 5.6 V, 0.7 A | U1, L1, D2, C1 to C3, R13, R14 | 7 mA at most for the level shifter, the rest for an older MMU without its own power board. Not 5 V: the fuse and the diode on the 5 V input of the MMU board take 0.6 V. The power board of the MMU3 makes 5.6 V too. Should the 5.6 V ever ring on a scope: 3.3 nF on top of R13 |
+| 5.6 V, 0.7 A | U1, L1, D2, C1 to C3, C8, R13, R14 | 7 mA at most for the level shifter, the rest for an older MMU without its own power board. Not 5 V: the fuse and the diode on the 5 V input of the MMU board take 0.6 V. The power board of the MMU3 makes 5.6 V too. Should the 5.6 V ever ring on a scope: 3.3 nF on top of R13 |
 
 The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 
