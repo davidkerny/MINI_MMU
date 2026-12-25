@@ -35,7 +35,6 @@ PINS = {
 # Parts in the library of JLCPCB, 2026-12-24: LCSC number, then name and place of every pad in mm from the middle of the part, y up. Pad 1 of a diode is
 # the cathode, as in KiCad. Many parts lie there differently than in KiCad and KiCad does not show it, so the placement file is computed from this.
 JLC_PADS = '''
-C8885  1 -11.25,0  2 -8.75,0  3 -6.25,0  4 -3.75,0  5 -1.25,0  6 1.25,0  7 3.75,0  8 6.25,0  9 8.75,0  10 11.25,0
 C17408  1 -1,0  2 1,0
 C17414  1 -1,0  2 1,0
 C17513  1 -1,0  2 1,0
@@ -53,6 +52,7 @@ C46653  1 -1,0  2 1,0
 C492404  1 -5.08,0  2 -2.54,0  3 0,0  4 2.54,0  5 5.08,0
 C49678  1 -1,0  2 1,0
 C563952  1 3.75,-4.7  2 3.75,4.7  3 2.25,-4.7  4 2.25,4.7  5 0.75,-4.7  6 0.75,4.7  7 -0.75,-4.7  8 -0.75,4.7  9 -2.25,-4.7  10 -2.25,4.7  11 -3.75,-4.7  12 -3.75,4.7  13 -6.28,1.1  14 6.28,1.1
+C588362  1 -9,0  2 -7,0  3 -5,0  4 -3,0  5 -1,0  6 1,0  7 3,0  8 5,0  9 7,0  10 9,0
 C3010533  1 -2.35,3.15  2 -2.35,-3.15  3 2.35,0.1
 C6718396  1 -1.25,0  2 1.25,0
 C7420339  1 1,-0.95  2 1,0.95  3 -1,0

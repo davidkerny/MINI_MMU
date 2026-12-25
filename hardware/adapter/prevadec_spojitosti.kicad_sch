@@ -7,7 +7,7 @@
 	(title_block
 		(title "Převaděč spojitosti: Buddy J23 to MMU3")
 		(date "2026-12-24")
-		(rev "G3")
+		(rev "G5")
 		(comment 1 "Level shifter, 24 V input and 5.6 V for an MMU on the Original Prusa MINI")
 		(comment 2 "Untested on real hardware. Read hardware/README.md before powering anything up.")
 		(comment 3 "https://github.com/davidkerny/MINI_MMU")
@@ -15838,7 +15838,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "MINI_MMU:XH-10A_1x10_P2.50mm_Vertical"
+		(property "Footprint" "Connector_Molex:Molex_MicroClasp_55932-1010_1x10_P2.00mm_Vertical"
 			(at 40.64 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -15870,7 +15870,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C8885"
+		(property "LCSC" "C588362"
 			(at 40.64 40.64 0)
 			(hide yes)
 			(show_name no)
@@ -15881,7 +15881,7 @@
 				)
 			)
 		)
-		(property "MPN" "BOOMELE XH-10A"
+		(property "MPN" "Molex 55932-1010"
 			(at 40.64 40.64 0)
 			(hide yes)
 			(show_name no)

@@ -5,7 +5,7 @@ _Looking for the printed filament sensor? The part is in [extruder-sensor/](extr
 The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Four jobs: shift the signals,
 let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: revision G4, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
+**State: revision G5, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
@@ -13,9 +13,9 @@ let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 
 
 | | You get | 5 boards, without shipping |
 |---|---|---|
-| **Lazy as a pig** | JLC mounts all 43 parts: [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 31 $ |
-| Only the small parts | JLC mounts 35 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 7 $ for the rest |
-| Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 16 $ for parts, they are sold by 5 to 100 pieces |
+| **Lazy as a pig** | JLC mounts everything but J23, that one is yours to solder, 1 $ in any big shop (Molex 55932-1010): [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 30 $ |
+| Only the small parts | JLC mounts 35 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 8 $ for the rest |
+| Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 17 $ for parts, they are sold by 5 to 100 pieces |
 
 Everything marked `OPTION` on the board stays empty, and so does the row of ten holes under J23. It is not in these files.
 
@@ -26,16 +26,18 @@ Everything marked `OPTION` on the board stays empty, and so does the row of ten 
    The one that matters most is J5: its wide gap belongs to the edge of the board, next to the three test holes. **The wrong way round it sends 24 V to the signals.**
 4. Only the MK4 cable needs J5, the dearest part. With the MK3 cable leave it out, it saves 7 $.
 5. Something sold out? The column `MPN` says what to replace. The jack J2 has to be a type for 30 V and 2 A, most of its lookalikes are for 12 V.
-6. Two mounted boards are enough? 24 $ instead of 31 $, the other three come bare.
-7. **Into the EU there is more to pay.** A private person pays shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. DHL, UPS and FedEx charge another
+6. Two mounted boards are enough? 23 $ instead of 30 $, the other three come bare.
+7. **J23 is out of stock at JLCPCB** (2026-12-25), the page will say so. Untick it and solder its ten pins, or let them buy it:
+   [Global Sourcing](https://jlcpcb.com/help/article/how-to-use-jlcpcb-global-sourcing-parts-service), two or three weeks more, some 8 $ for five boards.
+8. **Into the EU there is more to pay.** A private person pays shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. DHL, UPS and FedEx charge another
    [364 to 416 CZK at least](https://jlcpcb.com/help/article/eu-customs-reform-faq) in the Czech Republic for paying the duty for you, more than half of what the boards cost. Compare the whole price, not only the shipping.
-8. The cable to J23 is not a part of it: [how to get one](../docs/WIRING.md#the-cable-to-j23-without-crimping).
+9. The cable to J23 is not a part of it: [how to get one](../docs/WIRING.md#the-cable-to-j23-without-crimping).
 
 ## What goes where
 
 | Connector | What goes there |
 |---|---|
-| J23 | [the cable](../docs/WIRING.md#the-cable-to-j23-without-crimping) to J23 of the Buddy board, pin to the same pin |
+| J23 | [the cable](../docs/WIRING.md#the-cable-to-j23-without-crimping) to J23 of the Buddy board. The same connector as there, the cable has no wrong end |
 | J2 | 24 V 2 A adapter, 5.5/2.1 mm, plus in the middle |
 | J6 | or 24 V by two wires from the printer, under M4 screws, [with a fuse](../docs/WIRING.md#4-24-v-from-the-printer). **J2 or J6, never both** |
 | J5 | `MMU MK4 CABLE` |
@@ -83,7 +85,7 @@ The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 |---|---|
 | [prevadec_spojitosti.pdf](adapter/prevadec_spojitosti.pdf) | the schematic to look at |
 | `adapter/prevadec_spojitosti.kicad_pro` | the whole project, **KiCad 10** or newer. The schematic and the board are drawn by hand, these are the originals |
-| `adapter/MINI_MMU.pretty` | own footprints: J23, J2, J5, F1 from the datasheets, J4 and J6 for M4 screws, the test holes |
+| `adapter/MINI_MMU.pretty` | own footprints: J2, J5, F1 from the datasheets, J4 and J6 for M4 screws, the test holes |
 | `adapter/jlc/` | everything for the order |
 | [cable-j23.pdf](cable-j23.pdf) | drawing of the cable to J23 for whoever makes it |
 | `make_fab.py` | **run it after every change of the schematic or the board**: checks both, the rules of JLCPCB and the pins of the connectors, then makes `adapter/jlc/` and the PDF |

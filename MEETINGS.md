@@ -214,3 +214,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: J7 stays without a header, its holes are test points for development.** -> It was never in the order files, the guide says so now.
 - **SH: what would the output for addressable LEDs cost, only in theory?** -> D9, Q6, R15 to R17 mounted by JLCPCB: 0.3 $ for five boards. J8 by hand, three pins: a mounted one has four and the fourth is 24 V.
   The firmware does not drive it yet. **SH: leave it out.** J8 and the parts around it stay empty.
+- **SH: the same connector on both ends of the cable to J23.** -> Revision G5. J23 of the adapter is the one of the printer, Molex 55932-1010, instead of a JST XH. Pin 1 did not move, the lines run into the new pins,
+  the name stands around the latch, everything else is G4. The JST was there because JLCPCB has the Molex out of stock: J23 gets soldered by hand or JLCPCB buys it. The cable has a wire on pin 8 too, so it is the same
+  from both ends whichever way somebody counts the pins. No soldering and no crimping any more: two housings and eight wires with contacts on both ends.
