@@ -210,3 +210,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: small changes of the silkscreen in G4**: crosses at the pins 5 and 6 of J23 on the back, a lightning at `WRONG!!!`, texts and a few ground vias moved. -> Taken over, all checks pass, nothing corrected.
 - **SH: 24V IN is green, WRONG is red, and both have the same resistor. Will one be too bright?** -> Both get about 2 mA from R11, the green one is some ten times brighter (computed from the datasheets, not measured).
   They never shine together. One resistor is on purpose: the two LEDs stand against each other and each keeps the 24 V the wrong way round off the other one, they stand only 5 V. **SH: leave them.** R11 stays 10k.
+- **SH: the cable to J23 20 cm long, in one parcel with the boards.** -> The drawing says 200 mm instead of 300. LCSC makes the cable and ships it together with an order from JLCPCB, JLCPCB alone does not sell it.

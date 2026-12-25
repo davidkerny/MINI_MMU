@@ -42,7 +42,7 @@ The cable is **1:1**: pin N goes to pin N. Both ends are called J23 but the conn
 
 | | What to buy | Your work |
 |---|---|---|
-| **Ready-made** | [the drawing](../hardware/cable-j23.pdf) for [LCSC](https://www.lcsc.com/help-center/custom-cables/submit-custom-cables-order). They make a single piece too, answer with a price within 24 hours, and the cable can [travel with the boards](https://www.lcsc.com/help-center/ordering-quotation/combine-lcsc-jlcpcb-orders) | upload the drawing, plug it in |
+| **Ready-made** | [the drawing](../hardware/cable-j23.pdf) for [LCSC](https://www.lcsc.com/help-center/custom-cables/submit-custom-cables-order). 20 cm. They make a single piece too, answer with a price within 24 hours, make it in 7 to 15 days, and it can [travel with the boards](https://www.lcsc.com/help-center/custom-cables/combine-orders-with-custom-cables): the same account, address and currency, before the boards are packed | upload the drawing, plug it in |
 | **Half-ready, from the EU** | TME: housing `MX-51382-1000` and three wires `MX-79758-1002`, 30 cm with contacts on both ends, about 6 $ | cut the wires in the middle, click the six ends into the housing (1, 3, 4, 7, 9, 10), solder the bare ends into the holes of J7 |
 | **With all ten wires** | anything with `51382-1000` on one end, wired 1:1: a cable to a JST `XHP-10`, or bare ends for the holes of J7 | **first pull the wires 5 and 6 out of the plug**, before it goes anywhere near the printer: a needle under the tongue of the contact, out it goes |
 
