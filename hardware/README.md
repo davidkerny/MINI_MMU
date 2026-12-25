@@ -59,7 +59,7 @@ They cost nothing, parts are in [bom_options.csv](adapter/jlc/bom_options.csv).
 
 | Fit | You get |
 |---|---|
-| J7, the row under J23 | the same ten pins on a 2.54 mm header: for a cable from Dupont wires, or a breakout for another project |
+| nothing | J7, the row under J23, are test points: all the pins of J23 for a probe. A 2.54 mm header fits too, for Dupont wires or another project |
 | J8, Q6, R15, R16 and **D8** | a switch for 24 V up to 0.5 A on PB5: fan, light, relay. The load goes between `24V` and `OUT` |
 | J8, Q6, R15, R16, **D9 and R17** | 5 V and data for a few WS2812 LEDs on PB5. Solder only three pins of J8, `24V` stays empty: a plug one pin off kills the first LED. **D8 or R17, never both** |
 
