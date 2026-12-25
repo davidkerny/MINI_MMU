@@ -21,7 +21,8 @@ _Rewritten at every stop. Last: 2026-12-25, `MMU3.2` in development, `MMU3.1` (a
 ## Next steps, in this order
 
 1. Print the sensor and try it on the extruder, it needs no MMU for that. Watch: whether the fixing screw really wedges the part, whether the finger follows the tension screw all the way, whether one and a half turns back is the middle.
-2. When SH says so, order Převaděč spojitosti and [the cable to J23](docs/WIRING.md#the-cable-to-j23-without-crimping), measure it the way [docs/WIRING.md](docs/WIRING.md#3-step-by-step) says.
+2. SH asked LCSC on 2026-12-25 for the price of [the cable to J23](docs/WIRING.md#the-cable-to-j23-without-crimping), one plug and bare wires. Compare the drawing they send back with [ours](hardware/cable-j23-one-plug.pdf): pins, colours, 5 and 6 empty.
+   When SH says so, order it and Převaděč spojitosti, measure it the way [docs/WIRING.md](docs/WIRING.md#3-step-by-step) says.
 3. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
 4. Only then more tuning items for the menu, 11 KB of flash wait for them (13 KB are free, 2 have to stay).
 
