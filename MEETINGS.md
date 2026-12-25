@@ -205,3 +205,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: revision G4, Dragon Edition**: C8 100n on 5V6 against noise, C4 to C6 and the resistors around them in one row next to Q1 to Q3, 53 more vias to the ground, the 24 V from J6 to J2 also on the back, a new silkscreen
   with the dragon of Brno. -> Taken over, all checks pass, the simulated signals come out the same as in G3. The CEO only deleted two forgotten ends of a track at C8, 0.5 mm together.
   Letters of 0.7 mm are under the 1 mm JLCPCB recommends, `make_fab.py` takes it as a remark, not as a mistake.
+- **SH: turn the colours of the QR code on the back.** -> It was white on dark, some phones refuse that. Now it is dark on a white plate, on the same place, 0.33 mm a module instead of 0.34, so that the light border
+  round it fits. Read from the picture and from the gerber, not mirrored. Letters of 0.7 mm stay, SH is sure they print well. Still revision G4.
