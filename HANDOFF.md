@@ -1,6 +1,6 @@
 # HANDOFF
 
-_Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
+_Rewritten at every stop. Last: 2026-12-25, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
 
 ## State
 
@@ -11,7 +11,7 @@ _Rewritten at every stop. Last: 2026-12-24, `MMU3.2` in development, `MMU3.1` (a
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
-| Převaděč spojitosti, the adapter board | revision G3, **drawn by SH in KiCad 10**, checked, the signals simulated, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. J23 is the only cable to the printer. **Nothing is ordered, SH says when.** Nobody has built or measured it |
+| Převaděč spojitosti, the adapter board | revision G3, **drawn by SH in KiCad 10**, checked, the signals simulated with an MMU3 and with an MMU2S on our 5.6 V, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. J23 is the only cable to the printer. **Nothing is ordered, SH says when.** Nobody has built or measured it |
 | Docs, slicer profile | done |
 
 ## Numbers that matter

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Simulates the level shifter of Převaděč spojitosti with both cables and with the noise of a stepper motor.
+"""Simulates the level shifter of Převaděč spojitosti with both cables, both MMUs and with the noise of a stepper motor.
 
-usage: simulate_link.py [directory of the KiCad project]     (needs ngspice, takes ten seconds)
+usage: simulate_link.py [directory of the KiCad project]     (needs ngspice, takes half a minute)
 
 The parts and their values are read from the board, so run it after every change of them. The rest is the worst case of the datasheets: a transistor with the highest threshold, weak pins of
 both processors, cables of 0.3 m and 0.8 m without a shield. The noise is one wire of a motor tied to the cable, 24 V in 50 ns.
@@ -25,6 +25,30 @@ MODELS = ['.model BSS VDMOS({} Rg=30 Rb=0.5 Is=1e-12 N=1.2 Cjo=45p Vj=0.75 M=0.5
           '.model CLAMP D(Is=1e-14 N=1.1 Rs=10 Cjo=2p)', '.model BAS16 D(Is=3e-9 N=1.75 Rs=1 Cjo=2p)']
 # What the inputs must see (V, V): MMU = ATmega32U4 at 5 V, printer = STM32F407, the original printer = ATmega2560
 MMU, PRINTER, EINSY = (0.9, 1.9), (0.99, 2.31), (1.5, 3.0)
+# 5 V input of the MMU board: supply (V), fuse F1 (ohm, MF-MSMF014: 0.4 new to 6.5 tripped once), diode D1 (V against the typical SK310), current (A). The board gets 5.41 to 5.92 V out of its parts,
+# the current is the processor, three TMC2130 with 15 to 22 mA each, the FINDA and the lights
+LOW, TYPICAL, HIGH = (5.41, 6.5, 0.08, 0.12), (5.66, 2, 0, 0.1), (5.92, 0.4, -0.06, 0.07)
+EINSY_LOW, EINSY_TYPICAL = (4.9, 6.5, 0.08, 0.12), (5.0, 2, 0, 0.1)
+SCHOTTKY = '.model SK310 D(Is=6.3e-5 N=2.1 Rs=0.1 Cjo=700p)'
+
+
+def vcc(supply):
+    """What is left of the supply for the processor of the MMU"""
+    volts, fuse, shift, amps = supply
+    return volts - amps * (fuse + 0.13 + 0.1) - shift - 2.1 * 0.02585 * math.log(amps / 6.3e-5)
+
+
+def limits(supply):
+    return (0.9, 1.9) if supply is None else (0.2 * vcc(supply) - 0.1, 0.2 * vcc(supply) + 0.9)
+
+
+def power(supply, own):
+    """5 V input of the MMU board: from the wire 5V6 of the cable (MMU2S) or from its own power board (MMU3)"""
+    if supply is None:
+        return ['Vmcc mcc 0 5']
+    volts, fuse, shift, amps = supply
+    return ([f'Vpd m_5v 0 {volts}'] if own else []) + [f'Rfuse m_5v fused {fuse}', f'Vshift fused fused2 {shift}', 'Dsk fused2 mcc SK310', f'Rload mcc 0 {vcc(supply) / amps:.4g}',
+                                                      'C59 mcc c59 100u', 'R59 c59 0 0.3', 'C1m mcc 0 300n', SCHOTTKY]
 
 
 def node(net):
@@ -84,10 +108,11 @@ def source(name, pin, levels, start, bit, volts):
     return f'V{name} {pin} 0 PWL({" ".join(points)})'
 
 
-def link(sent=b'', answer=b'', idle=1, tied=(0, 0), chop=0, stop=11e-6, einsy=False):
-    """Printer, cable, adapter, cable, MMU. tied = metres of the motor wire along the cable of J23 and along the cable of the MMU, chop = period of the motor (0: a single edge)"""
+def link(sent=b'', answer=b'', idle=1, tied=(0, 0), chop=0, stop=11e-6, einsy=False, supply=None, own=False):
+    """Printer, cable, adapter, cable, MMU. tied = metres of the motor wire along the cable of J23 and along the cable of the MMU, chop = period of the motor (0: a single edge),
+    supply = the 5 V input of the MMU (None: exactly 5 V inside), own = it comes from the power board of the MMU3"""
     up, down = (bits(d) if d else [idle] for d in (sent, answer))
-    out = ['* link', source('m', 's_mtx', down, 0.37 * BIT, BIT / 1.0212, 5), 'Rm s_mtx mtxd 70', 'Vmcc mcc 0 5']
+    out = ['* link', source('m', 's_mtx', down, 0.37 * BIT, BIT / 1.0212, vcc(supply) if supply else 5), 'Rm s_mtx mtxd 70'] + power(supply, own)
     for i, metres in enumerate(tied):
         out += [f'Vn{i} n{i}s 0 PULSE(0 {24 if metres else 0} {1 + i}u 50n 50n {chop * 0.3 or 5e-6:.4g} {chop * (1 + i * 0.0871) or 1e-4:.6g})' if metres else f'Vn{i} n{i}s 0 0',
                 f'Rn{i} n{i}s n{i} 2', f'Cn{i} n{i}e n{i}f 300p', f'Rf{i} n{i}f 0 30']
@@ -95,9 +120,9 @@ def link(sent=b'', answer=b'', idle=1, tied=(0, 0), chop=0, stop=11e-6, einsy=Fa
         out += [source('p', 's_ptx', up, 0, BIT, 5), 'Rp s_ptx mmu_rx 70', 'Vr s_rst 0 5', 'Rr s_rst mmu_reset 70', 'Cp mmu_tx 0 10p', 'Rx mmu_tx pb7 1', 'Rj n0 n0e 1']
     else:
         out += [source('p', 's_ptx', up, 0, BIT, 3.3), 'Rp s_ptx b_pb6 50', 'V33 b_3v3 0 3.3', 'Rr b_3v3 b_pe0 50', 'Rpu b_3v3 pb7 50k', 'Cp1 b_pe0 0 8p', 'Cp2 b_pb6 0 8p', 'Cp3 pb7 0 8p',
-                'V56 5v6 0 5.66'] + shifter() + [MODELS[0].format(FET['weak'])]
+                f'V56 5v6 0 {supply[0] if supply else 5.66}'] + shifter() + [MODELS[0].format(FET['weak'])]
         out += cable('J', [('b_pe0', 'pe0'), ('b_pb6', 'pb6_tx'), ('pb7', 'pb7_rx'), ('b_3v3', '3v3'), ('n0', 'n0e')], 0.3, 4, tied[0])
-    out += cable('M', [('mmu_rx', 'm_rx'), ('mmu_tx', 'm_tx'), ('mmu_reset', 'm_rst'), ('n1', 'n1e')], 0.8, 8, tied[1])
+    out += cable('M', [('mmu_rx', 'm_rx'), ('mmu_tx', 'm_tx'), ('mmu_reset', 'm_rst')] + ([('5v6', 'm_5v')] if supply and not own else []) + [('n1', 'n1e')], 0.8, 8, tied[1])
     # MMU board rev. 0.3: 22 ohm at both pins of the processor, the reset through 100 nF
     out += ['R14 m_rx rxd 22', 'Crx rxd 0 10p', 'Dr1 rxd mcc CLAMP', 'Dr2 0 rxd CLAMP', 'R13 mtxd m_tx 22', 'C4m m_rst res 100n', 'R15m res mcc 8.2k', 'D6m res mcc BAS16', 'Dr3 0 res CLAMP', 'Cres res 0 10p']
     return out + MODELS[1:] + [f'.tran {"5n" if chop or sent else "1n"} {stop:.6g} 0 {"5n" if chop or sent else "1n"}', '.options reltol=1e-3', 'wrdata OUT v(rxd) v(pb7) v(res)']
@@ -111,12 +136,12 @@ def edges():
     return ', '.join(f'{name} {max(map(abs, i)) * 1e3:.0f} mA, over {limit} mA for {longest(t, i, lambda x: abs(x) > limit / 1e3):.0f} ns' for name, i, limit in (('printer', printer, 25), ('MMU', mmu, 40)))
 
 
-def reset_pulse(fet, ohm):
+def reset_pulse(fet, ohm, supply=None, own=False):
     """PE0 of the printer pulls the reset for 5 ms; ohm = its transistor, 50 is guaranteed and 25 is usual"""
     k = 1 / (ohm * 2.6)
     return ['* reset', 'V33 b_3v3 0 3.3', 'Vg g 0 PULSE(0 3.3 20u 20n 20n 5m 1)', f'.model NP NMOS(LEVEL=1 VTO=0.7 KP={k:.5g})', f'.model PP PMOS(LEVEL=1 VTO=-0.7 KP={k:.5g})', 'Mn x g 0 0 NP L=1u W=1u',
-            'Mp x g b_3v3 b_3v3 PP L=1u W=1u', 'Vi b_pe0 x 0', 'L1w b_pe0 pe0 0.2u', 'L2w b_3v3 3v3 0.2u', 'V56 5v6 0 5.66', 'Vtx pb6_tx 0 3.3', 'Rmtx mmu_tx 0 10k', 'Rmrx mmu_rx 0 100k', 'L3w mmu_reset m_rst 0.6u',
-            'C4m m_rst res 100n', 'Vmcc mcc 0 5', 'R15m res mcc 8.2k', 'D6m res mcc BAS16', 'Dr3 0 res CLAMP', 'Cres res 0 10p'] + shifter() + [MODELS[0].format(FET[fet])] + MODELS[1:] + [
+            'Mp x g b_3v3 b_3v3 PP L=1u W=1u', 'Vi b_pe0 x 0', 'L1w b_pe0 pe0 0.2u', 'L2w b_3v3 3v3 0.2u', f'V56 5v6 0 {supply[0] if supply else 5.66}', 'Vtx pb6_tx 0 3.3', 'Rmtx mmu_tx 0 10k', 'Rmrx mmu_rx 0 100k', 'L3w mmu_reset m_rst 0.6u',
+            'C4m m_rst res 100n'] + power(supply, own) + (['Rblue 5v6 m_5v 0.13'] if supply and not own else []) + ['R15m res mcc 8.2k', 'D6m res mcc BAS16', 'Dr3 0 res CLAMP', 'Cres res 0 10p'] + shifter() + [MODELS[0].format(FET[fet])] + MODELS[1:] + [
             '.tran 0.2u 3m 0 0.5u', '.options reltol=1e-3 method=gear', 'wrdata OUT i(Vi) v(res)']
 
 
@@ -142,15 +167,15 @@ def longest(t, v, bad):
     return worst * 1e9
 
 
-def spike(tied, einsy=False):
+def spike(tied, einsy=False, supply=None, own=False):
     """One edge of the motor into resting lines, all high and all low: how deep and for how long"""
-    high, low = (run(link(idle=i, tied=tied, einsy=einsy)) for i in (1, 0))
+    high, low = (run(link(idle=i, tied=tied, einsy=einsy, supply=supply, own=own)) for i in (1, 0))
     skip = bisect.bisect(high[0], 0.9e-6), bisect.bisect(low[0], 0.9e-6)
     high, low = [c[skip[0]:] for c in high], [c[skip[1]:] for c in low]
     text = ''
-    for column, (vil, vih) in ((1, MMU), (2, EINSY if einsy else PRINTER)):
+    for column, (vil, vih) in ((1, limits(supply)), (2, EINSY if einsy else PRINTER)):
         text += f' {min(high[column]):6.2f} V {longest(high[0], high[column], lambda x: x < vih):3.0f} ns {max(low[column]):6.2f} V {longest(low[0], low[column], lambda x: x > vil):3.0f} ns |'
-    return text + f' {min(high[3]):6.2f} V {longest(high[0], high[3], lambda x: x < 4.25):3.0f} ns'
+    return text + f' {min(high[3]):6.2f} V {longest(high[0], high[3], lambda x: x < 0.85 * (vcc(supply) if supply else 5)):3.0f} ns'
 
 
 def read(t, v, baud, over, votes, level, start):
@@ -171,16 +196,24 @@ def read(t, v, baud, over, votes, level, start):
     return bytes(b if b >= 0 else 63 for b in out)
 
 
-def message(tied):
+def message(tied, supply=None, own=False):
     """A command and its answer at the same time; wrong readings over the whole range of thresholds and four phases of the clock"""
     sent, answer = b'T3*\x00\xff\n', b'T3 A\x00\xff'
-    t, rxd, pb7, _ = run(link(sent, answer, tied=tied, chop=27e-6 if any(tied) else 0, stop=(len(bits(sent)) + 1) * BIT))
-    wrong = [0, 0]
+    t, rxd, pb7, _ = run(link(sent, answer, tied=tied, chop=27e-6 if any(tied) else 0, stop=(len(bits(sent)) + 1) * BIT, supply=supply, own=own))
+    (low, high), wrong = limits(supply), [0, 0]
     for phase in range(4):
         for i in range(3):
-            wrong[0] += read(t, rxd, 16e6 / 136, 8, (3, 4, 5), MMU[0] + i * 0.5, 2e-6 + phase * BIT / 32) != sent
+            wrong[0] += read(t, rxd, 16e6 / 136, 8, (3, 4, 5), low + i * (high - low) / 2, 2e-6 + phase * BIT / 32) != sent
             wrong[1] += read(t, pb7, 115226, 16, (7, 8, 9), PRINTER[0] + i * 0.66, 2e-6 + phase * BIT / 64) != answer
     return f'{wrong[0]:2} of 12 wrong at the MMU, {wrong[1]:2} of 12 wrong at the printer'
+
+
+def supplied(volts, corner, own):
+    """The MMU at one corner of its 5 V input, a motor along the whole cable"""
+    supply = (volts,) + corner[1:]
+    left = vcc(supply)
+    t, _, v = run(reset_pulse('weak', 50, supply, own))
+    return f'{volts:.2f} V in, {left:.2f} V for its processor: {message((0, 0.8), supply, own)}, reset {min(v):5.2f} V, under {0.2 * left:.2f} V for {longest(t, v, lambda x: x < 0.2 * left) / 1e3:.0f} us'
 
 
 def main():
@@ -189,6 +222,9 @@ def main():
              ('MMU cable 0.8 m, this board', spike, ((0, 0.8),)), ('J23 cable 0.3 m, this board', spike, ((0.3, 0),))]
     jobs += [('TX pins', edges, ())]
     jobs += [('weak parts', run, (reset_pulse('weak', 50),)), ('strong parts', run, (reset_pulse('strong', 25),))]
+    # the MMU3 makes 5.6 V on its own power board, five percent up and down is a guess
+    jobs += [(f'{mmu}, {name}', supplied, (volts, corner, mmu == 'MMU3')) for mmu, supply in (('MMU2S', (LOW[0], TYPICAL[0], HIGH[0])), ('MMU3', (5.32, 5.6, 5.88)))
+             for name, volts, corner in zip(('everything low', 'typical', 'everything high'), supply, (LOW, TYPICAL, HIGH))]
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
         results = list(pool.map(lambda j: j[1](*j[2]), jobs))
     print('Messages, both ways at once')
@@ -199,8 +235,12 @@ def main():
         print(f'  {name:40}|{r}')
     print(f'\nTX pins at their own edges: {results[9]}')
     print('\nReset of the MMU')
-    for (name, _, _), (t, i, v) in zip(jobs[10:], results[10:]):
+    for (name, _, _), (t, i, v) in zip(jobs[10:12], results[10:12]):
         print(f'  {name:40}{min(v):.2f} V, under 1.0 V for {longest(t, v, lambda x: x < 1) / 1e3:.0f} us; PE0 takes {max(map(abs, i)) * 1e3:.0f} mA, over 25 mA for {longest(t, i, lambda x: abs(x) > 0.025):.0f} ns')
+    print(f'\nThe MMU2S on the 5V6 of this board and the MMU3 on its own power board (its firmware gives up under 4.1 V, the motor drivers take 5.5 V at most)')
+    for (name, _, _), r in zip(jobs[12:], results[12:]):
+        print(f'  {name:24}{r}')
+    print(f'  The MMU2S on 5.0 V of its original printer would have {vcc(EINSY_TYPICAL):.2f} V, {vcc(EINSY_LOW):.2f} V with everything low')
 
 
 if __name__ == '__main__':

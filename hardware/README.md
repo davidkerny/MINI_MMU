@@ -69,7 +69,7 @@ The firmware does not drive PB5 yet. The three small holes behind J5 are its unu
 
 | Block | Parts | Why like this |
 |---|---|---|
-| signals | Q1 to Q3 BSS138, R1 to R6 | a transistor for a wire, the cheapest shifter there is. It carries data both ways, so **all three point the same way**: source to the printer, the lower voltage is there. Whoever pulls his side to the ground opens it. Turned round, Q3 would let 4.4 V into the printer. The printer or the MMU may be off, the dead one gets 4 mA at most |
+| signals | Q1 to Q3 BSS138, R1 to R6 | a transistor for a wire, the cheapest shifter there is. It carries data both ways, so **all three point the same way**: source to the printer, the lower voltage is there. Whoever pulls his side to the ground opens it. Turned round, Q3 would let 4.4 V into the printer. The printer or the MMU may be off, the dead one gets 6 mA at most, in any order of switching on |
 | noise | C4 to C7, R18, R19, small R5 and R6, ground vias around the lines | the motors of the printer spit into the cables. With a motor wire tied along all 0.8 m of the MMU cable every message still arrives, and the spike on the reset lasts 35 ns; 400 ns would reset the MMU, the original printer has 37. **Simulated on a PC**, `simulate_link.py` |
 | 24 V | F1, Q4, Q5, R8, R9 | resettable fuse 1.35 A and two transistors side by side: with plus and minus swapped in the jack they simply do not switch on. Switched on they are two tiny resistors, so they share the current by themselves even when one is weaker. Together they burn 0.02 W |
 | spikes | D1 | sleeps up to 26 V, above some 30 V it sends the spike to the ground. A jack plugged in live makes one |
@@ -87,4 +87,4 @@ The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 | `adapter/jlc/` | everything for the order |
 | [cable-j23.pdf](cable-j23.pdf) | drawing of the cable to J23 for whoever makes it |
 | `make_fab.py` | **run it after every change of the schematic or the board**: checks both, the rules of JLCPCB and the pins of the connectors, then makes `adapter/jlc/` and the PDF |
-| `simulate_link.py` | **run it after every change of the signal part**: messages, noise, reset and pin currents in SPICE, 10 seconds. Reads the parts from the board, needs `ngspice` |
+| `simulate_link.py` | **run it after every change of the signal part or of 5V6**: messages, noise, reset, pin currents and both MMUs in SPICE, half a minute. Reads the parts from the board, needs `ngspice` |

@@ -148,7 +148,7 @@ index dc7ea5c8..e98d5bee 100644
      main(args)
 diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 new file mode 100644
-index 00000000..9acec892
+index 00000000..d200e1d2
 --- /dev/null
 +++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 @@ -0,0 +1,104 @@
@@ -247,7 +247,7 @@ index 00000000..9acec892
 +    text: "The MMU answers, but it makes no sense. Check the ground wire and the level shifter, keep the cable away from motor wires. The MMU needs firmware 3.0.4."
 +
 +  - code: "04504"
-+    text: "This printer needs MMU firmware 3.0.4. Connect the MMU to a computer by USB and flash it with PrusaSlicer."
++    text: "MMU firmware 3.0.4 required. Connect MMU to a computer and flash it using PrusaSlicer."
 +
 +  - code: "04505"
 +    title: "MMU FW CRASHED"

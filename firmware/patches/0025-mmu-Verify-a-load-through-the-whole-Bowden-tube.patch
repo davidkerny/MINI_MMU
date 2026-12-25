@@ -111,7 +111,7 @@ index 67381b37..415a53b2 100644
      bool TryLoad();
      /// MK4 doesn't need to perform a try-load - it can leverage the LoadCell to detect vibrations of the E-motor in case the filament gets stuck.
 diff --git a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
-index 9acec892..745e2446 100644
+index d200e1d2..34d4d860 100644
 --- a/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 +++ b/lib/Prusa-Error-Codes/yaml/mini-mmu-texts.yaml
 @@ -23,6 +23,9 @@ Texts:

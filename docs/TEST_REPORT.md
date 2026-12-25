@@ -55,7 +55,9 @@ The simulator checks the logic, not the physics. Skipped steps, tips, stringing 
 | 10e | Power cut during a load, the filament in the tube and later on the sensor | the next print offers to unload it, loads again without an error |
 | 11 | Thermal protections | tripped by a wrong temperature every time they should |
 | 12 | MMU cable pulled out during a toolchange | screen `MMU NOT RESPONDING`; plugged back, the print goes on by itself |
-| 13 | The same, `DISABLE MMU` pressed, sensor at 165 and 0 mm, before and after the extruder let go of the old filament | the printer asks for a filament to be loaded by hand and the print goes on |
+| 12b | An MMU with firmware 3.0.3, and one that answers like the old 1.0.6 of the MMU2S | screen `MMU FW UPDATE NEEDED`, nothing moves |
+| 12c | MMU without power when the printer starts | the tile `Filament` stays grey, the first toolchange says `MMU NOT RESPONDING`. Power comes later: it connects by itself |
+| 13 | The same as 12, `DISABLE MMU` pressed, sensor at 165 and 0 mm, before and after the extruder let go of the old filament | the printer asks for a filament to be loaded by hand and the print goes on |
 | 13b | Filament sensor switched off in the settings | the MMU goes off with it. It can't be switched on without the sensor, the screen says why |
 | 13c | `Filament Sensor Calibration`, sensor at the gears, on the tube and with the MMU off | passed. A lever that does not see the filament: it comes out again after 5 cm |
 | 13d | Sensor broken or badly set, it sees a filament all the time | the print stops at the first load with `FSENSOR FIL. STUCK`, nothing gets printed. Sensor mended, `RETRY` pressed, the print goes on |

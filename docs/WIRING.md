@@ -56,6 +56,16 @@ Everything else about J23 is in the [I/O bible](BUDDY_IO_BIBLE.md#31-j23-free-ex
 The MMU3 has a small **power board** plugged onto P1 and P2, the cable goes into its white connector. It makes 5 V from the 24 V, there is no 5 V wire in the cable.
 An older MMU takes the cable straight into P1 and P2 and wants 5 V too. It gets 5.6 V from the pin `5V6`, the fuse and the diode on its input take 0.6 V.
 
+| | MMU2S without the power board | MMU3, or an MMU2S with the power board |
+|---|---|---|
+| Cable | **its own MMU2S cable only**, J3 + J4. The other two have no 5 V wire | the MK4 cable to J5, or the one for the MK3S+ to J3 + J4 |
+| 5.6 V from | our board, through the blue wire | its power board, ours is not connected to it |
+| Firmware inside | **flash 3.0.4 first**, the file is called `MMU2S_MMU3_FW3.0.4.hex` | 3.0.4 |
+| VCC on the MMU board, computed | 5.0 V, worst case 4.1 to 5.6 V | 5.0 V, worst case 4.0 to 5.5 V |
+| Messages both ways, reset | fine over the whole range, also with a motor along the cable | the same |
+
+Simulated on a PC (`hardware/simulate_link.py`), nobody has measured it. On the 5.0 V of its original printer the MMU2S has about 4.4 V, that is where its driver errors come from.
+
 The signal connector P1 on the MMU board (5 pins, 2.54 mm) and what comes to it:
 
 | MMU P1 | Signal | Adapter J3 (MK3 cable) | Adapter J5 (MK4 cable) |
@@ -119,7 +129,9 @@ The power connector P2 (4 pins):
    | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BROWN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
 
    First the plug into J2, then the brick into the mains, it spares the parts the current shock. The MMU blinks, switch on the printer.
+   An MMU without the power board: measure VCC on its ICSP connector P5, pin 2 to 6. **4.6 to 5.4 V** is right. Under 4.6 suspect the fuse F1 of the MMU, over 5.5 stop and look at our R13 and R14.
 7. The firmware inside the MMU has to be the official one, **exactly 3.0.4**. Flash it from PrusaSlicer through the micro-USB of the MMU.
+   With another one, also with the 1.0.x an old MMU2S came with, the printer says `MMU FW UPDATE NEEDED`.
 8. On the printer with [our firmware](../README.md#try-it): `Settings > MMU Unit > On`. It is off after the installation, the MINI is then a plain MINI. The original firmware does not know the MMU.
 
 Everything marked `OPTION` on the adapter stays empty, [what it is for](../hardware/README.md#options-all-empty). Pins 2, 4 and 8 of J5 are not used, they end in the three small holes next to it. Nothing goes there.
@@ -165,8 +177,8 @@ its power board has a converter of its own.
 **Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `WRONG!!!`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
 saves the J23 cable. At the MMU connectors nothing helps. So measure first, plug in later.
 
-**What if only one of them is on?** Nothing burns. The adapter was drawn so that either side can be dead. With the
-MMU off the printer reports that it does not answer; switch the MMU off in the menu and print as before.
+**What if only one of them is on?** Nothing burns, and the order of switching on does not matter: an MMU that wakes up later connects by itself. With the
+MMU off the tile `Filament` is grey and the first toolchange says `MMU NOT RESPONDING`; switch `MMU Unit` off in the menu and print as before.
 
 **Which cable?** Whatever lies in your drawer. The MK3 cable: 5-pin plug to J3, two forks under the screws of J4. The MK4 cable: J5.
 Colours of the MK4 cable on the photos of Prusa: 1 white, 3 green, 6 brown, 7, 9 and 11 black, 10 and 12 red, the rest is empty. A meter beats colours.

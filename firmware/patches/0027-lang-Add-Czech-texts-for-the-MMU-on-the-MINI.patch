@@ -12,7 +12,7 @@ Claude-Session: https://claude.ai/code/session_01UqzpbEW3acyEVhkG1LJ8bQ
  1 file changed, 314 insertions(+), 8 deletions(-)
 
 diff --git a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
-index d0785c3b..ce933567 100644
+index d0785c3b..2b5cfe07 100644
 --- a/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
 +++ b/src/lang/po/cs/Prusa-Firmware-Buddy_cs.po
 @@ -2378,7 +2378,7 @@ msgstr "FINDA NESEPNULA"
@@ -237,11 +237,11 @@ index d0785c3b..ce933567 100644
 +"úrovní, kabel veďte dál od motorů. MMU potřebuje firmware 3.0.4."
 +
 +msgid ""
-+"This printer needs MMU firmware 3.0.4. Connect the MMU to a computer by USB "
-+"and flash it with PrusaSlicer."
++"MMU firmware 3.0.4 required. Connect MMU to a computer and flash it using "
++"PrusaSlicer."
 +msgstr ""
-+"Tato tiskárna potřebuje v MMU firmware 3.0.4. Připojte MMU přes USB k "
-+"počítači a nahrajte ho z PrusaSliceru."
++"Je potřeba MMU firmware 3.0.4. Připojte MMU k počítači a nahrajte ho z "
++"PrusaSliceru."
 +
 +msgid ""
 +"Firmware of the MMU has crashed. Restart the MMU, check that no filament is "

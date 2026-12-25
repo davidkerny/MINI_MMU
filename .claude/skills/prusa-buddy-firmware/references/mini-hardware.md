@@ -104,7 +104,9 @@ Measured in Prusa's CAD (GitHub `Original-Prusa-MINI`), not on a real one.
 ATmega32U4 (U4), 3x TMC2130, 2x 74HC595. **No 5 V regulator on the board**: logic 5 V
 comes in on P1.1, or from the MMU3 **PD board** (buck 24 V -> 5.6 V add-on that fixed the
 voltage drop across the P1.1 polyfuse and diode, about 0.6 V). Feeding P1.1 yourself: aim at 5.6 V,
-not above 5.8 V, VCC_IO of the TMC2130 stands 5.5 V behind that diode.
+not above 5.8 V, VCC_IO of the TMC2130 stands 5.5 V behind that diode. The board takes about 0.1 A: 5.6 V in leaves 5.0 V, 5.0 V in only 4.4 V.
+All three TMC2130 live from that VCC (their own 5 V regulator is bridged), under about 4 V they report `uv_cp`, the MMU firmware 3.x stops under 4.1 V (04307). VCC = P5 pin 2.
+Its input levels follow VCC: RX low under 0.2 VCC - 0.1 V, high over 0.2 VCC + 0.9 V.
 
 P1 signal (5 pins, 2.54 mm C-Grid 70543-0004):
 
