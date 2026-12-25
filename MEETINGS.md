@@ -219,3 +219,5 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   from both ends whichever way somebody counts the pins. No soldering and no crimping any more: two housings and eight wires with contacts on both ends.
 - **SH: find a ready-made cable, the cheapest with the postage, in one order with the boards.** -> There is none with ten pins, Molex ends at eight. The cheapest is the one LCSC makes after our drawing, in one parcel with the
   boards. J23 of the board is cheapest when JLCPCB buys and mounts it: the connector is 1 $, the postage from a shop is many times that. The CEO advised to solder it by hand and forgot the postage.
+- **SH: a cable with one plug is fine too, the wires get soldered to the board.** -> The cheapest and the fastest way: the wires go into J7, J23 of the board stays empty and nobody has to buy it. The board does not change.
+  Nobody sells such a cable with the right plug for sure, LCSC makes it after the second drawing.

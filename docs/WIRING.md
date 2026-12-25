@@ -36,7 +36,7 @@ What plugs into it: [the cable](#the-cable-to-j23-without-crimping).
 | **9** | GND | - | 9 |
 | 10 | GND | - | 10 (optional) |
 
-The cable is **1:1**: pin N goes to pin N. **Both ends are the same connector, plug it in whichever way round.** The row of ten empty holes under J23 of the adapter is J7: the same pins on 2.54 mm, test points and a place for Dupont wires.
+The cable is **1:1**: pin N goes to pin N. **Both ends are the same connector, plug it in whichever way round.** The row of ten empty holes under J23 of the adapter is J7: the same pins on 2.54 mm, test points, or the place for a cable soldered straight in.
 
 ### The cable to J23, without crimping
 
@@ -44,9 +44,12 @@ Nobody sells this one off the shelf: Molex makes the ready cables (series 15136)
 
 | | What to buy | Your work |
 |---|---|---|
-| **Ready-made** | [the drawing](../hardware/cable-j23.pdf) for [LCSC](https://www.lcsc.com/help-center/custom-cables/submit-custom-cables-order). 20 cm. They make a single piece too, answer with a price within 24 hours, make it in 7 to 15 days, and it can [travel with the boards](https://www.lcsc.com/help-center/custom-cables/combine-orders-with-custom-cables): the same account, address and currency, before the boards are packed | upload the drawing, plug it in |
+| **One plug and bare wires, the cheapest** | [this drawing](../hardware/cable-j23-one-plug.pdf) for [LCSC](https://www.lcsc.com/help-center/custom-cables/submit-custom-cables-order), 20 cm | solder the wires into the holes of J7 on the adapter: white `PE0 RST`, blue `PB5`, green `PB6 TX`, yellow `PB7 RX`, red `3V3` twice, black `GND` twice. The adapter needs no J23 |
+| **A plug on both ends** | [this drawing](../hardware/cable-j23.pdf) for the same LCSC, 20 cm | plug it in |
 | **Click it together** | TME, Farnell or RS: two housings `51382-1000` and eight wires `79758-1002`, 30 cm with contacts on both ends, about 12 $ | click the wires in, the same number on both ends: 1 to 4 and 7 to 10. No tools |
 | **With all ten wires** | a cable with `51382-1000` on both ends, wired 1:1 | **first pull the wires 5 and 6 out of both plugs**, before it goes anywhere near the printer: a needle under the tongue of the contact, out it goes |
+
+LCSC makes a single piece too, answers with a price within 24 hours and makes it in 7 to 15 days. It can [travel with the boards](https://www.lcsc.com/help-center/custom-cables/combine-orders-with-custom-cables): the same account, address and currency, before the boards are packed.
 
 - **Where is 1?** Wires towards you, latch up: on the left. In J23 it sits next to the USB-A port. Do not count by a catalogue, some libraries have it the other way round.
 - **Do not buy Dupont wires with 2.0 mm ends.** They look right and do not fit: J23 has ribs between the pins, higher than the pins (measured on the library models, not on the real thing).
