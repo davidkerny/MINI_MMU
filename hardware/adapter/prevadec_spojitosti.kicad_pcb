@@ -17497,7 +17497,7 @@
 	)
 	(gr_line
 		(start 172.55 92.425)
-		(end 173.3 92.5)
+		(end 172.9 92.4)
 		(stroke
 			(width 0.15)
 			(type default)
@@ -17517,7 +17517,7 @@
 	)
 	(gr_line
 		(start 174.075 90.95)
-		(end 177.725 89.2)
+		(end 180.0625 88.225)
 		(stroke
 			(width 0.15)
 			(type default)
@@ -17536,26 +17536,6 @@
 		(uuid "7c580665-fdd3-4665-abbf-d478e4f0262b")
 	)
 	(gr_line
-		(start 177.65 93.925)
-		(end 175.4 94.625)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "ba55ed7c-e10c-4af7-b504-af5ffff30a2f")
-	)
-	(gr_line
-		(start 177.725 89.2)
-		(end 180.15 89.2)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "bf0dc7c0-821d-47cb-bb76-a23204f9c21e")
-	)
-	(gr_line
 		(start 177.729146 94.037913)
 		(end 178.570853 95.412086)
 		(stroke
@@ -17564,6 +17544,86 @@
 		)
 		(layer "F.SilkS")
 		(uuid "7d74e122-a9ea-4096-a4b2-a6c26ab9570a")
+	)
+	(gr_line
+		(start 179.740816 122.369899)
+		(end 179.907658 122.093369)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "6e266dfa-f761-48f4-965f-445ace076697")
+	)
+	(gr_line
+		(start 179.740816 122.369899)
+		(end 180.035208 122.521936)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "aa3233a7-c324-46ba-840a-1ae627772eb9")
+	)
+	(gr_line
+		(start 180.0625 88.225)
+		(end 180.5375 89.175)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "bf0dc7c0-821d-47cb-bb76-a23204f9c21e")
+	)
+	(gr_line
+		(start 180.295408 121.859949)
+		(end 180.604592 122.14005)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "1b45ef2b-7b6a-4f80-8f60-366ee1815094")
+	)
+	(gr_line
+		(start 180.604592 122.14005)
+		(end 179.740816 122.369899)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "a7283a8f-50e0-49fa-b5ff-709a4ed85193")
+	)
+	(gr_line
+		(start 180.975 121.575)
+		(end 180.295408 121.859949)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "551db607-35ff-4a21-b444-e6d0f83bdc15")
+	)
+	(gr_line
+		(start 180.975 121.575)
+		(end 181.05 121.65)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "632f2177-c83c-4bac-aaf5-de3ca7c0fb18")
+	)
+	(gr_line
+		(start 181.05 121.65)
+		(end 180.295408 121.859949)
+		(stroke
+			(width 0.16)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "751ca38f-980f-4afe-a9a5-a98e8fbaf9c0")
 	)
 	(gr_line
 		(start 181.225 89.6)
@@ -17576,8 +17636,8 @@
 		(uuid "7d109449-7ea6-4b03-b7ae-2c88a4fe32b6")
 	)
 	(gr_line
-		(start 181.925 90.5)
-		(end 182.45 90.3)
+		(start 181.825 90.55)
+		(end 182.2 90.475)
 		(stroke
 			(width 0.15)
 			(type default)
@@ -17586,24 +17646,24 @@
 		(uuid "b0268ee7-0243-4d47-a2ba-45f0ccdb8d5f")
 	)
 	(gr_line
-		(start 181.95 93.125)
-		(end 177.65 93.925)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "2894b21b-2440-4a4f-9896-f7a9fbbfcbdf")
-	)
-	(gr_line
-		(start 182.375 91.375)
-		(end 181.95 93.125)
+		(start 182.3375 91.175)
+		(end 183.1 92.925)
 		(stroke
 			(width 0.15)
 			(type default)
 		)
 		(layer "F.SilkS")
 		(uuid "d07eeb8f-936f-4d8d-a47c-852a1e597ce9")
+	)
+	(gr_line
+		(start 183.1 92.925)
+		(end 175.725 94.325)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "2894b21b-2440-4a4f-9896-f7a9fbbfcbdf")
 	)
 	(gr_poly
 		(pts
@@ -18144,16 +18204,25 @@
 		(layer "B.SilkS")
 		(uuid "40d3e7a6-e748-42e0-bcd9-c33c76af21c1")
 	)
-	(gr_rect
-		(start 102.425 105.075)
-		(end 132.125 112.425)
+	(gr_line
+		(start 105.075 112.4)
+		(end 100.47989 104.820524)
 		(stroke
 			(width 0.15)
 			(type default)
 		)
-		(fill no)
 		(layer "B.SilkS")
-		(uuid "fe1963fe-1e69-5453-9542-388dc4ec8281")
+		(uuid "6e8ec094-6719-4597-a718-e8c6fc8709a2")
+	)
+	(gr_line
+		(start 105.075 112.4)
+		(end 132.125354 112.401181)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "B.SilkS")
+		(uuid "9cc06970-a9e0-4a89-8562-85fc6e5df143")
 	)
 	(gr_rect
 		(start 108.525 115.4)
@@ -18166,6 +18235,16 @@
 		(layer "B.SilkS")
 		(uuid "e42108de-63cd-4dfd-8d66-a452894cd8b1")
 	)
+	(gr_line
+		(start 111.280445 104.746168)
+		(end 132.125354 104.746168)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "B.SilkS")
+		(uuid "3aa324ea-99e8-4f07-8659-986177791abc")
+	)
 	(gr_rect
 		(start 124.775 115.35)
 		(end 144.05 133.325)
@@ -18176,6 +18255,16 @@
 		(fill no)
 		(layer "B.SilkS")
 		(uuid "687b0e6f-01a8-4767-a414-3a18db314acd")
+	)
+	(gr_line
+		(start 132.125354 112.401181)
+		(end 132.125354 104.746168)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "B.SilkS")
+		(uuid "0ba207b9-48b2-4663-b667-0ac7a3038323")
 	)
 	(gr_line
 		(start 144.6625 120.746855)
@@ -19089,7 +19178,7 @@
 			(justify left)
 		)
 	)
-	(gr_text "WRONG!!!"
+	(gr_text "WRONG  !!!"
 		(at 176.051346 117.823655 315)
 		(layer "F.SilkS")
 		(uuid "d8e57372-ffe0-530e-a593-1bc5c79613e2")
@@ -19223,6 +19312,18 @@
 			)
 		)
 	)
+	(gr_text "x    x"
+		(at 125.475 82.9 0)
+		(layer "B.SilkS")
+		(uuid "bb3e43b8-7fa6-4cb9-9038-fc4ce26ec486")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.16)
+			)
+			(justify left mirror)
+		)
+	)
 	(gr_text "Dragon Edition"
 		(at 141.575 100.775 39)
 		(layer "B.SilkS")
@@ -19233,6 +19334,18 @@
 				(thickness 0.16)
 			)
 			(justify mirror)
+		)
+	)
+	(gr_text "J23: PINS 5, 6 do not connect\n(EEPROM I2C)"
+		(at 136.55 87.6 0)
+		(layer "B.SilkS")
+		(uuid "7bb8bc6c-7238-548f-9d03-8f18b8badddb")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.16)
+			)
+			(justify left mirror)
 		)
 	)
 	(gr_text "RESET"
@@ -19559,18 +19672,6 @@
 			(justify left mirror)
 		)
 	)
-	(gr_text "J23: PINS 5, 6 do not connect\n(EEPROM I2C)"
-		(at 135.85 100.15 0)
-		(layer "B.SilkS")
-		(uuid "7bb8bc6c-7238-548f-9d03-8f18b8badddb")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.16)
-			)
-			(justify left mirror)
-		)
-	)
 	(gr_text "1 MMU RX"
 		(at 143.45 116.8 0)
 		(layer "B.SilkS")
@@ -19668,7 +19769,7 @@
 		)
 	)
 	(gr_text "How do I connect this board?"
-		(at 117.275 108.225 0)
+		(at 118.1 108.149999 0)
 		(layer "B.SilkS")
 		(uuid "8967f1c8-6648-56ca-8f3c-218617d8cfbb")
 		(effects
@@ -19680,7 +19781,7 @@
 		)
 	)
 	(gr_text "Read the manual first:"
-		(at 117.275 109.774999 0)
+		(at 118.1 109.699998 0)
 		(layer "B.SilkS")
 		(uuid "a737b37f-46f6-5472-bbb1-f17ad3aad96a")
 		(effects
@@ -19692,7 +19793,7 @@
 		)
 	)
 	(gr_text "github.com/davidkerny/MINI_MMU"
-		(at 117.275 111.275001 0)
+		(at 118.1 111.2 0)
 		(layer "B.SilkS")
 		(uuid "32fc3537-fe9d-54ab-93e7-6188c69319e2")
 		(effects
@@ -19860,7 +19961,7 @@
 		)
 	)
 	(gr_text "SCAN WITH AI TO WIRE IT UP"
-		(at 117.275 106.374999 0)
+		(at 118.1 106.299998 0)
 		(layer "B.SilkS")
 		(uuid "74333234-19aa-5911-99f8-bee69c3f7dff")
 		(effects
@@ -20279,7 +20380,7 @@
 		(uuid "1aec79c7-705b-472d-b9f2-d2ea67e408c4")
 	)
 	(via
-		(at 101.825 93.775)
+		(at 105.2 93.325)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -20504,7 +20605,7 @@
 		(uuid "32096f54-7494-51cc-8189-40913b217e05")
 	)
 	(via
-		(at 101.5 90)
+		(at 102.4 89.05)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -20954,7 +21055,7 @@
 		(uuid "65560749-45be-5d88-96ae-ecb86c188168")
 	)
 	(via
-		(at 111.4 99.125)
+		(at 111.675 99.625)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21188,7 +21289,7 @@
 		(uuid "79dd3cdd-3653-538c-a074-203ca0360e4e")
 	)
 	(via
-		(at 111.425 103.65)
+		(at 111.7 103.475)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21206,7 +21307,7 @@
 		(uuid "7a08bc07-e863-46fa-86ac-fa5578626f32")
 	)
 	(via
-		(at 101.5 107)
+		(at 101.5 109.4)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21296,7 +21397,7 @@
 		(uuid "7e38f2e8-ace1-5d79-abba-0f0a1a7812db")
 	)
 	(via
-		(at 111.4 107.775)
+		(at 111.225 107.4)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21386,7 +21487,7 @@
 		(uuid "874450b6-75d3-4c6a-8da2-bf706c826998")
 	)
 	(via
-		(at 101.675 104.975)
+		(at 103.425 105.55)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21476,7 +21577,7 @@
 		(uuid "99d219d7-e88f-4437-a53b-b4cbdb153ad4")
 	)
 	(via
-		(at 125.39 107.76)
+		(at 125.6 107.475)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21548,7 +21649,7 @@
 		(uuid "9f82a80c-3e82-4ecc-a01b-bf212e8fcf0c")
 	)
 	(via
-		(at 121.6 108.6)
+		(at 121.375 108.275)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21620,7 +21721,7 @@
 		(uuid "a0c6a7a0-9401-47af-b8ed-84c60d195482")
 	)
 	(via
-		(at 129.15 107.575)
+		(at 129.025 107.275)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21674,7 +21775,7 @@
 		(uuid "a5f9262e-f5b0-5efc-ad3f-a608dea8cbe8")
 	)
 	(via
-		(at 131.65 104.625)
+		(at 131.95 104.35)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
@@ -21944,7 +22045,7 @@
 		(uuid "c1817a38-dfbe-4521-8fab-bf2ec63a47fe")
 	)
 	(via
-		(at 107.95 93.8)
+		(at 108.2 90.125)
 		(size 0.8)
 		(drill 0.4)
 		(layers "F.Cu" "B.Cu")
