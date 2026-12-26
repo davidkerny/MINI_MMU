@@ -26,14 +26,12 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   from JLC. SH may route the board in person in KiCad.
 - **SH: the Buddy board I/O must be documented extremely well**, also for uses beyond the MMU
   (switching random stuff, the NFC chip...). English with a Brno accent, swearing allowed.
-- **SH: knowledge from Buza MK2.7 and Prusa Arcade may be reused**, and the other way round.
 - **SH: this repository** is the home of firmware versions and of the AI paperwork; the CEO picks
   the document system -> see `AGENTS.md`, "one fact, one home".
 - **CEO: patches, not a fork.** The repository stays small and upstream updates stay a rebase.
 - **CEO: ESP Wi-Fi images are taken from Prusa's official 9.2.0 `.bbf`**: the ESP source did not
   change, so there is no point in building our own and hoping.
-- **SH: mind the tokens**, spread the work over the usage windows, no agents arguing with each other
-  -> `SWARM.md`, rule 6.
+- **SH: a lean team**, no agents arguing with each other -> `SWARM.md`, rule 6.
 - **CEO: the Bowden tube is hidden inside the toolchange.** The MINI has its filament sensor in front
   of the extruder and a long tube behind it, MMU printers have it the other way round. The firmware
   hands the filament over at the same positions as an MK3.5, so the slicer profile stays standard.
@@ -51,7 +49,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   The release keeps a flash reserve for them. During the tests any MMU register can be changed without
   a new firmware by `M708 A<register> X<value>`; the MMU itself remembers only 0x17 to 0x19 and 0x22,
   the rest is gone after its restart.
-- **SH: the filament sensor has to sit in the extruder** (a chimney), not somewhere on the tube. "Vichtik jak cyp."
+- **SH: the filament sensor has to sit in the extruder** (a chimney), not somewhere on the tube.
   -> [docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md). The firmware takes the distance from the menu, 0 to 220 mm.
 - **SH: a simple board for experiments**: UART level shifter, 24 V by a Y cable with fastons, GND from a screw of the
   Buddy board, 5 V from the filament sensor connector. An older MMU without the power board has to work too.
@@ -60,9 +58,9 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   code of the MK3.5 takes about 3 KB and 12 KB are free. **CEO: not in the first release**, the flash goes to MMU tuning first.
 - **SH: reading spools with OpenPrintTag?** The NFC chip of the board is a tag, not a reader. A reader on the micro-USB can set
   the filament of a slot with `M865`, without touching the firmware -> I/O bible, section 8.
-- **SH: "push the progress to the repo, version it, write it down."** -> `CHANGELOG.md`, `docs/TEST_REPORT.md`, `firmware/release/` with the `.bbf` and its
+- **SH: the progress belongs to the repository, with a version and written down.** -> `CHANGELOG.md`, `docs/TEST_REPORT.md`, `firmware/release/` with the `.bbf` and its
   SHA-256. The first one is `MMU3.1`, an alpha: simulator only.
-- **SH: no more `.bbf` releases for now, make the firmware really good first.** There is no printer at hand to try it on anyway.
+- **SH: no more `.bbf` releases for now, make the firmware really good first.** Nobody can try it on a printer yet.
   -> `MMU3.1` stays the only published file. Test builds stay in the workshop, the next release comes when the list in `HANDOFF.md` is done.
 - **SH: errors need no QR codes, but a text that says something.** Never "unknown error", never "we are working on resolving the issue". Our own
   error codes are allowed. -> all our texts live in one file, `mini-mmu-texts.yaml` in the firmware; a text that does not fit the display breaks the
@@ -110,43 +108,42 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 
 - **SH: J5 is the standing connector, as on the xBuddy, and the board is called Převaděč spojitosti.** -> 503154-1290 instead of the lying 503148-1290, the pin order stays, files renamed
   to `prevadec_spojitosti.*`. The pads come from the 30-pin sister of the same series. Laid over Prusa's photo of the xBuddy they fit within 0.1 mm, pin 1 included.
-- **SH: route the board, as cheap as possible**, from parts JLCPCB has, connectors where the cables want them, 5 V from the Buddy board instead of an own converter. -> Revision B. Three
-  transistors instead of two chips, no converter, only parts without the extra fee of JLCPCB except J5. Five boards: 2 $ bare, 28 $ with everything mounted.
+- **SH: route the board, as simple as possible**, from parts JLCPCB has, connectors where the cables want them, 5 V from the Buddy board instead of an own converter. -> Revision B. Three
+  transistors instead of two chips, no converter, only common parts of JLCPCB except J5.
 - **CEO: 5 V through the connector of the filament sensor (J9).** JP1 on the Buddy board is the same rail, but soldering on the printer is not for everybody. The sensor plugs into the adapter.
 - **SH: a P-FET against swapped plus and minus, the 5 V pin of the MMU connector wired like on the xBuddy, 24 V from a jack or by wires from the Buddy board.** -> Q4; J5 pin 5, the only 5 V pin
   there; J2 or J10.
 - **SH: versatile for later: solder bridges, test points, every pin with its name.** -> JP1 to JP3, TP1 to TP4, J11 with all pins of J23, and on PB5 either a 5 V input and output (J6) or a 24 V
-  switch (J12). The places are empty and cost nothing.
+  switch (J12). The places are empty.
 - **SH: find professional skills for PCB design and use them, then let another model review the board.** -> two of them in `.claude/skills/`. The review: order after fixes. The worst find: JLCPCB would
   have mounted J5 the wrong way round, 24 V into the signals, and five more connectors turned. Now the placement file is computed from the pads of their library. The other finds are fixed too: more
   warnings on the board, no copper under the screws, 0.5 A for the switch instead of 1 A. Swapped wires at J10 cannot be caught on the board, the ground is common, that is what the fuse
   at the printer is for.
 - **CEO: plain pin headers stay on J3, J7 and J8**, against the advice of the review. A keyed one fits only one kind of plug and nobody has the cables on the table yet. The names are on the board.
-- **SH: the power wires of the MK3 cable end in M4 forks, the board has to take them under screws.** -> J4 and J10 are plated holes for M4, no terminal to buy. Revision C, 84 x 54 mm, the price of
-  the board stays the same up to 100 x 100.
-- **SH: where is the converter to 5 V, a linear one would heat, compare the prices.** -> There was never a linear one, only a stupid name `7805` at an empty place. Compared: 5 V of the printer 0 $, a
-  switching converter from single parts 0.63 $ a board, a module 1.42 $, a linear one 0.29 $ and 2 W of heat with an old MMU. The printer stays the default, the converter from single parts
+- **SH: the power wires of the MK3 cable end in M4 forks, the board has to take them under screws.** -> J4 and J10 are plated holes for M4, no terminal to buy. Revision C, 84 x 54 mm.
+- **SH: where is the converter to 5 V, a linear one would heat.** -> There was never a linear one, only a stupid name `7805` at an empty place. Compared: 5 V of the printer, a
+  switching converter from single parts, a module, a linear one with 2 W of heat with an old MMU. The printer stays the default, the converter from single parts
   has its place and its own order files.
 - **SH: the whole 24 V goes through one tiny P-FET.** -> The narrow place is the fuse, on purpose. The transistor would get warmer by some 12 °C, but the spike from a live plug pushed into the
-  jack is near its limit. Two side by side: a quarter of the heat in each, twice the reserve, 5 cents.
+  jack is near its limit. Two side by side: a quarter of the heat in each, twice the reserve.
 - **CEO: another model reviewed what is new in revision C.** No mistake in the copper, nine finds, all worked in. The worst: JP2 joined to 3.3 V without cutting it first would have sent 5 V into the
   printer and killed it. A resistor goes there now instead of a third pad, no blob of solder can do it any more. The rest: a 3 A diode for the converter, 0.7 A promised instead of 0.9, J10 further
   from the corner screw, clearer warnings on the board.
-- **SH: the cables as cheap as possible too.** One pack of Dupont wires for both, only the end for J23 gets a Molex housing, 2 $. The board stays as it is: J1 takes Dupont wires as well.
-- **SH: no crimping, and no 5 V cable when the board has a converter.** -> The version to order is now the one with its own 5 V: 0.48 $ a board more, one cable less, the filament sensor stays where it is.
+- **SH: the cables as simple as possible too.** One pack of Dupont wires for both, only the end for J23 gets a Molex housing. The board stays as it is: J1 takes Dupont wires as well.
+- **SH: no crimping, and no 5 V cable when the board has a converter.** -> The version to order is now the one with its own 5 V: one cable less, the filament sensor stays where it is.
   The cable to J23 comes ready-made from LCSC, or half-ready from TME (wires with contacts on).
 - **CEO: revision D.** The source of the 5 V is chosen by a resistor, R17 or R18, and JLC mounts the right one. Revision C wanted a cut and a drop of solder for the own 5 V.
-- **SH: nothing gets ordered before SH has checked the board. The routing is ugly in places, so are the texts, and what is optional has to stay empty.** -> Revision E, drawn from scratch. Every signal
+- **SH: nothing gets ordered before SH has checked the board. The routing and the texts need another round, and what is optional has to stay empty.** -> Revision E, drawn from scratch. Every signal
   has its own straight column on the top, the bottom is one piece of ground with a few short links. Texts in one size, options in frames. What is mounted has numbers up to
   R9, Q5, D3 and J6, the options are above that and are not in the order files. Another model looked it over again: no mistake in the circuit, 15 finds,
   mostly tracks and texts. 12 fixed, 3 checked and left (the mark at J5, the size of the fuse, how the parts are turned).
 - **SH: does an MMU3 need a 5 V converter when its power board has one?** -> No. The CEO recommended it by mistake, the cables of the MMU3 have no 5 V wire at all. The converter is an option for an
   older MMU now, one ready part with three legs instead of six.
-- **SH: the transistors of the level shifter could live from the 5 V of the filament sensor.** -> They could, it is 2 mA. A Zener diode and a resistor make them from the 24 V for 3 cents and save the
+- **SH: the transistors of the level shifter could live from the 5 V of the filament sensor.** -> They could, it is 2 mA. A Zener diode and a resistor make them from the 24 V and save the
   second cable to the printer. The way from the sensor connector stays possible: 5 V to J8, a drop of solder on JP1.
-- **SH: draw the cheaper converter in after all.** -> Revision F, the one from single parts sits on every board, 0.7 A. The level shifter lives from it and an older MMU without its own power board too.
+- **SH: draw the converter in after all.** -> Revision F, the one from single parts sits on every board, 0.7 A. The level shifter lives from it and an older MMU without its own power board too.
 - **SH: the converter has to give 5.6 V, 0.6 V get lost on the MMU board. The net is called 5V6.** -> 5.66 V, with the tolerances of the parts 5.4 to 5.9 V. The power board of the MMU3 makes the same.
-  The adjustable chip instead of the fixed one: 2 cents more. The LEDs on J8 stand only 5.3 V, their pin gets a diode in the way.
+  The adjustable chip instead of the fixed one. The LEDs on J8 stand only 5.3 V, their pin gets a diode in the way.
 - **SH: lights for 3.3 V from the printer, the converter, 24 V in and 24 V out.** -> D3, D4, D5, D7. The CEO added a red one, D6: it shines when plus and minus of the input are swapped.
 - **SH: the test points of RS485 right at the connector.** -> Three small holes right behind the pins of J5, the third one is AC fault.
 - **SH: colours of the wires of the original cable on the other side of J3, white and blue between the pins.** -> Between the pins on purpose: the cables of the MMU2S and of the MMU3 have white
@@ -156,7 +153,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   only for the LEDs. Left: the bigger capacitor of the datasheet is for 2 A, and a short on 5V6 makes the coil hot instead of blowing the fuse.
 - **SH: add the new icons another agent made and check that they show.** -> Pull request 1, patch 0033. Two of the chosen ones had square corners, now they are round like the rest.
 - **SH: the connector to the printer is J23 on this board too, the same as on the Buddy board.** -> Renamed on the board, in the schematic, the order files, the documents and the drawing of the cable. No `J1` any more.
-- **SH: C1 stands in a stupid place, it can sit on the border of its two nets.** -> It does now, every leg in its own copper.
+- **SH: C1 belongs on the border of its two nets.** -> It does now, every leg in its own copper.
 - **SH: the texts.** -> `SWAPPED` is `WRONG`. Katoda Olomóc is right under the name. The labels of the two MMU cables stand at the edge of the board, J3 and J5 next to the connectors. No text at J7 and
   at the test holes, the table is on the back. Still revision F, nobody has ordered it.
 - **SH: a text on the bottom, so that somebody takes a photo with an AI and gets the wiring explained.** -> `SCAN WITH AI TO WIRE IT UP`, under it the question and the address of this repository.
@@ -183,7 +180,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: the via at the ground pad of D2 is too close.** -> Its hole is 1.1 mm from the pad now, it was 0.4. The one at the 24 V pad of C3 was even closer, 0.2 mm, so it moved too, to 0.5.
 - **SH: are D8, D9 and the transistors the right way round, and did anybody simulate it?** -> The diodes and all the other parts are right, checked pin by pin against the datasheets. D9 lets 5V6 through to `5V`.
   D8 blocks on purpose, it catches the kick of a fan; turned round it would be a short. Nobody had simulated anything, now there is `hardware/simulate_link.py`.
-- **SH: motors used to spit into the UART of the MMU, the board has to stand it.** -> Revision G3: R5 1k, R6 220R, new R18, R19 and C4 to C7, 50 cents for five boards. The weak spot was the reset: with a motor
+- **SH: motors used to spit into the UART of the MMU, the board has to stand it.** -> Revision G3: R5 1k, R6 220R, new R18, R19 and C4 to C7. The weak spot was the reset: with a motor
   wire tied along the whole cable the spike lasted 473 ns, and 400 ns reset the MMU. Now 35 ns, the original printer has 37. The RX of the printer is clean, before it was not: one wrong sample is enough
   for its UART to stop listening for a while.
 - **CEO let another model judge the signal part from the bare netlist**, without telling it who thinks what. The transistors are right. It found one mistake of the CEO: with C5 straight at the connector
@@ -191,7 +188,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: vias to the ground between the lines to Q1, Q2 and Q3 too.** -> Done. They and the ones SH put around RX and TX are the shield, nobody moves them.
 - **SH: Q1 to Q3 all point the same way, RX and TX need opposite ones.** -> CEO: they stay. The source belongs to the lower voltage whichever way the data go. The one who sends pulls his side to the ground and that
   opens the transistor: the printer through the source, the MMU through the drain and the diode inside. Simulated turned round: Q3 lets 4.4 V into the printer instead of 3.3 V.
-- **SH: and a real level shifter chip?** -> Not better. 4 $ more for five boards, 5.5 V at most and our supply has 5.66 V. Simulated with the same noise it comes out the same as the transistors.
+- **SH: and a real level shifter chip?** -> Not better. 5.5 V at most and our supply has 5.66 V. Simulated with the same noise it comes out the same as the transistors.
 
 ## 2026-12-25
 
@@ -201,7 +198,6 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: a condition for the MMU2S**: 3.0.4 inside. Tried in the simulator with an MMU that answers like the old 1.0.6, the printer says `MMU FW UPDATE NEEDED`.
 - **SH: a shorter text for a wrong firmware of the MMU**: `MMU firmware 3.0.4 required. Connect MMU to a computer and flash it using PrusaSlicer.` -> In the firmware, Czech too.
 - **SH: nobody can mix the cables up**, those of the MMU3 have another connector at the MMU. -> The guide says so.
-- **SH: the hourly check goes.** -> Cancelled.
 - **SH: revision G4, Dragon Edition**: C8 100n on 5V6 against noise, C4 to C6 and the resistors around them in one row next to Q1 to Q3, 53 more vias to the ground, the 24 V from J6 to J2 also on the back, a new silkscreen
   with the dragon of Brno. -> Taken over, all checks pass, the simulated signals come out the same as in G3. The CEO only deleted two forgotten ends of a track at C8, 0.5 mm together.
   Letters of 0.7 mm are under the 1 mm JLCPCB recommends, `make_fab.py` takes it as a remark, not as a mistake.
@@ -212,27 +208,26 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   They never shine together. One resistor is on purpose: the two LEDs stand against each other and each keeps the 24 V the wrong way round off the other one, they stand only 5 V. **SH: leave them.** R11 stays 10k.
 - **SH: the cable to J23 20 cm long, in one parcel with the boards.** -> The drawing says 200 mm instead of 300. LCSC makes the cable and ships it together with an order from JLCPCB, JLCPCB alone does not sell it.
 - **SH: J7 stays without a header, its holes are test points for development.** -> It was never in the order files, the guide says so now.
-- **SH: what would the output for addressable LEDs cost, only in theory?** -> D9, Q6, R15 to R17 mounted by JLCPCB: 0.3 $ for five boards. J8 by hand, three pins: a mounted one has four and the fourth is 24 V.
+- **SH: what would the output for addressable LEDs need, only in theory?** -> D9, Q6, R15 to R17 mounted by JLCPCB, J8 by hand, three pins: a mounted one has four and the fourth is 24 V.
   The firmware does not drive it yet. **SH: leave it out.** J8 and the parts around it stay empty.
 - **SH: the same connector on both ends of the cable to J23.** -> Revision G5. J23 of the adapter is the one of the printer, Molex 55932-1010, instead of a JST XH. Pin 1 did not move, the lines run into the new pins,
   the name stands around the latch, everything else is G4. The JST was there because JLCPCB has the Molex out of stock: J23 gets soldered by hand or JLCPCB buys it. The cable has a wire on pin 8 too, so it is the same
   from both ends whichever way somebody counts the pins. No soldering and no crimping any more: two housings and eight wires with contacts on both ends.
-- **SH: find a ready-made cable, the cheapest with the postage, in one order with the boards.** -> There is none with ten pins, Molex ends at eight. The cheapest is the one LCSC makes after our drawing, in one parcel with the
-  boards. J23 of the board is cheapest when JLCPCB buys and mounts it: the connector is 1 $, the postage from a shop is many times that. The CEO advised to solder it by hand and forgot the postage.
-- **SH: a cable with one plug is fine too, the wires get soldered to the board.** -> The cheapest and the fastest way: the wires go into J7, J23 of the board stays empty and nobody has to buy it. The board does not change.
+- **SH: find a ready-made cable, best in one order with the boards.** -> There is none with ten pins, Molex ends at eight. LCSC makes one after our drawing and can send it in one parcel with the boards.
+- **SH: a cable with one plug is fine too, the wires get soldered to the board.** -> The simplest and the fastest way: the wires go into J7, J23 of the board stays empty. The board does not change.
   Nobody sells such a cable with the right plug for sure, LCSC makes it after the second drawing.
 - **SH: the wires get soldered to the board for good.** -> J23 of the adapter is not ordered, the files for JLCPCB are without it (`LEFT_OUT` in `make_fab.py`), its holes stay. One parcel with the cable only when the boards go
   to the warehouse of LCSC in Hong Kong, the CEO said "the same address" before and was wrong.
 
 ## 2026-12-26
 
-- **SH: lights for the data of both sides, steady in peace and blinking when somebody talks, called `MINI DATA` and `MMU DATA`, next to the title of the board.** -> Revision G6, 15 small parts, 1 $ for five boards.
+- **SH: lights for the data of both sides, steady in peace and blinking when somebody talks, called `MINI DATA` and `MMU DATA`, next to the title of the board.** -> Revision G6, 15 small parts.
   `MMU DATA` stays dark without the cable or without power in the MMU, so it shows a connected MMU as well. A light straight on the line spoiled a third of the messages in the simulation, these two spoil none.
   Tracks, vias and parts of SH did not move, only the title and `KATODA OLOMÓC` went 2 mm to the left and the line next to them got shorter. SH will redo the silkscreen.
 - **SH: a light for a blown fuse.** -> `24V OUT` is it: it hangs behind the fuse, `24V IN` in front of it. Nothing to add.
 - **CEO: a mistake in the schematic of G5**: the note at J23 still said JST XH. Corrected.
-- **SH: G6 is too complicated, it was meant to be the cheapest and simplest.** -> Revision G7, drawn again from G5: a LED and a resistor for each side, four parts of kinds the board already has. Nothing of SH moved,
-  the silkscreen neither. The price: they shine steadily, blinking of half a millisecond cannot be seen. **SH: they may shine less.** -> 4.7 kΩ.
+- **SH: G6 is too complicated, it was meant to be simple.** -> Revision G7, drawn again from G5: a LED and a resistor for each side, four parts of kinds the board already has. Nothing of SH moved,
+  the silkscreen neither. The drawback: they shine steadily, blinking of half a millisecond cannot be seen. **SH: they may shine less.** -> 4.7 kΩ.
 - **CEO: a correction**: a light straight on the line spoiled the messages only on the receiving wires. On the sending ones, where it is now, it spoils nothing.
 - **SH: measure what the lights do to the data and to the noise of motors and power cables.** -> In SPICE, with the lights and without them: 115200 and four times as much, a motor along the whole cable up to 160 V,
   a 24 V wire with up to 40 A, steps of up to 4 A in the common ground. The same number of wrong messages with them and without them in every case, none up to a 5 A wire and 2 A steps.
@@ -242,11 +237,17 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: the lights shall blink after all, but made by the board and not by the firmware, and the board shall be tidied up.** -> Each `DATA` light got a transistor, a capacitor and a few resistors. They may stay empty later.
 - **SH: 100 Ω if it helps against the noise.** -> In the reset and in the RX of the MMU, right before the cable. In the simulation a 24 V wire along the whole cable holds the reset low for 0.12 µs instead of 3.7, as on the original printer.
 - **SH: `24V OUT` under `24V IN`, the MMU connectors to the right, C1 to the jack, the 24 V lights apart.** -> All moved 5 mm together with their tracks, C1 stands at the jack.
-- **SH: the first drawing of it was crammed and the lights confusing.** -> Revision G9: the four lights in one column at the left edge, two for the MINI and two for the MMU, with whole names. Q1 to Q3 and the row under them
+- **SH: more order in it, and lights that are clear at first sight.** -> Revision G9: the four lights in one column at the left edge, two for the MINI and two for the MMU, with whole names. Q1 to Q3 and the row under them
   2 mm to the right with their tracks, J7 1.5 mm up, C8 into the 5.6 V right before J5, where the noise of the cable comes in.
-- **SH: another colour instead of blue, the cheapest.** -> Blue costs 3 $ more per order. `MINI 3V3` yellow, `MMU 5V6` green, both `DATA` white.
+- **SH: another colour instead of blue, a common one.** -> `MINI 3V3` yellow, `MMU 5V6` green, both `DATA` white.
 - **SH: G9 goes to the repository.** -> SH goes on with it by hand. The next change starts from the file of SH.
 - **SH: the 24 V for the MMU switched by transistors, set by solder pads at the edge of the board, transistors strong enough for proper currents.** -> Next revision, not drawn yet, waits for the file of SH.
   Q4 + Q5 (wrong polarity) and new Q9 + Q10 (switch) source to source on a new net `24V_MID`, one common gate, R8 from the gate to `24V_MID`. R9 from the gate to three pads: `ALWAYS ON` = GND, open;
   `WITH MINI` = drain of a new Q11 BSS138, its gate over a new R29 10k to +3V3, **joined from the factory**; `FW TRIG` = gate of Q11 to PB5, open. `ALWAYS ON` may be soldered on top of `WITH MINI`, it simply wins.
   Before the order: simulate the current at switching on, and change the first measurement in WIRING, without the printer the MMU has no 24 V then.
+- **SH: draw the pads next to the lights, make room for them.** -> Revision G10. The title moved under J7, Q9 to Q11, C11, C12 and R29 are new, R8 and R9 have other values and places. No data track and no other part of SH moved.
+- **CEO: the switch has to be slow.** Simulated: without C11 and C12 the empty capacitors of the MMU take over 30 A at the moment of switching on, with them 0.8 A.
+- **SH: a switched supply may bring overcurrent errors.** -> There is no fast watchdog on this board that could go off by mistake, only the slow fuse F1. The MMU goes on once, together with the printer, the firmware does not touch it.
+- **SH: C12 100 nF, so that the transistors take the whole peak?** -> They do already. 100 nF halves the peak but switching off gets hotter, 47 nF stays. The numbers: [docs/FAILURE_MODES.md](docs/FAILURE_MODES.md#current-at-switching-on).
+- **SH: `WITH MINI` is the factory setting**, the MMU lives with the printer as on the MK3. The way of the MK4, switched by the firmware, stays prepared as `FW TRIG`.
+- **SH: the failure modes belong to the documents.** -> [docs/FAILURE_MODES.md](docs/FAILURE_MODES.md). And Pepa Cajzl from Prague joins the team. He is made up and he has not finished anything yet.

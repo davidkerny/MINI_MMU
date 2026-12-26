@@ -2,7 +2,7 @@
 name: pcb-style
 description: >-
   How SH places parts, routes tracks and shields signals on a two-layer KiCad board, measured on SH's own boards, and how to change such a board without spoiling it. Use it whenever you touch a board
-  that SH placed or routed (Převaděč spojitosti and whatever comes after it), when you draw a new one that should look the same, when parts or connectors have to move, when somebody says "do not ruin my routing",
+  that SH placed or routed (Převaděč spojitosti and whatever comes after it), when you draw a new one that should look the same, when parts or connectors have to move, when somebody worries about their routing,
   or when data lines run next to motors and 24 V and have to survive it.
 ---
 
@@ -26,7 +26,7 @@ General rules (track widths, thermal pads, buck converters) are in `pcb-layout-d
 | the same function | the same drawing every time: three level shifters are three equal columns, two lights are one block used twice |
 | filter of a line | in the order of the current: transistor, resistor, capacitor, resistor, connector. The last resistor is the last thing before the cable |
 | lights | all in one group, side by side at the edge of the board, sorted by what they speak about (two for the printer, two for the MMU, a line between them). The full name right next to each one, `MMU DATA`, not only `DATA`. Their circuits sit in rows next to the group |
-| making room | the old rows move aside as one block and the new circuit gets its own rows. Never squeeze new parts into the gaps: SH called that crammed without any order |
+| making room | the old rows move aside as one block and the new circuit gets its own rows. Never squeeze new parts into the gaps, it ends as a crammed mess |
 | input capacitor | at the input connector, but behind the fuse and the protection against wrong polarity |
 | capacitor of a supply that leaves on a cable | right in front of the connector, the track runs through its pad, a ground via next to the other pad |
 | test points | at the pin they belong to, not in a field somewhere |
@@ -57,12 +57,12 @@ The MMU lives between stepper motors and a 24 V heater. That is what broke its c
 
 ## 5. Steps
 
-1. Read the board, measure rows and tracks, decide where the block goes. Price the parts before drawing: in the cheap group of JLCPCB an LED is only red, yellow, green or white, any other colour adds about 3 $ to an order.
+1. Read the board, measure rows and tracks, decide where the block goes. Check the parts before drawing: JLCPCB has LEDs without the extra fee only in red, yellow, green and white.
 2. Schematic first: ERC, then the netlist of every changed net by eye.
 3. Move the block, join it, place the new parts, move the ground vias along. Refill the areas.
 4. DRC with `--schematic-parity`: 0 errors, 0 unconnected, 0 differences. Read what the remaining warnings say.
 5. `board_diff.py`, then a picture of each side in colours by nets: slots in the ground are visible at once, in a render they are not.
-6. Files for the order and their check, price before and after, simulation again from the finished board.
+6. Files for the order and their check, simulation again from the finished board.
 7. Picture and the project to SH, in two sentences: what moved and what did not. The repository only after a yes.
 
 `board_diff.py` needs the Python of KiCad (`pcbnew`), version 9 or 10.

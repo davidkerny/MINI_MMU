@@ -27,7 +27,7 @@ board, without breaking anything the printer can do today.
    Nothing is called tested on hardware until a human reports it.
 5. **Measured beats guessed.** A number in the docs names its build configuration.
 6. **No mirrors around blocked hosts.** Ask the stakeholder to allow the host.
-7. Public repository: no e-mail addresses, tokens, serial numbers or anything personal.
+7. Public repository: no e-mail addresses, tokens, serial numbers or anything personal. No word-for-word quotes of the stakeholder, only what was decided and why. No prices and no cost calculations.
 8. **Nothing goes to Prusa without the stakeholder's OK**: no issues, no pull requests, no comments in their repositories. First show the stakeholder what the bug is about,
    which printers have it and what it does to a real print.
 
@@ -40,7 +40,7 @@ board, without breaking anything the printer can do today.
 | `firmware/build.sh` | clone upstream, apply patches, build, pack, verify the `.bbf` |
 | `firmware/release/` | released `.bbf` files + SHA-256 |
 | `hardware/` | adapter board Převaděč spojitosti (KiCad, BOM, PDF), printed part of the filament sensor |
-| `docs/` | deep docs: Buddy I/O bible, wiring, flash diet, test report |
+| `docs/` | deep docs: Buddy I/O bible, wiring, failure modes, flash diet, test report |
 | `slicer/` | PrusaSlicer config bundle |
 | `tools/` | `bbf_tool.py`, simulator harness, virtual MMU |
 | `.claude/skills/` | skills, [list](.claude/skills/README.md): our know-how `prusa-buddy-firmware`, valid beyond this project, `pcb-style` for every board of SH, and two foreign ones for PCB design |
@@ -64,7 +64,7 @@ not "later" (later is where knowledge goes to die).
 
 - Repository language: **English with a Brno hantec accent**. A joke, a hantec word or a mild
   swear word is welcome in prose. Never in a pinout, a warning, a procedure step or a commit subject:
-  there it has to be boring and exact.
+  there it has to be boring and exact. The house joke is Pepa Cajzl, an imaginary man from Prague. He is never a real person.
 - Talk to the stakeholder in Czech. Short, no filler, tables over prose.
 - Code follows upstream's `doc/contributing.md`. Commit subjects: English, imperative,
   `module: Do the thing`.

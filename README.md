@@ -6,6 +6,10 @@ Well, šmytec, its time has come.
 An MMU3 hangs off the one connector on the Buddy board that
 nobody ever used, and with the MMU switched off the printer prints single-material as before.
 
+Pepa Cajzl from Prague claims a MINI can do five colours already: five spools, five prints, five weekends. In our štatl we call that a hokna, not a feature.
+
+<sub>*Cajzl* is Brno hantec for somebody from Prague, *štatl* is Brno itself, *hokna* is work. Pepa is made up.</sub>
+
 <img src="docs/img/screens.png" width="492" alt="Home screen and Filament MMU menu on the Prusa MINI">
 
 > **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), `MMU3.2` with the fixes is in the works.
@@ -13,9 +17,9 @@ nobody ever used, and with the MMU switched off the printer prints single-materi
 | Piece | State |
 |---|---|
 | [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1`, in development `MMU3.2`, 13 KB of flash to spare |
-| [Převaděč spojitosti](hardware/), the adapter board | routed, files for JLCPCB ready, five bare boards for 2 $. Nobody has built it yet |
+| [Převaděč spojitosti](hardware/), the adapter board | revision G10, files for JLCPCB ready, switches the MMU on together with the printer. Nobody has built it yet |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
-| [Wiring guide](docs/WIRING.md) | done |
+| [Wiring guide](docs/WIRING.md) and [what can go wrong](docs/FAILURE_MODES.md) | done, from the schematic and a simulator |
 | [Filament sensor at the extruder gears](docs/FILAMENT_SENSOR.md) | firmware ready, one printed part drawn, set by a screw. Nobody has printed it yet |
 | [Buddy board I/O bible](docs/BUDDY_IO_BIBLE.md) | done, every pin of the board |
 
