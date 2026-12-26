@@ -7,7 +7,7 @@ let 24 V through a fuse, a protection against a wrongly wired jack and a switch,
 
 Pepa Cajzl, our imaginary friend from Prague, asked where to download the driver for it. He got a škopek and a soldering iron.
 
-**State: revision G10, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
+**State: revision G13, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
@@ -19,7 +19,7 @@ Pepa Cajzl, our imaginary friend from Prague, asked where to download the driver
 | Only the small parts | JLC mounts 58 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) |
 | Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC, they sell the parts by 5 to 100 pieces |
 
-Everything marked `OPTION` on the board stays empty, and so do J23 and the row of ten holes under it. They are not in these files.
+J8, marked `OPTIONAL`, and its parts D8, D9, Q6 and R15 to R17 stay empty, and so do J23 and the row of ten holes under it. They are not in these files.
 
 1. Leave the settings alone: FR-4, 2 layers, 1.6 mm, HASL, 1 oz. Assembly: Economic, top side.
 2. **Check the picture of the mounted parts before you pay.** The files were compared with the library of JLCPCB pad by pad, but nobody has ordered it yet.
@@ -45,7 +45,7 @@ Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../doc
 
 ## Who switches the MMU on
 
-Three pairs of pads, `MMU POWER`, at the left edge under the lights. A drop of solder joins a pair, nothing ever gets cut.
+Three pairs of pads, `MMU POWER`, at the left edge, between the lights of the MINI and those of the MMU. A drop of solder joins a pair, nothing ever gets cut.
 
 | Pads | From the factory | The MMU has 24 V when |
 |---|---|---|
@@ -60,6 +60,8 @@ Three pairs of pads, `MMU POWER`, at the left edge under the lights. A drop of s
 
 ## Lights
 
+In the corners, next to what they speak about.
+
 | Light | Shines when |
 |---|---|
 | `MINI DATA`, white | the cable to J23 is right. **Blinks when the printer talks** |
@@ -67,8 +69,8 @@ Three pairs of pads, `MMU POWER`, at the left edge under the lights. A drop of s
 | `MMU 5V6`, green | the converter works. A faint glow without 24 V is only a leak from the printer, harmless |
 | `MMU DATA`, white | the MMU is connected and has power. **Blinks when the MMU talks**, dark without its cable |
 | `24V IN` | 24 V came to J2 or J6 |
-| `24V OUT` | they got through the fuse, the protection and the switch, the MMU has them. **Dark with the printer off**, that is right |
-| `WRONG!!!`, **red** | plus and minus of the input are swapped, unplug it |
+| `24V OUT`, `MMU ON` | they got through the fuse, the protection and the switch, the MMU has them. **Dark with the printer off**, that is right |
+| `WRONG` with a lightning, **red** | plus and minus of the input are swapped, unplug it |
 
 A message lasts half a millisecond, no eye sees that, so the board makes the light go out for 13 to 53 ms. No firmware in it. Simulated, not seen yet.
 

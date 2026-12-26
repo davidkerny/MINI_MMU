@@ -123,7 +123,7 @@ The power connector P2 (4 pins):
 
    | Where | Right | Wrong means |
    |---|---|---|
-   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `WRONG!!!`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: `ALWAYS ON` is not joined, or a short and the fuse is hot |
+   | J4 `+24V` to `GND` | 23 to 24 V, `24V IN` and `24V OUT` are green | red `WRONG`: the brick has plus outside and the protection has just earned its keep. Only `24V IN`: `ALWAYS ON` is not joined, or a short and the fuse is hot |
    | J3 pins 1, 2 and 5 to 4 | 5.4 to 5.9 V, `MMU 5V6` is green | do not connect anything, look at U1, R13 and R14 |
    | J23 of the adapter, pins 1, 3, 4 and 7 to 9 | under 0.5 V | there is a short between the two sides |
 
@@ -148,7 +148,7 @@ The power connector P2 (4 pins):
    With another one, also with the 1.0.x an old MMU2S came with, the printer says `MMU FW UPDATE NEEDED`.
 8. On the printer with [our firmware](../README.md#try-it): `Settings > MMU Unit > On`. It is off after the installation, the MINI is then a plain MINI. The original firmware does not know the MMU.
 
-Everything marked `OPTION` on the adapter stays empty, [what it is for](../hardware/README.md#options-all-empty). Pins 2, 4 and 8 of J5 are not used, they end in the three small holes next to it. Nothing goes there.
+J8, marked `OPTIONAL` on the adapter, stays empty, [what it is for](../hardware/README.md#options-all-empty). Pins 2, 4 and 8 of J5 are not used, they end in the three small holes next to it. Nothing goes there.
 
 ## 4. 24 V from the printer
 
@@ -188,7 +188,7 @@ The signal cable of the MK3S has no ground, so tie it to its two power wires.
 **And 5 V?** The adapter makes 5.6 V from the 24 V: 7 mA at most for its level shifter, the rest for an older MMU without the power board, that one takes about 0.15 A. The MMU3 does not touch them,
 its power board has a converter of its own.
 
-**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `WRONG!!!`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
+**Plus and minus swapped?** In the jack J2 nothing happens, the adapter does not let the current through and lights the red `WRONG`. At J6 it is a short through the ground of the printer and only the 2 A fuse at the printer end
 saves the J23 cable. At the MMU connectors nothing helps. So measure first, plug in later.
 
 **When does the MMU go on?** Together with the printer, the pads `WITH MINI` do it. The 24 V brick may stay in the wall. [Other ways](../hardware/README.md#who-switches-the-mmu-on).

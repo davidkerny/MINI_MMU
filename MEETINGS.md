@@ -251,3 +251,8 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: C12 100 nF, so that the transistors take the whole peak?** -> They do already. 100 nF halves the peak but switching off gets hotter, 47 nF stays. The numbers: [docs/FAILURE_MODES.md](docs/FAILURE_MODES.md#current-at-switching-on).
 - **SH: `WITH MINI` is the factory setting**, the MMU lives with the printer as on the MK3. The way of the MK4, switched by the firmware, stays prepared as `FW TRIG`.
 - **SH: the failure modes belong to the documents.** -> [docs/FAILURE_MODES.md](docs/FAILURE_MODES.md). And Pepa Cajzl from Prague joins the team. He is made up and he has not finished anything yet.
+- **SH: revision G13, placed, routed and labelled by hand.** Parts on one pitch and closer to where they belong, short tracks away from the edges, room around the 24 V connectors.
+  The lights moved into the corners: MINI at J23, MMU at the pads and J3, 24 V at the jack and at the output. J8 stands further from +24 V. No part and no connection differs from G10 but the places.
+- **CEO: what got corrected in it**: the front and the schematic said G12, the back G13, now all of them say G13. Three forgotten ends of tracks, half a millimetre at most, are gone.
+  The via next to R20 had its hole in the pad and would drink the solder, it moved 0.3 mm to the right.
+- **SH: letters keep their proportions, Arial never, big titles in Helvetica.** -> `make_fab.py` puts the true shapes of the letters into the order files, on a computer without the font too.

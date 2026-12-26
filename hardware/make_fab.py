@@ -3,13 +3,14 @@
 
 usage: make_fab.py [directory of the KiCad project]     (needs kicad-cli of KiCad 10, not in the PATH: KICAD_CLI=<where it is>)
 
-Both are drawn by hand in KiCad. Run this after every change, with KiCad closed: it also fills the copper areas again and saves the board.
+Both are drawn by hand in KiCad and stay as they are, this works with a copy. Run it after every change.
 """
 import csv
 import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -93,6 +94,51 @@ def children(node, name):
 
 def kicad(*args):
     subprocess.run([os.environ.get('KICAD_CLI', 'kicad-cli'), *args], check=True, stdout=subprocess.DEVNULL)
+
+
+def workshop(folder):
+    """A copy of the project to work with, and two things in it are different.
+
+    Texts in a font of the computer (Helvetica) become shapes. KiCad stores the shapes in the board, but where the font is missing it takes
+    a similar one instead, without a word in the picture. And whatever was put aside next to the board does not go to JLCPCB.
+    """
+    global PCB
+    for name in os.listdir(OUT):
+        path = os.path.join(OUT, name)
+        if os.path.isdir(path):
+            if name.endswith('.pretty'):
+                shutil.copytree(path, os.path.join(folder, name))
+        elif name.startswith(NAME + '.kicad_') or name == 'fp-lib-table':
+            shutil.copy(path, folder)
+    PCB = os.path.join(folder, NAME + '.kicad_pcb')
+    text = open(PCB, encoding='utf-8').read()
+
+    def places(item):
+        return [(float(x), float(y)) for x, y in re.findall(r'\((?:xy|at|start|mid|end|center) ([-\d.]+) ([-\d.]+)', item)]
+
+    drawings = re.compile(r'^\t\(gr_\w+.*?^\t\)\n', re.M | re.S)
+    edge = [p for m in drawings.finditer(text) if '"Edge.Cuts"' in m[0] for p in places(m[0])]
+    left, right, top, bottom = min(x for x, _ in edge), max(x for x, _ in edge), min(y for _, y in edge), max(y for _, y in edge)
+    count = {'shapes': 0, 'aside': 0}
+
+    def convert(m):
+        item = m[0]
+        if '"Edge.Cuts"' not in item and all(x < left or x > right or y < top or y > bottom for x, y in places(item)):
+            count['aside'] += 1
+            return ''
+        if '(face "' not in item:
+            return item
+        if '(render_cache' not in item:
+            sys.exit('a text in a font of the computer without its shapes, open the board in KiCad and save it: ' + item[:80])
+        layer = re.search(r'\(layer "[^"]+"', item)[0] + ')'
+        shapes = [re.findall(r'\(xy [-\d.]+ [-\d.]+\)', shape) for shape in item[item.index('(render_cache'):].split('(polygon')[1:]]
+        count['shapes'] += 1
+        return ''.join(f"\t(gr_poly (pts {' '.join(s)}) (stroke (width 0) (type solid)) (fill yes) {layer})\n" for s in shapes if len(s) > 2)
+
+    text = drawings.sub(convert, text)
+    with open(PCB, 'w', encoding='utf-8') as f:
+        f.write(text)
+    print(f"{count['shapes']} texts turned into shapes, {count['aside']} drawings next to the board left out")
 
 
 def check(folder):
@@ -221,7 +267,12 @@ def main():
     jlc = os.path.join(OUT, 'jlc')
     os.makedirs(jlc, exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
-        check(d)
+        make(d, jlc)
+
+
+def make(folder, jlc):
+    workshop(folder)
+    check(folder)
     board = parse(open(PCB, encoding='utf-8').read())
     check_pins(board)
     parts = read_parts(board)

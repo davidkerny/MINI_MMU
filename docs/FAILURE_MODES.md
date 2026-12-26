@@ -22,7 +22,7 @@ Worked out from the schematic and simulated on a PC. **Nobody has tried it on a 
 
 | Mistake | What happens | What saves you |
 |---|---|---|
-| plus and minus swapped in the jack J2 | red `WRONG!!!`, the MMU has no power | Q4 and Q5 stay closed |
+| plus and minus swapped in the jack J2 | red `WRONG`, the MMU has no power | Q4 and Q5 stay closed |
 | **plus and minus swapped at J6** | short circuit through the ground of the J23 cable | only the 2 A fuse at the printer. Measure before you plug in J23 |
 | **ground wire of J6 falls out, plus stays** | the current of the MMU looks for its way home through the ground of the J23 cable and the signals | a ring terminal for the ground **and** both ground wires in the J23 cable |
 | J2 and J6 at once | two supplies push into each other, the brick feeds a printer that is switched off | nothing on the board, so do not do it |

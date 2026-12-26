@@ -17,6 +17,8 @@ General rules (track widths, thermal pads, buck converters) are in `pcb-layout-d
 3. Do not touch what nobody asked about. Read the geometry of the board first: rows, pitches, ends of tracks, free places.
 4. Prove it: `scripts/board_diff.py before.kicad_pcb after.kicad_pcb` lists every part, track and via that moved. Whatever is on the list and was not asked for goes back.
 5. Cosmetics belong to SH: silkscreen and vias under it are no reason to change anything.
+   Texts that have to move: height and width stay equal, never squeeze a text to make it fit, make room instead. Labels in the KiCad font, big titles in Helvetica, Arial and its copies never. A computer without the font swaps it quietly: use the shapes stored in the board (`render_cache`).
+   Decorations go beside the board, SH places them.
 
 ## 2. Placing
 
@@ -25,7 +27,7 @@ General rules (track widths, thermal pads, buck converters) are in `pcb-layout-d
 | small parts | straight rows, 0805 upright, 2.3 mm from one to the next, 2.6 mm if the reference has to fit between them. Pads of one net lie side by side, so the row needs almost no tracks |
 | the same function | the same drawing every time: three level shifters are three equal columns, two lights are one block used twice |
 | filter of a line | in the order of the current: transistor, resistor, capacitor, resistor, connector. The last resistor is the last thing before the cable |
-| lights | all in one group, side by side at the edge of the board, sorted by what they speak about (two for the printer, two for the MMU, a line between them). The full name right next to each one, `MMU DATA`, not only `DATA`. Their circuits sit in rows next to the group |
+| lights | in pairs at the edge, best in a corner turned by 45°, next to the connector they speak about. The full name right next to each one, `MMU DATA`, not only `DATA`. Their circuits sit in rows next to the group |
 | making room | the old rows move aside as one block and the new circuit gets its own rows. Never squeeze new parts into the gaps, it ends as a crammed mess |
 | input capacitor | at the input connector, but behind the fuse and the protection against wrong polarity |
 | capacitor of a supply that leaves on a cable | right in front of the connector, the track runs through its pad, a ground via next to the other pad |
