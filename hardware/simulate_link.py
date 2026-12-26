@@ -23,9 +23,8 @@ BIT = 1 / 115200
 FET = {'weak': 'Vto=1.6 Kp=0.45 Rd=1.2 Rs=1.0', 'strong': 'Vto=0.8 Kp=1.9 Rd=0.6 Rs=0.4'}
 MODELS = ['.model BSS VDMOS({} Rg=30 Rb=0.5 Is=1e-12 N=1.2 Cjo=45p Vj=0.75 M=0.5 Cgdmax=45p Cgdmin=5p Cgs=54p tt=10n ksubthres=0.1)',
           '.model CLAMP D(Is=1e-14 N=1.1 Rs=10 Cjo=2p)', '.model BAS16 D(Is=3e-9 N=1.75 Rs=1 Cjo=2p)',
-          # the lights MINI DATA and MMU DATA: 1N4148WS, HL3401A, yellow KT-0805Y
-          '.model SW D(Is=2.5e-9 N=1.75 Rs=0.6 Cjo=4p tt=6n)', '.model YEL D(Is=1e-18 N=2.1 Rs=8 Cjo=30p)',
-          '.model PFET VDMOS(pchan Vto=-0.9 Kp=20 Rd=0.03 Rs=0.02 Cgdmax=300p Cgdmin=60p Cgs=900p Rg=5 Is=1e-12 Cjo=200p)']
+          # green KT-0805G, the lights MINI DATA and MMU DATA, with the lowest voltage of the datasheet: it takes the most from the line
+          '.model GRN D(Is=3e-23 N=2.1 Rs=15 Cjo=45p)']
 # What the inputs must see (V, V): MMU = ATmega32U4 at 5 V, printer = STM32F407, the original printer = ATmega2560
 MMU, PRINTER, EINSY = (0.9, 1.9), (0.99, 2.31), (1.5, 3.0)
 # 5 V input of the MMU board: supply (V), fuse F1 (ohm, MF-MSMF014: 0.4 new to 6.5 tripped once), diode D1 (V against the typical SK310), current (A). The board gets 5.41 to 5.92 V out of its parts,
@@ -59,12 +58,12 @@ def node(net):
 
 
 def value(text):
-    a, unit, b = re.match(r'(\d+)([MkRnup]?)(\d*)', text).groups()
-    return float(f'{a}.{b or 0}') * {'M': 1e6, 'k': 1e3, 'R': 1, '': 1, 'u': 1e-6, 'n': 1e-9, 'p': 1e-12}[unit]
+    a, unit, b = re.match(r'(\d+)([kRnup]?)(\d*)', text).groups()
+    return float(f'{a}.{b or 0}') * {'k': 1e3, 'R': 1, '': 1, 'u': 1e-6, 'n': 1e-9, 'p': 1e-12}[unit]
 
 
 def shifter():
-    """Everything that hangs on the lines of the signals, straight from the board: Q1 to Q3 with their parts and the lights MINI DATA and MMU DATA"""
+    """Everything that hangs on the lines of the signals, straight from the board: Q1 to Q3 with their parts, the lights MINI DATA and MMU DATA"""
     lines, parts = {'/PE0', '/PB6_TX', '/PB7_RX', '/MMU_RESET', '/MMU_RX', '/MMU_TX'}, {}
     with open(PCB, encoding='utf-8') as f:
         board = parse(f.read())
@@ -80,9 +79,9 @@ def shifter():
             lines |= set(nets) - {'GND', '+5V6', '/+3V3', '+24V'}
             n = [node(net) for net in nets]
             if ref[0] == 'Q':
-                out[ref] = f"M{ref} {n[2]} {n[0]} {n[1]} {'PFET' if '3401' in text else 'BSS'}"
+                out[ref] = f'M{ref} {n[2]} {n[0]} {n[1]} BSS'
             elif ref[0] == 'D':
-                out[ref] = f"{ref} {n[1]} {n[0]} {'SW' if '4148' in text else 'YEL'}"
+                out[ref] = f'{ref} {n[1]} {n[0]} GRN'
             else:
                 out[ref] = f'{ref} {n[0]} {n[1]} {value(text):g}'
     return list(out.values())
@@ -120,14 +119,15 @@ def source(name, pin, levels, start, bit, volts):
     return f'V{name} {pin} 0 PWL({" ".join(points)})'
 
 
-def link(sent=b'', answer=b'', idle=1, tied=(0, 0), chop=0, stop=11e-6, einsy=False, supply=None, own=False):
+def link(sent=b'', answer=b'', idle=1, tied=(0, 0), chop=0, stop=11e-6, einsy=False, supply=None, own=False, amps=0):
     """Printer, cable, adapter, cable, MMU. tied = metres of the motor wire along the cable of J23 and along the cable of the MMU, chop = period of the motor (0: a single edge),
-    supply = the 5 V input of the MMU (None: exactly 5 V inside), own = it comes from the power board of the MMU3"""
+    supply = the 5 V input of the MMU (None: exactly 5 V inside), own = it comes from the power board of the MMU3,
+    amps = the tied wire does not go to a motor, it feeds a switched heater"""
     up, down = (bits(d) if d else [idle] for d in (sent, answer))
     out = ['* link', source('m', 's_mtx', down, 0.37 * BIT, BIT / 1.0212, vcc(supply) if supply else 5), 'Rm s_mtx mtxd 70'] + power(supply, own)
     for i, metres in enumerate(tied):
         out += [f'Vn{i} n{i}s 0 PULSE(0 {24 if metres else 0} {1 + i}u 50n 50n {chop * 0.3 or 5e-6:.4g} {chop * (1 + i * 0.0871) or 1e-4:.6g})' if metres else f'Vn{i} n{i}s 0 0',
-                f'Rn{i} n{i}s n{i} 2', f'Cn{i} n{i}e n{i}f 300p', f'Rf{i} n{i}f 0 30']
+                *([f'Rn{i} n{i}s n{i} 0.02', f'Rf{i} n{i}e 0 {24 / amps:.4g}'] if amps and metres else [f'Rn{i} n{i}s n{i} 2', f'Cn{i} n{i}e n{i}f 300p', f'Rf{i} n{i}f 0 30'])]
     if einsy:                                   # the original printer: 5 V pins of its processor straight to the cable
         out += [source('p', 's_ptx', up, 0, BIT, 5), 'Rp s_ptx mmu_rx 70', 'Vr s_rst 0 5', 'Rr s_rst mmu_reset 70', 'Cp mmu_tx 0 10p', 'Rx mmu_tx pb7 1', 'Rj n0 n0e 1']
     else:
@@ -165,9 +165,15 @@ def run(deck):
         r = subprocess.run(['ngspice', '-b', d + '/deck.cir'], capture_output=True, text=True)
         try:
             with open(d + '/out') as f:
-                return list(zip(*([float(x) for x in line.split()] for line in f)))
+                out = list(zip(*([float(x) for x in line.split()] for line in f)))
         except FileNotFoundError:
             sys.exit(r.stdout[-1500:] + r.stderr[-1500:])
+    stop = float(next(x for x in deck if x.startswith('.tran')).split()[2].replace('m', 'e-3'))
+    if out[0][-1] < 0.999 * stop:               # the solver sometimes gives up in the middle and says nothing, another method gets through
+        if any('method=gear reltol=3e-4' in x for x in deck):
+            sys.exit(f'ngspice stopped at {out[0][-1]:.3g} s of {stop:.3g} s')
+        return run([x + ' method=gear reltol=3e-4' if x.startswith('.options') else x for x in deck])
+    return out
 
 
 def longest(t, v, bad):
@@ -179,9 +185,9 @@ def longest(t, v, bad):
     return worst * 1e9
 
 
-def spike(tied, einsy=False, supply=None, own=False):
+def spike(tied, einsy=False, supply=None, own=False, amps=0):
     """One edge of the motor into resting lines, all high and all low: how deep and for how long"""
-    high, low = (run(link(idle=i, tied=tied, einsy=einsy, supply=supply, own=own)) for i in (1, 0))
+    high, low = (run(link(idle=i, tied=tied, einsy=einsy, supply=supply, own=own, amps=amps)) for i in (1, 0))
     skip = bisect.bisect(high[0], 0.9e-6), bisect.bisect(low[0], 0.9e-6)
     high, low = [c[skip[0]:] for c in high], [c[skip[1]:] for c in low]
     text = ''
@@ -208,42 +214,16 @@ def read(t, v, baud, over, votes, level, start):
     return bytes(b if b >= 0 else 63 for b in out)
 
 
-def message(tied, supply=None, own=False):
+def message(tied, supply=None, own=False, amps=0):
     """A command and its answer at the same time; wrong readings over the whole range of thresholds and four phases of the clock"""
     sent, answer = b'T3*\x00\xff\n', b'T3 A\x00\xff'
-    t, rxd, pb7, _ = run(link(sent, answer, tied=tied, chop=27e-6 if any(tied) else 0, stop=(len(bits(sent)) + 1) * BIT, supply=supply, own=own))
+    t, rxd, pb7, _ = run(link(sent, answer, tied=tied, chop=27e-6 if any(tied) else 0, stop=(len(bits(sent)) + 1) * BIT, supply=supply, own=own, amps=amps))
     (low, high), wrong = limits(supply), [0, 0]
     for phase in range(4):
         for i in range(3):
             wrong[0] += read(t, rxd, 16e6 / 136, 8, (3, 4, 5), low + i * (high - low) / 2, 2e-6 + phase * BIT / 32) != sent
             wrong[1] += read(t, pb7, 115226, 16, (7, 8, 9), PRINTER[0] + i * 0.66, 2e-6 + phase * BIT / 64) != answer
     return f'{wrong[0]:2} of 12 wrong at the MMU, {wrong[1]:2} of 12 wrong at the printer'
-
-
-def lights(printer=True, mmu='answers', fet='weak'):
-    """MINI DATA and MMU DATA while the printer asks ten times a second; mmu = answers, silent, unpowered or gone"""
-    def train(name, pin, levels, first, volts):
-        points, last = [f'0 {levels[0] * volts}'], levels[0]
-        for k in range(3):
-            for i, v in enumerate(levels):
-                if v != last:
-                    points.append(f'{first + k * 0.1 + i * BIT:.8g} {last * volts} {first + k * 0.1 + i * BIT + 1e-7:.8g} {v * volts}')
-                last = v
-        return f'V{name} {pin} 0 PWL({" ".join(points)})'
-    deck = ['* lights', f'V33 3v3 0 {3.3 if printer else 0}', 'V56 5v6 0 5.66', f'Vrst pe0 0 {3.3 if printer else 0}', train('p', 's_ptx', bits(b'Q0*ea\n') if printer else [0], 0.25, 3.3), 'Rp s_ptx pb6_tx 50', 'Rpu 3v3 pb7_rx 50k']
-    if mmu in ('answers', 'silent'):
-        deck += [train('m', 's_mtx', bits(b'X0 F0*d5\n') if mmu == 'answers' else [1], 0.2515, 4.1 if fet == 'weak' else 5.2), 'Rm s_mtx mmu_tx 92']
-    elif mmu == 'unpowered':
-        deck += ['Dm mmu_tx s_mtx CLAMP', 'Rm s_mtx 0 200']
-    leds = [x.split() for x in shifter() if x.endswith(' YEL')]
-    deck += shifter() + [MODELS[0].format(FET[fet])] + MODELS[1:] + ['.tran 50u 560m 0 50u', '.options reltol=2e-3 method=gear', '.save ' + ' '.join(f'@{x[0]}[id]' for x in leds), 'wrdata OUT ' + ' '.join(f'@{x[0]}[id]' for x in leds)]
-    t, *currents = run(deck)
-    text = []
-    for (name, *_), amps in sorted(zip(leds, currents)):
-        amps = [a for x, a in zip(t, amps) if x > 0.2]
-        top, dark = max(amps), longest([x for x in t if x > 0.2], amps, lambda a: a < 0.3 * max(amps)) / 1e6
-        text.append(f"{'MINI' if name == 'D10' else 'MMU'} DATA " + ('dark' if top < 1e-4 else f'{top * 1e3:.1f} mA, ' + (f'goes out for {dark:.0f} ms' if dark else 'steady')))
-    return '; '.join(text)
 
 
 def supplied(volts, corner, own):
@@ -255,35 +235,33 @@ def supplied(volts, corner, own):
 
 
 def main():
-    jobs = [('no noise', message, ((0, 0),)), ('motor along 0.4 m of the MMU cable', message, ((0, 0.4),)), ('motor along all 0.8 m', message, ((0, 0.8),)), ('motor along all 0.3 m of the J23 cable', message, ((0.3, 0),))]
+    jobs = [('no noise', message, ((0, 0),)), ('motor along 0.4 m of the MMU cable', message, ((0, 0.4),)), ('motor along all 0.8 m', message, ((0, 0.8),)), ('motor along all 0.3 m of the J23 cable', message, ((0.3, 0),)),
+            ('24 V wire with 5 A along all 0.8 m', message, ((0, 0.8), None, False, 5))]
     jobs += [('MMU cable 0.4 m, original printer', spike, ((0, 0.4), True)), ('MMU cable 0.4 m, this board', spike, ((0, 0.4),)), ('MMU cable 0.8 m, original printer', spike, ((0, 0.8), True)),
-             ('MMU cable 0.8 m, this board', spike, ((0, 0.8),)), ('J23 cable 0.3 m, this board', spike, ((0.3, 0),))]
+             ('MMU cable 0.8 m, this board', spike, ((0, 0.8),)), ('J23 cable 0.3 m, this board', spike, ((0.3, 0),)),
+             # the wire back lies next to it and takes most of the field away, some 30 % is left: 1.5 A
+             ('24 V 5 A there and back, original', spike, ((0, 0.8), True, None, False, 1.5)), ('24 V 5 A there and back, this board', spike, ((0, 0.8), False, None, False, 1.5))]
     jobs += [('TX pins', edges, ())]
     jobs += [('weak parts', run, (reset_pulse('weak', 50),)), ('strong parts', run, (reset_pulse('strong', 25),))]
     # the MMU3 makes 5.6 V on its own power board, five percent up and down is a guess
     jobs += [(f'{mmu}, {name}', supplied, (volts, corner, mmu == 'MMU3')) for mmu, supply in (('MMU2S', (LOW[0], TYPICAL[0], HIGH[0])), ('MMU3', (5.32, 5.6, 5.88)))
              for name, volts, corner in zip(('everything low', 'typical', 'everything high'), supply, (LOW, TYPICAL, HIGH))]
-    jobs += [('everything talks, weak parts', lights, ()), ('everything talks, strong parts', lights, (True, 'answers', 'strong')), ('the MMU does not answer', lights, (True, 'silent')), ('MMU without power', lights, (True, 'unpowered')),
-             ('cable of the MMU out', lights, (True, 'gone', 'strong')), ('printer off', lights, (False, 'silent'))]
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
         results = list(pool.map(lambda j: j[1](*j[2]), jobs))
     print('Messages, both ways at once')
-    for (name, _, _), r in zip(jobs[:4], results[:4]):
+    for (name, _, _), r in zip(jobs[:5], results[:5]):
         print(f'  {name:40}{r}')
     print(f'\nOne edge of the motor along...{"":12}| RX of the MMU: high (over 1.9), low (under 0.9) | RX of the printer: high, low{"":11}| reset of the MMU (400 ns under 4.25 V)')
-    for (name, _, _), r in zip(jobs[4:9], results[4:9]):
+    for (name, _, _), r in zip(jobs[5:12], results[5:12]):
         print(f'  {name:40}|{r}')
-    print(f'\nTX pins at their own edges: {results[9]}')
+    print(f'\nTX pins at their own edges: {results[12]}')
     print('\nReset of the MMU')
-    for (name, _, _), (t, i, v) in zip(jobs[10:12], results[10:12]):
+    for (name, _, _), (t, i, v) in zip(jobs[13:15], results[13:15]):
         print(f'  {name:40}{min(v):.2f} V, under 1.0 V for {longest(t, v, lambda x: x < 1) / 1e3:.0f} us; PE0 takes {max(map(abs, i)) * 1e3:.0f} mA, over 25 mA for {longest(t, i, lambda x: abs(x) > 0.025):.0f} ns')
     print(f'\nThe MMU2S on the 5V6 of this board and the MMU3 on its own power board (its firmware gives up under 4.1 V, the motor drivers take 5.5 V at most)')
-    for (name, _, _), r in zip(jobs[12:18], results[12:18]):
+    for (name, _, _), r in zip(jobs[15:], results[15:]):
         print(f'  {name:24}{r}')
     print(f'  The MMU2S on 5.0 V of its original printer would have {vcc(EINSY_TYPICAL):.2f} V, {vcc(EINSY_LOW):.2f} V with everything low')
-    print('\nLights, ten questions a second')
-    for (name, _, _), r in zip(jobs[18:], results[18:]):
-        print(f'  {name:32}{r}')
 
 
 if __name__ == '__main__':

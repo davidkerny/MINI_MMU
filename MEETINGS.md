@@ -231,3 +231,10 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   Tracks, vias and parts of SH did not move, only the title and `KATODA OLOMÓC` went 2 mm to the left and the line next to them got shorter. SH will redo the silkscreen.
 - **SH: a light for a blown fuse.** -> `24V OUT` is it: it hangs behind the fuse, `24V IN` in front of it. Nothing to add.
 - **CEO: a mistake in the schematic of G5**: the note at J23 still said JST XH. Corrected.
+- **SH: G6 is too complicated, it was meant to be the cheapest and simplest.** -> Revision G7, drawn again from G5: a LED and a resistor for each side, four parts of kinds the board already has. Nothing of SH moved,
+  the silkscreen neither. The price: they shine steadily, blinking of half a millisecond cannot be seen. **SH: they may shine less.** -> 4.7 kΩ.
+- **CEO: a correction**: a light straight on the line spoiled the messages only on the receiving wires. On the sending ones, where it is now, it spoils nothing.
+- **SH: measure what the lights do to the data and to the noise of motors and power cables.** -> In SPICE, with the lights and without them: 115200 and four times as much, a motor along the whole cable up to 160 V,
+  a 24 V wire with up to 40 A, steps of up to 4 A in the common ground. The same number of wrong messages with them and without them in every case, none up to a 5 A wire and 2 A steps.
+- **CEO: found on the way, older than the lights**: a power cable tied along the whole MMU cable pulls the reset of the MMU lower and for longer than on the original printer. One 100 Ω resistor between C6 and the cable
+  makes it the same as there. Proposed to SH, not drawn. Until then: keep the cable of the MMU away from the cables of the bed and of the heater.

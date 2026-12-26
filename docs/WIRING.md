@@ -181,7 +181,7 @@ For daily use the wires from the printer are nicer.
 **Ground loop?** Not a problem here. With a separate brick the two grounds meet in one place (J23), the current of the MMU motors returns to its own brick. With 24 V from the printer there
 are two ground wires between the same two boards a few centimetres long; at 115200 Bd the UART does not care.
 
-**Noise from the motors?** The adapter filters it, in the simulation it holds even with a motor wire tied along the whole cable. Help it anyway: keep both cables away from the cables of the motors, J23 no longer than 30 cm.
+**Noise from the motors?** The adapter filters it, in the simulation it holds even with a motor wire tied along the whole cable. Help it anyway: keep both cables away from the cables of the motors, of the bed and of the heater, J23 no longer than 30 cm.
 The signal cable of the MK3S has no ground, so tie it to its two power wires.
 
 **And 5 V?** The adapter makes 5.6 V from the 24 V: 7 mA at most for its level shifter, the rest for an older MMU without the power board, that one takes about 0.15 A. The MMU3 does not touch them,
