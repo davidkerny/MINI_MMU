@@ -246,3 +246,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   2 mm to the right with their tracks, J7 1.5 mm up, C8 into the 5.6 V right before J5, where the noise of the cable comes in.
 - **SH: another colour instead of blue, the cheapest.** -> Blue costs 3 $ more per order. `MINI 3V3` yellow, `MMU 5V6` green, both `DATA` white.
 - **SH: G9 goes to the repository.** -> SH goes on with it by hand. The next change starts from the file of SH.
+- **SH: the 24 V for the MMU switched by transistors, set by solder pads at the edge of the board, transistors strong enough for proper currents.** -> Next revision, not drawn yet, waits for the file of SH.
+  Q4 + Q5 (wrong polarity) and new Q9 + Q10 (switch) source to source on a new net `24V_MID`, one common gate, R8 from the gate to `24V_MID`. R9 from the gate to three pads: `ALWAYS ON` = GND, open;
+  `WITH MINI` = drain of a new Q11 BSS138, its gate over a new R29 10k to +3V3, **joined from the factory**; `FW TRIG` = gate of Q11 to PB5, open. `ALWAYS ON` may be soldered on top of `WITH MINI`, it simply wins.
+  Before the order: simulate the current at switching on, and change the first measurement in WIRING, without the printer the MMU has no 24 V then.
