@@ -22,11 +22,13 @@ General rules (track widths, thermal pads, buck converters) are in `pcb-layout-d
 
 | What | How |
 |---|---|
-| small parts | straight rows, 0805 upright, 2.3 mm from one to the next. Pads of one net lie side by side, so the row needs almost no tracks |
+| small parts | straight rows, 0805 upright, 2.3 mm from one to the next, 2.6 mm if the reference has to fit between them. Pads of one net lie side by side, so the row needs almost no tracks |
 | the same function | the same drawing every time: three level shifters are three equal columns, two lights are one block used twice |
 | filter of a line | in the order of the current: transistor, resistor, capacitor, resistor, connector. The last resistor is the last thing before the cable |
-| lights | right at the connector they speak about, LED and its resistor in one line |
+| lights | all in one group, side by side at the edge of the board, sorted by what they speak about (two for the printer, two for the MMU, a line between them). The full name right next to each one, `MMU DATA`, not only `DATA`. Their circuits sit in rows next to the group |
+| making room | the old rows move aside as one block and the new circuit gets its own rows. Never squeeze new parts into the gaps: SH called that crammed without any order |
 | input capacitor | at the input connector, but behind the fuse and the protection against wrong polarity |
+| capacitor of a supply that leaves on a cable | right in front of the connector, the track runs through its pad, a ground via next to the other pad |
 | test points | at the pin they belong to, not in a field somewhere |
 | big things | connectors in line with each other, screw holes and pads under each other. What stands at a slanted edge of a power area is turned by 45° too |
 | references | 0.7 mm, in a line under the row; name of a pin right above the pin, turned along the track |
@@ -45,6 +47,7 @@ The MMU lives between stepper motors and a 24 V heater. That is what broke its c
 - Ground vias in pairs on both sides of every data and reset line, every 3 to 4 mm, 0.8/0.4 mm (0.6/0.3 mm where there is no space). Between RX and TX there is always ground.
 - A signal that changes the side has a ground via within 2 mm, otherwise its return current takes a walk.
 - The second part of `board_diff.py` lists the places where that is missing.
+- No via under a QR code on the other side. Read the code from the rendered picture afterwards.
 - Look at both sides before you add a via. KiCad quietly gives a via the net of the track it touches on the other side, DRC then says only `via_dangling`.
 - **Every line that goes to a cable ends with 100 Ω**, after the capacitor. A capacitor straight on the cable rings with it: a 24 V wire next to the cable held the reset low for 3.7 µs, with 100 Ω for 0.12 µs (simulated).
 - A bigger capacitor is not better: over 1 nF the edges of the data suffer and long spikes come through anyway.
@@ -54,7 +57,7 @@ The MMU lives between stepper motors and a 24 V heater. That is what broke its c
 
 ## 5. Steps
 
-1. Read the board, measure rows and tracks, decide where the block goes.
+1. Read the board, measure rows and tracks, decide where the block goes. Price the parts before drawing: in the cheap group of JLCPCB an LED is only red, yellow, green or white, any other colour adds about 3 $ to an order.
 2. Schematic first: ERC, then the netlist of every changed net by eye.
 3. Move the block, join it, place the new parts, move the ground vias along. Refill the areas.
 4. DRC with `--schematic-parity`: 0 errors, 0 unconnected, 0 differences. Read what the remaining warnings say.
