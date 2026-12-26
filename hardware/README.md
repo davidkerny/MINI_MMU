@@ -5,7 +5,7 @@ _Looking for the printed filament sensor? The part is in [extruder-sensor/](extr
 The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Four jobs: shift the signals,
 let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: revision G9, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
+**State: revision G10, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
