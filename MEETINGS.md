@@ -223,3 +223,11 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   Nobody sells such a cable with the right plug for sure, LCSC makes it after the second drawing.
 - **SH: the wires get soldered to the board for good.** -> J23 of the adapter is not ordered, the files for JLCPCB are without it (`LEFT_OUT` in `make_fab.py`), its holes stay. One parcel with the cable only when the boards go
   to the warehouse of LCSC in Hong Kong, the CEO said "the same address" before and was wrong.
+
+## 2026-12-26
+
+- **SH: lights for the data of both sides, steady in peace and blinking when somebody talks, called `MINI DATA` and `MMU DATA`, next to the title of the board.** -> Revision G6, 15 small parts, 1 $ for five boards.
+  `MMU DATA` stays dark without the cable or without power in the MMU, so it shows a connected MMU as well. A light straight on the line spoiled a third of the messages in the simulation, these two spoil none.
+  Tracks, vias and parts of SH did not move, only the title and `KATODA OLOMÓC` went 2 mm to the left and the line next to them got shorter. SH will redo the silkscreen.
+- **SH: a light for a blown fuse.** -> `24V OUT` is it: it hangs behind the fuse, `24V IN` in front of it. Nothing to add.
+- **CEO: a mistake in the schematic of G5**: the note at J23 still said JST XH. Corrected.

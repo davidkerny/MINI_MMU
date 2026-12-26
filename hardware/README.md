@@ -5,7 +5,7 @@ _Looking for the printed filament sensor? The part is in [extruder-sensor/](extr
 The adapter board, in English roughly *the continuity converter*. Sits between the Buddy board of the MINI (3.3 V, J23) and the MMU3 (5 V and 24 V). Four jobs: shift the signals,
 let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 V, be the place where all the cables meet. No processor, no firmware, nothing to go mental.
 
-**State: revision G5, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
+**State: revision G6, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 
@@ -13,20 +13,20 @@ let 24 V through a fuse and a protection against a wrongly wired jack, make 5.6 
 
 | | You get | 5 boards, without shipping |
 |---|---|---|
-| **Lazy as a pig** | JLC mounts everything but J23, [the cable](../docs/WIRING.md#the-cable-to-j23-without-crimping) gets soldered instead of it: [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 30 $ |
-| Only the small parts | JLC mounts 35 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 17 $ + 8 $ for the rest |
+| **Lazy as a pig** | JLC mounts everything but J23, [the cable](../docs/WIRING.md#the-cable-to-j23-without-crimping) gets soldered instead of it: [gerbers.zip](adapter/jlc/gerbers.zip), [bom_all.csv](adapter/jlc/bom_all.csv), [cpl_all.csv](adapter/jlc/cpl_all.csv) | 31 $ |
+| Only the small parts | JLC mounts 48 of them, the connectors, the fuse, the coil and two capacitors are yours, J5 too, its pads are big enough for an iron: `gerbers.zip`, [bom_smd.csv](adapter/jlc/bom_smd.csv), [cpl_smd.csv](adapter/jlc/cpl_smd.csv) | 18 $ + 8 $ for the rest |
 | Bare boards | and a soldering evening: `gerbers.zip`, buy `bom_all.csv` at LCSC | 2 $ + 17 $ for parts, they are sold by 5 to 100 pieces |
 
 Everything marked `OPTION` on the board stays empty, and so do J23 and the row of ten holes under it. They are not in these files.
 
-1. The 2 $ for five boards exist only in the desktop app [JLCONE](https://jlcpcb.com/help/article/jlcone-desktop-app), not on the web any more. Prices from 2026-12-24, computed from the
+1. The 2 $ for five boards exist only in the desktop app [JLCONE](https://jlcpcb.com/help/article/jlcone-desktop-app), not on the web any more. Prices from 2026-12-26, computed from the
    [JLCPCB price list](https://jlcpcb.com/help/article/pcb-assembly-price), the quote decides.
 2. Leave the settings alone: FR-4, 2 layers, 1.6 mm, HASL, 1 oz. Assembly: Economic, top side.
 3. **Check the picture of the mounted parts before you pay.** The files were compared with the library of JLCPCB pad by pad, but nobody has ordered it yet.
    The one that matters most is J5: its wide gap belongs to the edge of the board, next to the three test holes. **The wrong way round it sends 24 V to the signals.**
 4. Only the MK4 cable needs J5, the dearest part. With the MK3 cable leave it out, it saves 7 $.
 5. Something sold out? The column `MPN` says what to replace. The jack J2 has to be a type for 30 V and 2 A, most of its lookalikes are for 12 V.
-6. **Two mounted boards are enough? 23 $ instead of 30 $**, the other three come bare.
+6. **Two mounted boards are enough? 24 $ instead of 31 $**, the other three come bare.
 7. J23 is not in the files on purpose: the wires of the cable go straight into the row of holes under it, and JLCPCB does not have it in stock (2026-12-25). Want the connector? Solder in a Molex 55932-1010.
 8. **Into the EU there is more to pay.** A private person pays shipping, VAT, 3 € of duty and a 2 € fee for every kind of goods. DHL, UPS and FedEx charge another
    [364 to 416 CZK at least](https://jlcpcb.com/help/article/eu-customs-reform-faq) in the Czech Republic for paying the duty for you, more than half of what the boards cost. Compare the whole price, not only the shipping.
@@ -54,6 +54,16 @@ Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../doc
 | `5V6` | the converter works. A faint glow without 24 V is only a leak from the printer, harmless |
 | `WRONG!!!`, **red** | plus and minus of the input are swapped, unplug it |
 
+The two yellow ones show who talks:
+
+| | `MINI DATA` | `MMU DATA` |
+|---|---|---|
+| steady | the printer is connected and says nothing, e.g. the MMU is off in the menu | the MMU is connected and has power, but says nothing |
+| blinks | the printer talks | the MMU answers |
+| dark | the printer is off, or the cable to J23 is out | the cable of the MMU is out, or the MMU has no power |
+
+`MINI DATA` blinks and `MMU DATA` is steady? The MMU hears nothing or its firmware sleeps. Both blink and the printer still complains? The answers get lost on the way back, look at PB7 RX.
+
 ## Options, all empty
 
 They cost nothing, parts are in [bom_options.csv](adapter/jlc/bom_options.csv).
@@ -71,12 +81,13 @@ The firmware does not drive PB5 yet. The three small holes behind J5 are its unu
 | Block | Parts | Why like this |
 |---|---|---|
 | signals | Q1 to Q3 BSS138, R1 to R6 | a transistor for a wire, the cheapest shifter there is. It carries data both ways, so **all three point the same way**: source to the printer, the lower voltage is there. Whoever pulls his side to the ground opens it. Turned round, Q3 would let 4.4 V into the printer. The printer or the MMU may be off, the dead one gets 6 mA at most, in any order of switching on |
+| data lights | Q7, Q8, D10 to D13, C9, C10, R20 to R26 | a message lasts half a millisecond, nobody would see it. So a diode empties a small capacitor and the light goes out for some 50 ms, ten times a second. The lines feel only 3.6 kΩ and more, the messages arrive as before. **Simulated on a PC**, too |
 | noise | C4 to C7, R18, R19, small R5 and R6, ground vias around the lines | the motors of the printer spit into the cables. With a motor wire tied along all 0.8 m of the MMU cable every message still arrives, and the spike on the reset lasts 35 ns; 400 ns would reset the MMU, the original printer has 37. **Simulated on a PC**, `simulate_link.py` |
 | 24 V | F1, Q4, Q5, R8, R9 | resettable fuse 1.35 A and two transistors side by side: with plus and minus swapped in the jack they simply do not switch on. Switched on they are two tiny resistors, so they share the current by themselves even when one is weaker. Together they burn 0.02 W |
 | spikes | D1 | sleeps up to 26 V, above some 30 V it sends the spike to the ground. A jack plugged in live makes one |
 | 5.6 V, 0.7 A | U1, L1, D2, C1 to C3, C8, R13, R14 | 7 mA at most for the level shifter, the rest for an older MMU without its own power board. Not 5 V: the fuse and the diode on the 5 V input of the MMU board take 0.6 V. The power board of the MMU3 makes 5.6 V too. Should the 5.6 V ever ring on a scope: 3.3 nF on top of R13 |
 
-The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
+The printer pays for the 3.3 V side with 6 mA at most, J23 can give 50.
 
 ## Files
 
@@ -88,4 +99,4 @@ The printer pays for the 3.3 V side with 2 mA of the 50 mA J23 can give.
 | `adapter/jlc/` | everything for the order |
 | [cable-j23-one-plug.pdf](cable-j23-one-plug.pdf), [cable-j23.pdf](cable-j23.pdf) | drawings of the cable to J23 for whoever makes it: one plug and bare wires, or a plug on both ends |
 | `make_fab.py` | **run it after every change of the schematic or the board**: checks both, the rules of JLCPCB and the pins of the connectors, then makes `adapter/jlc/` and the PDF |
-| `simulate_link.py` | **run it after every change of the signal part or of 5V6**: messages, noise, reset, pin currents and both MMUs in SPICE, half a minute. Reads the parts from the board, needs `ngspice` |
+| `simulate_link.py` | **run it after every change of the signal part or of 5V6**: messages, noise, reset, pin currents, both MMUs and the lights in SPICE, a minute. Reads the parts from the board, needs `ngspice` |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Simulates the level shifter of Převaděč spojitosti with both cables, both MMUs and with the noise of a stepper motor.
 
-usage: simulate_link.py [directory of the KiCad project]     (needs ngspice, takes half a minute)
+usage: simulate_link.py [directory of the KiCad project]     (needs ngspice, takes a minute)
 
 The parts and their values are read from the board, so run it after every change of them. The rest is the worst case of the datasheets: a transistor with the highest threshold, weak pins of
 both processors, cables of 0.3 m and 0.8 m without a shield. The noise is one wire of a motor tied to the cable, 24 V in 50 ns.
@@ -22,7 +22,10 @@ BIT = 1 / 115200
 # BSS138, C7420339: highest and lowest threshold of the datasheet, the lowest one with a strong transistor
 FET = {'weak': 'Vto=1.6 Kp=0.45 Rd=1.2 Rs=1.0', 'strong': 'Vto=0.8 Kp=1.9 Rd=0.6 Rs=0.4'}
 MODELS = ['.model BSS VDMOS({} Rg=30 Rb=0.5 Is=1e-12 N=1.2 Cjo=45p Vj=0.75 M=0.5 Cgdmax=45p Cgdmin=5p Cgs=54p tt=10n ksubthres=0.1)',
-          '.model CLAMP D(Is=1e-14 N=1.1 Rs=10 Cjo=2p)', '.model BAS16 D(Is=3e-9 N=1.75 Rs=1 Cjo=2p)']
+          '.model CLAMP D(Is=1e-14 N=1.1 Rs=10 Cjo=2p)', '.model BAS16 D(Is=3e-9 N=1.75 Rs=1 Cjo=2p)',
+          # the lights MINI DATA and MMU DATA: 1N4148WS, HL3401A, yellow KT-0805Y
+          '.model SW D(Is=2.5e-9 N=1.75 Rs=0.6 Cjo=4p tt=6n)', '.model YEL D(Is=1e-18 N=2.1 Rs=8 Cjo=30p)',
+          '.model PFET VDMOS(pchan Vto=-0.9 Kp=20 Rd=0.03 Rs=0.02 Cgdmax=300p Cgdmin=60p Cgs=900p Rg=5 Is=1e-12 Cjo=200p)']
 # What the inputs must see (V, V): MMU = ATmega32U4 at 5 V, printer = STM32F407, the original printer = ATmega2560
 MMU, PRINTER, EINSY = (0.9, 1.9), (0.99, 2.31), (1.5, 3.0)
 # 5 V input of the MMU board: supply (V), fuse F1 (ohm, MF-MSMF014: 0.4 new to 6.5 tripped once), diode D1 (V against the typical SK310), current (A). The board gets 5.41 to 5.92 V out of its parts,
@@ -56,24 +59,33 @@ def node(net):
 
 
 def value(text):
-    a, unit, b = re.match(r'(\d+)([kRnup]?)(\d*)', text).groups()
-    return float(f'{a}.{b or 0}') * {'k': 1e3, 'R': 1, '': 1, 'u': 1e-6, 'n': 1e-9, 'p': 1e-12}[unit]
+    a, unit, b = re.match(r'(\d+)([MkRnup]?)(\d*)', text).groups()
+    return float(f'{a}.{b or 0}') * {'M': 1e6, 'k': 1e3, 'R': 1, '': 1, 'u': 1e-6, 'n': 1e-9, 'p': 1e-12}[unit]
 
 
 def shifter():
-    """Q1 to Q3 and every resistor and capacitor of their lines, straight from the board"""
-    lines = {'/PE0', '/PB6_TX', '/PB7_RX', '/MMU_RESET', '/MMU_RX', '/MMU_TX', 'Net-(Q1-D)', 'Net-(Q2-D)', 'Net-(Q3-D)', '/+3V3'}
-    out = []
+    """Everything that hangs on the lines of the signals, straight from the board: Q1 to Q3 with their parts and the lights MINI DATA and MMU DATA"""
+    lines, parts = {'/PE0', '/PB6_TX', '/PB7_RX', '/MMU_RESET', '/MMU_RX', '/MMU_TX'}, {}
     with open(PCB, encoding='utf-8') as f:
         board = parse(f.read())
     for part in children(board, 'footprint'):
         fields = {p[1]: p[2] for p in children(part, 'property')}
         pins = {p[1]: children(p, 'net')[0][1] for p in children(part, 'pad') if p[1] and children(p, 'net')}
-        ref, nets = fields['Reference'], set(pins.values())
-        if ref[0] in 'QRC' and len(pins) > 1 and nets <= lines | {'GND', '+5V6'} and nets & lines:
-            n = [node(pins[k]) for k in sorted(pins)]
-            out.append(f'M{ref} {n[2]} {n[0]} {n[1]} BSS' if ref[0] == 'Q' else f'{ref} {n[0]} {n[1]} {value(fields["Value"]):g}')
-    return out
+        if fields['Reference'][0] in 'QRCD' and '/PB5' not in pins.values():
+            parts[fields['Reference']] = [pins[k] for k in sorted(pins)], fields['Value']
+    out = {}
+    while more := [ref for ref, (nets, _) in parts.items() if ref not in out and lines & set(nets)]:
+        for ref in more:
+            nets, text = parts[ref]
+            lines |= set(nets) - {'GND', '+5V6', '/+3V3', '+24V'}
+            n = [node(net) for net in nets]
+            if ref[0] == 'Q':
+                out[ref] = f"M{ref} {n[2]} {n[0]} {n[1]} {'PFET' if '3401' in text else 'BSS'}"
+            elif ref[0] == 'D':
+                out[ref] = f"{ref} {n[1]} {n[0]} {'SW' if '4148' in text else 'YEL'}"
+            else:
+                out[ref] = f'{ref} {n[0]} {n[1]} {value(text):g}'
+    return list(out.values())
 
 
 def cable(name, ends, length, sections, tied):
@@ -208,6 +220,32 @@ def message(tied, supply=None, own=False):
     return f'{wrong[0]:2} of 12 wrong at the MMU, {wrong[1]:2} of 12 wrong at the printer'
 
 
+def lights(printer=True, mmu='answers', fet='weak'):
+    """MINI DATA and MMU DATA while the printer asks ten times a second; mmu = answers, silent, unpowered or gone"""
+    def train(name, pin, levels, first, volts):
+        points, last = [f'0 {levels[0] * volts}'], levels[0]
+        for k in range(3):
+            for i, v in enumerate(levels):
+                if v != last:
+                    points.append(f'{first + k * 0.1 + i * BIT:.8g} {last * volts} {first + k * 0.1 + i * BIT + 1e-7:.8g} {v * volts}')
+                last = v
+        return f'V{name} {pin} 0 PWL({" ".join(points)})'
+    deck = ['* lights', f'V33 3v3 0 {3.3 if printer else 0}', 'V56 5v6 0 5.66', f'Vrst pe0 0 {3.3 if printer else 0}', train('p', 's_ptx', bits(b'Q0*ea\n') if printer else [0], 0.25, 3.3), 'Rp s_ptx pb6_tx 50', 'Rpu 3v3 pb7_rx 50k']
+    if mmu in ('answers', 'silent'):
+        deck += [train('m', 's_mtx', bits(b'X0 F0*d5\n') if mmu == 'answers' else [1], 0.2515, 4.1 if fet == 'weak' else 5.2), 'Rm s_mtx mmu_tx 92']
+    elif mmu == 'unpowered':
+        deck += ['Dm mmu_tx s_mtx CLAMP', 'Rm s_mtx 0 200']
+    leds = [x.split() for x in shifter() if x.endswith(' YEL')]
+    deck += shifter() + [MODELS[0].format(FET[fet])] + MODELS[1:] + ['.tran 50u 560m 0 50u', '.options reltol=2e-3 method=gear', '.save ' + ' '.join(f'@{x[0]}[id]' for x in leds), 'wrdata OUT ' + ' '.join(f'@{x[0]}[id]' for x in leds)]
+    t, *currents = run(deck)
+    text = []
+    for (name, *_), amps in sorted(zip(leds, currents)):
+        amps = [a for x, a in zip(t, amps) if x > 0.2]
+        top, dark = max(amps), longest([x for x in t if x > 0.2], amps, lambda a: a < 0.3 * max(amps)) / 1e6
+        text.append(f"{'MINI' if name == 'D10' else 'MMU'} DATA " + ('dark' if top < 1e-4 else f'{top * 1e3:.1f} mA, ' + (f'goes out for {dark:.0f} ms' if dark else 'steady')))
+    return '; '.join(text)
+
+
 def supplied(volts, corner, own):
     """The MMU at one corner of its 5 V input, a motor along the whole cable"""
     supply = (volts,) + corner[1:]
@@ -225,6 +263,8 @@ def main():
     # the MMU3 makes 5.6 V on its own power board, five percent up and down is a guess
     jobs += [(f'{mmu}, {name}', supplied, (volts, corner, mmu == 'MMU3')) for mmu, supply in (('MMU2S', (LOW[0], TYPICAL[0], HIGH[0])), ('MMU3', (5.32, 5.6, 5.88)))
              for name, volts, corner in zip(('everything low', 'typical', 'everything high'), supply, (LOW, TYPICAL, HIGH))]
+    jobs += [('everything talks, weak parts', lights, ()), ('everything talks, strong parts', lights, (True, 'answers', 'strong')), ('the MMU does not answer', lights, (True, 'silent')), ('MMU without power', lights, (True, 'unpowered')),
+             ('cable of the MMU out', lights, (True, 'gone', 'strong')), ('printer off', lights, (False, 'silent'))]
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
         results = list(pool.map(lambda j: j[1](*j[2]), jobs))
     print('Messages, both ways at once')
@@ -238,9 +278,12 @@ def main():
     for (name, _, _), (t, i, v) in zip(jobs[10:12], results[10:12]):
         print(f'  {name:40}{min(v):.2f} V, under 1.0 V for {longest(t, v, lambda x: x < 1) / 1e3:.0f} us; PE0 takes {max(map(abs, i)) * 1e3:.0f} mA, over 25 mA for {longest(t, i, lambda x: abs(x) > 0.025):.0f} ns')
     print(f'\nThe MMU2S on the 5V6 of this board and the MMU3 on its own power board (its firmware gives up under 4.1 V, the motor drivers take 5.5 V at most)')
-    for (name, _, _), r in zip(jobs[12:], results[12:]):
+    for (name, _, _), r in zip(jobs[12:18], results[12:18]):
         print(f'  {name:24}{r}')
     print(f'  The MMU2S on 5.0 V of its original printer would have {vcc(EINSY_TYPICAL):.2f} V, {vcc(EINSY_LOW):.2f} V with everything low')
+    print('\nLights, ten questions a second')
+    for (name, _, _), r in zip(jobs[18:], results[18:]):
+        print(f'  {name:32}{r}')
 
 
 if __name__ == '__main__':
