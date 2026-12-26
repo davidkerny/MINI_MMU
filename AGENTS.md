@@ -43,7 +43,7 @@ board, without breaking anything the printer can do today.
 | `docs/` | deep docs: Buddy I/O bible, wiring, flash diet, test report |
 | `slicer/` | PrusaSlicer config bundle |
 | `tools/` | `bbf_tool.py`, simulator harness, virtual MMU |
-| `.claude/skills/` | skills, [list](.claude/skills/README.md): our know-how `prusa-buddy-firmware`, valid beyond this project, and two for PCB design |
+| `.claude/skills/` | skills, [list](.claude/skills/README.md): our know-how `prusa-buddy-firmware`, valid beyond this project, `pcb-style` for every board of SH, and two foreign ones for PCB design |
 
 ## Document system: one fact, one home
 
