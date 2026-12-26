@@ -238,3 +238,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   a 24 V wire with up to 40 A, steps of up to 4 A in the common ground. The same number of wrong messages with them and without them in every case, none up to a 5 A wire and 2 A steps.
 - **CEO: found on the way, older than the lights**: a power cable tied along the whole MMU cable pulls the reset of the MMU lower and for longer than on the original printer. One 100 Ω resistor between C6 and the cable
   makes it the same as there. Proposed to SH, not drawn. Until then: keep the cable of the MMU away from the cables of the bed and of the heater.
+- **SH: no blinking from the firmware, it could break the communication.** -> The firmware does not touch the lights, PB5 stays free.
