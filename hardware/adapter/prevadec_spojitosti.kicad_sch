@@ -7,7 +7,7 @@
 	(title_block
 		(title "Převaděč spojitosti: Buddy J23 to MMU3")
 		(date "2026-12-26")
-		(rev "G7")
+		(rev "G9")
 		(comment 1 "Level shifter, 24 V input and 5.6 V for an MMU on the Original Prusa MINI")
 		(comment 2 "Untested on real hardware. Read hardware/README.md before powering anything up.")
 		(comment 3 "https://github.com/davidkerny/MINI_MMU")
@@ -5323,7 +5323,7 @@
 		)
 		(uuid "238a44d0-ef1d-54b2-a480-b81ca5df40f7")
 	)
-	(text "Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\nPins 7 and 8 are one 3.3 V output, 50 mA at most. The adapter takes 3 mA.\nR83 on the Buddy board (between pins 3 and 4) must not be fitted."
+	(text "Pins 5 and 6 are the I2C bus of the printer EEPROM. NEVER connect them.\nPins 7 and 8 are one 3.3 V output, 50 mA at most. The adapter takes 6 mA.\nR83 on the Buddy board (between pins 3 and 4) must not be fitted."
 		(exclude_from_sim no)
 		(at 14 106.68 0)
 		(effects
@@ -5357,12 +5357,12 @@
 		)
 		(uuid "58510f81-32b0-587f-90be-f75e76077195")
 	)
-	(text "WHAT IS FITTED: 46 parts"
+	(text "WHAT IS FITTED: 59"
 		(exclude_from_sim no)
-		(at 142.24 167.8 0)
+		(at 259.1 92.2 0)
 		(effects
 			(font
-				(size 1.6 1.6)
+				(size 1.4 1.4)
 				(bold yes)
 			)
 			(justify left top)
@@ -5403,12 +5403,12 @@
 		)
 		(uuid "9d716b0a-0df2-5f05-8510-b5c9cb156a22")
 	)
-	(text "C1 to C8, D1 to D7, D10 D11, F1,\nJ2 J3 J5, L1, Q1 to Q5, R1 to R14,\nR18 to R21, U1\n\nNOT FITTED:\nD8 D9, J7 J8, J23, Q6, R15 to R17\n\nONLY COPPER:\nJ4, J6, TP1 to TP3"
+	(text "C1 to C10, D1 to D7,\nD10 to D13, F1, J2 J3 J5,\nL1, Q1 to Q5, Q7 Q8,\nR1 to R14, R18 to R28, U1\n\nNOT FITTED: D8 D9, J7 J8,\nJ23, Q6, R15 to R17\n\nDATA LIGHTS, may be left out:\nC9 C10, D10 to D13, Q7 Q8,\nR20 to R25, R28\n\nONLY COPPER: J4 J6, TP1 to TP3"
 		(exclude_from_sim no)
-		(at 142.24 171.45 0)
+		(at 259.1 95.2 0)
 		(effects
 			(font
-				(size 1.1 1.1)
+				(size 1.0 1.0)
 			)
 			(justify left top)
 		)
@@ -5472,7 +5472,7 @@
 		)
 		(uuid "ddd2a352-56d5-5dd8-8838-0ddd65a1aae6")
 	)
-	(text "Printer off: the transistors are closed, no 5 V gets to its processor.\nMMU off: R5 and R6 keep the current into the dead chip at 4 mA.\nRESET needs the whole step from 5 V to 0 V, the input of the MMU goes through a capacitor.\nR4 and R5 take up to 7 mA from the converter.\nC4 to C7, R18 and R19 are there against the noise of the stepper motors."
+	(text "Printer off: the transistors are closed, no 5 V gets to its processor.\nMMU off: R5 and R6 keep the current into the dead chip at 5 mA.\nRESET needs the whole step from 5 V to 0 V, the input of the MMU goes through a capacitor.\nR4 and R5 take up to 7 mA from the converter.\nC4 to C7, R18, R19, R26 and R27 are there against the noise of the motors."
 		(exclude_from_sim no)
 		(at 92.74 104.14 0)
 		(effects
@@ -7384,7 +7384,7 @@
 		(uuid "5e80d239-b9e1-58a1-aa1a-db717a7addd7")
 	)
 	(label "MMU_RESET"
-		(at 168.91 38.1 0)
+		(at 176.53 38.1 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7394,7 +7394,7 @@
 		(uuid "660fdf92-e0c5-5a1b-83a4-8020abd51036")
 	)
 	(label "MMU_RX"
-		(at 168.91 63.5 0)
+		(at 176.53 63.5 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13478,7 +13478,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2297"
+		(property "LCSC" "C2296"
 			(at 66.04 82.55 90)
 			(hide yes)
 			(show_name no)
@@ -13489,7 +13489,7 @@
 				)
 			)
 		)
-		(property "MPN" "KENTO KT-0805G"
+		(property "MPN" "KENTO KT-0805Y"
 			(at 66.04 82.55 90)
 			(hide yes)
 			(show_name no)
@@ -17004,7 +17004,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 55.88 53.34 0)
+		(at 172.72 38.1 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17012,31 +17012,29 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b4e41187-b931-4724-9407-69fd73a34657")
-		(property "Reference" "R20"
-			(at 57.68 52.34 0)
+		(uuid "8973dd86-5788-4ceb-aa7c-4f645a1811cb")
+		(property "Reference" "R26"
+			(at 172.72 33.6 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "4k7"
-			(at 57.68 54.34 0)
+		(property "Value" "100R"
+			(at 172.72 35.6 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 55.88 53.34 0)
+			(at 172.72 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17047,7 +17045,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 53.34 0)
+			(at 172.72 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17058,7 +17056,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 55.88 53.34 0)
+			(at 172.72 38.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17067,8 +17065,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C17673"
-			(at 55.88 53.34 0)
+		(property "LCSC" "C17408"
+			(at 172.72 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17078,8 +17076,8 @@
 				)
 			)
 		)
-		(property "MPN" "UNI-ROYAL 0805W8F4701T5E"
-			(at 55.88 53.34 0)
+		(property "MPN" "UNI-ROYAL 0805W8F1000T5E"
+			(at 172.72 38.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17090,23 +17088,23 @@
 			)
 		)
 		(pin "1"
-			(uuid "0f1f870b-5749-4b8d-a1c2-308ff8a1b822")
+			(uuid "f57e83b4-64dc-4c5f-a4c9-91b2ebd0727d")
 		)
 		(pin "2"
-			(uuid "641ef2b1-6f02-425c-bb5c-21a72cd384c6")
+			(uuid "f431da48-4376-4b22-81cc-eb328a9cfd11")
 		)
 		(instances
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "R20")
+					(reference "R26")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Device:LED")
-		(at 55.88 60.96 90)
+		(lib_id "Device:R")
+		(at 172.72 63.5 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17114,31 +17112,29 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c55c3f48-118e-41c2-8b61-2e2789a054e2")
-		(property "Reference" "D10"
-			(at 58.38 59.940000000000005 90)
+		(uuid "d198fc33-ad45-420e-8c6d-084fb242292b")
+		(property "Reference" "R27"
+			(at 172.72 59.0 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
-		(property "Value" "MINI DATA"
-			(at 58.38 62.040000000000006 90)
+		(property "Value" "100R"
+			(at 172.72 61.0 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
-			(at 55.88 60.96 0)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 172.72 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17149,7 +17145,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 60.96 0)
+			(at 172.72 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17160,7 +17156,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 55.88 60.96 0)
+			(at 172.72 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17169,8 +17165,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C2297"
-			(at 55.88 60.96 0)
+		(property "LCSC" "C17408"
+			(at 172.72 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17180,8 +17176,8 @@
 				)
 			)
 		)
-		(property "MPN" "KENTO KT-0805G"
-			(at 55.88 60.96 0)
+		(property "MPN" "UNI-ROYAL 0805W8F1000T5E"
+			(at 172.72 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17192,15 +17188,251 @@
 			)
 		)
 		(pin "1"
-			(uuid "194ab82f-6b7c-40bd-9f3b-1d1815971f43")
+			(uuid "518701b9-b982-4b44-9a16-85dfaab4fe1f")
 		)
 		(pin "2"
-			(uuid "34e4125a-3d37-4227-9e02-7c40c3db6671")
+			(uuid "e862132b-a459-4022-a556-018f98568e82")
 		)
 		(instances
 			(project "prevadec_spojitosti"
 				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
-					(reference "D10")
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 172.72 95.25 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bc945ee4-692a-473b-9518-a40165ab9a19")
+		(property "Reference" "R28"
+			(at 172.72 90.75 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 172.72 92.75 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 172.72 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 172.72 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 172.72 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F1001T5E"
+			(at 172.72 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cdc58f6f-5753-4054-ba1f-d5046abfb666")
+		)
+		(pin "2"
+			(uuid "f694c21e-bece-4175-8e88-9bbdbdaf702c")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R28")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 166.37 88.9) (xy 166.37 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce5607a8-00e7-4d9d-bf89-91201da452a8")
+	)
+	(wire
+		(pts
+			(xy 166.37 95.25) (xy 168.91 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a462cbbd-c568-4e9e-9951-83237038a249")
+	)
+	(junction
+		(at 166.37 88.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b5474466-6664-48ab-b672-81058bf308e3")
+	)
+	(label "MMU_LED"
+		(at 176.53 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "eb778df5-56fe-4e18-a94e-a8ef5aaadf24")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 53.34 62.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d2f1fad9-3d52-495d-9fcb-1511a4c91303")
+		(property "Reference" "C9"
+			(at 53.6 57.0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "47n 50V"
+			(at 56.6 62.4 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 53.34 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 53.34 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C53134"
+			(at 53.34 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21B473KBCNNNC"
+			(at 53.34 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b8292f4f-22ac-4527-861d-60ae56d8bedb")
+		)
+		(pin "2"
+			(uuid "e9c500fe-e2c6-47ab-8647-e7bbe026ddde")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "C9")
 					(unit 1)
 				)
 			)
@@ -17208,7 +17440,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 55.88 64.77000000000001 0)
+		(at 53.34 66.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17216,9 +17448,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "424463ba-15a3-4d58-a0fc-a5f915493c93")
+		(uuid "be419ed1-c80c-4342-a823-9075c2095994")
 		(property "Reference" "#PWR43"
-			(at 55.88 64.77000000000001 0)
+			(at 53.34 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17229,7 +17461,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 55.88 69.84 0)
+			(at 53.34 71.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17239,7 +17471,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 64.77000000000001 0)
+			(at 53.34 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17250,7 +17482,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 64.77000000000001 0)
+			(at 53.34 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17261,7 +17493,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 55.88 64.77000000000001 0)
+			(at 53.34 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17271,7 +17503,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "08dc5fd6-a441-44aa-8494-950cd24a5675")
+			(uuid "ba6e0c34-8775-4102-94a7-06bb30fe0b0c")
 		)
 		(instances
 			(project "prevadec_spojitosti"
@@ -17282,19 +17514,9 @@
 			)
 		)
 	)
-	(label "PB6_TX"
-		(at 55.88 49.53 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "740b700e-8c2c-4df5-972f-2bbccdbe86b2")
-	)
 	(symbol
 		(lib_id "Device:R")
-		(at 74.93 53.34 0)
+		(at 59.69 54.61 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17302,9 +17524,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "b89ee4fb-9da7-439a-a1d4-64ccf7d56d0d")
+		(uuid "cfe09124-02df-4c71-aa21-733dae9b82a7")
 		(property "Reference" "R21"
-			(at 76.73 52.34 0)
+			(at 61.468 53.594 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17314,8 +17536,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4k7"
-			(at 76.73 54.34 0)
+		(property "Value" "470k"
+			(at 61.468 55.626 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17326,7 +17548,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
-			(at 74.93 53.34 0)
+			(at 59.69 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17337,7 +17559,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 74.93 53.34 0)
+			(at 59.69 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17348,7 +17570,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 74.93 53.34 0)
+			(at 59.69 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17357,8 +17579,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C17673"
-			(at 74.93 53.34 0)
+		(property "LCSC" "C17709"
+			(at 59.69 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17368,8 +17590,8 @@
 				)
 			)
 		)
-		(property "MPN" "UNI-ROYAL 0805W8F4701T5E"
-			(at 74.93 53.34 0)
+		(property "MPN" "UNI-ROYAL 0805W8F4703T5E"
+			(at 59.69 54.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17380,10 +17602,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "25739ede-ec2b-400a-a5a6-1b6c6ffa7664")
+			(uuid "00a860c8-0e23-4a62-b5e2-9bc48e3c6217")
 		)
 		(pin "2"
-			(uuid "2caa1554-4ba6-4df9-abb4-c4f5bd7eefcb")
+			(uuid "876cbfa1-d93a-4c47-92ef-e4e44047cc1f")
 		)
 		(instances
 			(project "prevadec_spojitosti"
@@ -17395,8 +17617,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:LED")
-		(at 74.93 60.96 90)
+		(lib_id "Device:R")
+		(at 59.69 69.85 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17404,31 +17626,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ecf4d671-4c41-4e23-bac8-7a65e234c423")
-		(property "Reference" "D11"
-			(at 77.43 59.940000000000005 90)
+		(uuid "420a8e4d-084b-4eec-90db-f57374c28470")
+		(property "Reference" "R20"
+			(at 61.468 68.834 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Value" "MMU DATA"
-			(at 77.43 62.040000000000006 90)
+		(property "Value" "3k6"
+			(at 61.468 70.866 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
-			(at 74.93 60.96 0)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 59.69 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17439,7 +17661,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 74.93 60.96 0)
+			(at 59.69 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17450,7 +17672,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 74.93 60.96 0)
+			(at 59.69 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17459,8 +17681,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C2297"
-			(at 74.93 60.96 0)
+		(property "LCSC" "C18359"
+			(at 59.69 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17470,8 +17692,8 @@
 				)
 			)
 		)
-		(property "MPN" "KENTO KT-0805G"
-			(at 74.93 60.96 0)
+		(property "MPN" "UNI-ROYAL 0805W8F3601T5E"
+			(at 59.69 69.85 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17482,10 +17704,110 @@
 			)
 		)
 		(pin "1"
-			(uuid "9a6f3020-35b0-4559-ae19-15c1fa5588d0")
+			(uuid "43bf2c98-9125-416b-85be-22a76e30ffae")
 		)
 		(pin "2"
-			(uuid "35b8ed6d-d461-4e6b-bf58-b963d50c0fd7")
+			(uuid "96a61c71-1d3a-4a8a-9489-9b5942618fe7")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 59.69 62.23 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8b0c2af4-dcd7-4354-b193-634e1d7be379")
+		(property "Reference" "D11"
+			(at 62.9 60.3 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+			)
+		)
+		(property "Value" "1N4148WS"
+			(at 65.2 62.23 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-323_HandSoldering"
+			(at 59.69 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 59.69 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 59.69 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2128"
+			(at 59.69 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "JSCJ 1N4148WS"
+			(at 59.69 62.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "22b32da0-b681-4c1c-bc40-f7d18cdba74a")
+		)
+		(pin "2"
+			(uuid "904953f5-d766-4c93-bca4-880709163e67")
 		)
 		(instances
 			(project "prevadec_spojitosti"
@@ -17497,39 +17819,41 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 74.93 64.77000000000001 0)
+		(lib_id "Transistor_FET:AO3401A")
+		(at 72.39 58.42 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2b7d8c80-8191-4223-90ba-8fb3a9635d7f")
-		(property "Reference" "#PWR44"
-			(at 74.93 64.77000000000001 0)
-			(hide yes)
+		(uuid "0de7c104-7c3e-4303-b28f-f459ac8da5cf")
+		(property "Reference" "Q7"
+			(at 71.8 63.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "GND"
-			(at 74.93 69.84 0)
+		(property "Value" "HL3401A"
+			(at 71.8 65.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Footprint" ""
-			(at 74.93 64.77000000000001 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 72.39 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17540,7 +17864,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 74.93 64.77000000000001 0)
+			(at 72.39 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17551,7 +17875,29 @@
 			)
 		)
 		(property "Description" ""
-			(at 74.93 64.77000000000001 0)
+			(at 72.39 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C7420349"
+			(at 72.39 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "R+O HL3401A"
+			(at 72.39 58.42 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17561,7 +17907,292 @@
 			)
 		)
 		(pin "1"
-			(uuid "d8621364-0ee2-4ee0-bb08-bd25456b1c93")
+			(uuid "46eaef71-4071-470b-bf99-7b9371763a18")
+		)
+		(pin "2"
+			(uuid "30248b97-a40c-4f63-be6f-0bd7144ee3d0")
+		)
+		(pin "3"
+			(uuid "102f79f1-9546-4fd9-8cee-2c34e89d62d0")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "Q7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 82.55 57.15 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5717b83c-668d-4538-8185-1b4a9171fb11")
+		(property "Reference" "D10"
+			(at 80.6 55.9 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MINI DATA"
+			(at 80.2 65.4 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.95 0.95)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
+			(at 82.55 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 82.55 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 82.55 57.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C34499"
+			(at 82.55 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "KENTO KT-0805W"
+			(at 82.55 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8384469e-8310-42cc-966a-bb9600abc928")
+		)
+		(pin "2"
+			(uuid "e046bbd4-8755-481b-a483-f26aefc90ee5")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "D10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 74.93 67.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "631074bb-e292-4782-a46a-71195e89a1e1")
+		(property "Reference" "R22"
+			(at 76.708 67.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 76.708 69.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 74.93 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.93 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 74.93 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 74.93 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F1001T5E"
+			(at 74.93 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ab1528ff-850a-45d7-b817-515b07eed31f")
+		)
+		(pin "2"
+			(uuid "0360b439-7efa-453e-9448-e452bca8a222")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R22")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 74.93 71.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6434e057-24ec-48a1-b5e2-809e78d67f9a")
+		(property "Reference" "#PWR44"
+			(at 74.93 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 74.93 76.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 74.93 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.93 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 74.93 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "44403921-7640-450b-a259-0f59e073a35b")
 		)
 		(instances
 			(project "prevadec_spojitosti"
@@ -17572,15 +18203,1161 @@
 			)
 		)
 	)
-	(label "MMU_TX"
-		(at 74.93 49.53 0)
+	(wire
+		(pts
+			(xy 59.69 50.8) (xy 74.93 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "661cdfbb-20a9-4b99-a7ce-b0f4a4fe4be3")
+	)
+	(wire
+		(pts
+			(xy 74.93 50.8) (xy 82.55 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7acf940a-deb8-42d2-a202-180ab45b723a")
+	)
+	(wire
+		(pts
+			(xy 74.93 50.8) (xy 74.93 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2511cb18-12e3-485f-9695-a827732c753a")
+	)
+	(wire
+		(pts
+			(xy 82.55 50.8) (xy 82.55 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70f4bd6d-d806-4408-8d44-950f60c7d42e")
+	)
+	(wire
+		(pts
+			(xy 82.55 60.96) (xy 82.55 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7beed10-a74d-4f68-a33d-e56f18bba4b9")
+	)
+	(wire
+		(pts
+			(xy 74.93 63.5) (xy 82.55 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a53e9a3f-d3b9-4ae5-89fe-3bd2bc53afe5")
+	)
+	(wire
+		(pts
+			(xy 53.34 58.42) (xy 59.69 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2f3a5f1c-b53b-4049-9664-72b035ea2e93")
+	)
+	(wire
+		(pts
+			(xy 59.69 58.42) (xy 67.31 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fec725d-0407-4ae6-9e99-4a0a804244eb")
+	)
+	(wire
+		(pts
+			(xy 59.69 73.66) (xy 67.31 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09dd033c-61e6-4e8e-8172-9f9b9e9e2004")
+	)
+	(junction
+		(at 74.93 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5b04b454-0ec7-4855-b52c-58dc09894323")
+	)
+	(junction
+		(at 59.69 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ba2a2c0c-6c2f-4c5b-9262-9a3924bc144d")
+	)
+	(junction
+		(at 74.93 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "69e82689-8df7-4d00-b978-11a6fe70334e")
+	)
+	(label "+3V3"
+		(at 59.69 50.8 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "30a3712b-88a1-4a96-8fbc-79e7ffbee5a6")
+		(uuid "6622d09d-b2f2-45ab-b57f-35dec16fa24a")
+	)
+	(label "PB6_TX"
+		(at 67.31 73.66 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b4b12ace-7387-4659-9c2f-55f033fceda2")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 144.78 184.15 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ad96f3d8-fb0e-4d62-8a20-97aff7c62130")
+		(property "Reference" "C10"
+			(at 145.04 178.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "47n 50V"
+			(at 148.04 184.32 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 144.78 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 184.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C53134"
+			(at 144.78 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Samsung CL21B473KBCNNNC"
+			(at 144.78 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "26c4d2a2-5ac6-49f7-8e71-590f160fc5d5")
+		)
+		(pin "2"
+			(uuid "f1eb0786-356b-4673-8a8b-c264b51e1176")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "C10")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 144.78 187.96 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7a60a6f5-f943-444c-a01b-0c894111baaa")
+		(property "Reference" "#PWR45"
+			(at 144.78 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 144.78 193.02 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 187.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b71d7ed7-5ed3-48a6-be78-1f2d2de810f0")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR45")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 151.13 176.53 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fb7631b8-e39e-4cfa-9a21-718aac140768")
+		(property "Reference" "R24"
+			(at 152.908 175.514 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "220k"
+			(at 152.908 177.546 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 151.13 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 151.13 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 151.13 176.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17556"
+			(at 151.13 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F2203T5E"
+			(at 151.13 176.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ec8e0d8d-776e-47d8-ad67-9074026123b8")
+		)
+		(pin "2"
+			(uuid "1ef4d88f-7671-453c-ab4a-7853c1d2c90b")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 151.13 191.77 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2d2fed26-f120-4abd-8d00-f845f2bddd58")
+		(property "Reference" "R23"
+			(at 152.908 190.754 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "3k6"
+			(at 152.908 192.786 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 151.13 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 151.13 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 151.13 191.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C18359"
+			(at 151.13 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F3601T5E"
+			(at 151.13 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "861f5984-1284-48e2-9117-0488e3101831")
+		)
+		(pin "2"
+			(uuid "3fe8d388-6629-4f2a-92fe-3683f0191571")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:D")
+		(at 151.13 184.15 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "171d4019-7a7a-4dda-8310-a821471fc921")
+		(property "Reference" "D13"
+			(at 154.34 182.22 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+			)
+		)
+		(property "Value" "1N4148WS"
+			(at 156.64 184.15 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SOD-323_HandSoldering"
+			(at 151.13 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 151.13 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 151.13 184.15 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2128"
+			(at 151.13 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "JSCJ 1N4148WS"
+			(at 151.13 184.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e9f8f809-dc13-478e-91bc-5bbbec21e0df")
+		)
+		(pin "2"
+			(uuid "44e57115-b596-4695-9c13-7241682f15d3")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "D13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:AO3401A")
+		(at 163.83 180.34 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90e2da8a-7141-416a-aaf9-0a77fb3e38b0")
+		(property "Reference" "Q8"
+			(at 163.24 185.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "HL3401A"
+			(at 163.24 187.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 163.83 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 163.83 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 163.83 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C7420349"
+			(at 163.83 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "R+O HL3401A"
+			(at 163.83 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f6dd9c05-f182-4b04-b796-ba9c571ab9c9")
+		)
+		(pin "2"
+			(uuid "338d7e01-8c42-4999-bc70-fdd6aabe6c42")
+		)
+		(pin "3"
+			(uuid "e7c30fa5-9cb2-4b48-91ac-3927853c5919")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "Q8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 173.99 179.07 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "661a510e-f539-4d9f-b1a1-48f3aa2fbe90")
+		(property "Reference" "D12"
+			(at 172.04 177.82 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MMU DATA"
+			(at 171.64 187.32 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.95 0.95)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
+			(at 173.99 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 173.99 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 173.99 179.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C34499"
+			(at 173.99 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "KENTO KT-0805W"
+			(at 173.99 179.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f76df42f-db9a-45ca-9388-ffacb43d0041")
+		)
+		(pin "2"
+			(uuid "363f0aad-fecd-476f-9233-0533b5d13bd0")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "D12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 166.37 189.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "863871c4-4a1b-438e-be78-e423d81701d1")
+		(property "Reference" "R25"
+			(at 168.148 189.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "3k6"
+			(at 168.148 191.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 166.37 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 166.37 189.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C18359"
+			(at 166.37 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F3601T5E"
+			(at 166.37 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0fb6bd0d-0d7c-4988-913a-6c248e71d7c0")
+		)
+		(pin "2"
+			(uuid "cd37f595-e8bc-4c20-8bc3-3a7abf836d9c")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 166.37 193.04 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "73f7785b-4c6f-4582-b1af-77058cc8f237")
+		(property "Reference" "#PWR46"
+			(at 166.37 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 166.37 198.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 166.37 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 166.37 193.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "272345bf-0feb-42bf-8d0c-806377ebfed2")
+		)
+		(instances
+			(project "prevadec_spojitosti"
+				(path "/803fc1d8-1cbb-5d04-9f05-40f8c3d660f0"
+					(reference "#PWR46")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 151.13 172.72) (xy 166.37 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f5444414-7144-4b05-9694-46a4372ef987")
+	)
+	(wire
+		(pts
+			(xy 166.37 172.72) (xy 173.99 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac8f3202-601f-4761-b581-ef96e9ee132c")
+	)
+	(wire
+		(pts
+			(xy 166.37 172.72) (xy 166.37 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5fbc1d4b-6441-4228-a152-eec0d310b4fa")
+	)
+	(wire
+		(pts
+			(xy 173.99 172.72) (xy 173.99 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8e2a3fa2-2c41-4edb-9728-9a9373dd3fb1")
+	)
+	(wire
+		(pts
+			(xy 173.99 182.88) (xy 173.99 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "42f62a9c-768e-4d67-9a09-c33dd6a7b94c")
+	)
+	(wire
+		(pts
+			(xy 166.37 185.42) (xy 173.99 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8cccab61-5677-4210-8187-c951f370b922")
+	)
+	(wire
+		(pts
+			(xy 144.78 180.34) (xy 151.13 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe5491e7-3543-4c87-b449-288f72b8848f")
+	)
+	(wire
+		(pts
+			(xy 151.13 180.34) (xy 158.75 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e55187a6-1af3-4e99-9e30-dc8db60b632a")
+	)
+	(wire
+		(pts
+			(xy 151.13 195.58) (xy 158.75 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23140e2b-8d1d-4d13-90b3-233f0fee3387")
+	)
+	(junction
+		(at 166.37 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e69fbc50-79c0-4272-b0dd-7645ea0a3e32")
+	)
+	(junction
+		(at 151.13 180.34)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9772109d-35ea-4e60-8335-4a27b79fdb9d")
+	)
+	(junction
+		(at 166.37 185.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "911d7ba6-5076-4a42-b0e8-09e74015a430")
+	)
+	(label "MMU_LED"
+		(at 151.13 172.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "230bbfe2-1611-4adc-a0a2-287ee4668d5b")
+	)
+	(label "MMU_LED"
+		(at 158.75 195.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "479be2bb-3640-4249-9de3-00366e774923")
+	)
+	(text "steady = connected, quiet\nblinks = talks, dark = not there"
+		(exclude_from_sim no)
+		(at 49.0 45.0 0)
+		(effects
+			(font
+				(size 1.1 1.1)
+			)
+			(justify left top)
+		)
+		(uuid "2c988958-d108-48a4-a531-d24278f829bf")
+	)
+	(text "7  LIGHT MMU DATA"
+		(exclude_from_sim no)
+		(at 142.9 167.8 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "62f3871c-c356-4757-9783-0eb509c5da5d")
+	)
+	(rectangle
+		(start 141.6 166.37)
+		(end 175.9 198.12)
+		(stroke
+			(width 0.2)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "2fdaa1ea-d2c8-4538-aaa5-0ab1a8418527")
 	)
 	(sheet_instances
 		(path "/"

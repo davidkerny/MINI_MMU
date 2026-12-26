@@ -239,3 +239,10 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: found on the way, older than the lights**: a power cable tied along the whole MMU cable pulls the reset of the MMU lower and for longer than on the original printer. One 100 Ω resistor between C6 and the cable
   makes it the same as there. Proposed to SH, not drawn. Until then: keep the cable of the MMU away from the cables of the bed and of the heater.
 - **SH: no blinking from the firmware, it could break the communication.** -> The firmware does not touch the lights, PB5 stays free.
+- **SH: the lights shall blink after all, but made by the board and not by the firmware, and the board shall be tidied up.** -> Each `DATA` light got a transistor, a capacitor and a few resistors. They may stay empty later.
+- **SH: 100 Ω if it helps against the noise.** -> In the reset and in the RX of the MMU, right before the cable. In the simulation a 24 V wire along the whole cable holds the reset low for 0.12 µs instead of 3.7, as on the original printer.
+- **SH: `24V OUT` under `24V IN`, the MMU connectors to the right, C1 to the jack, the 24 V lights apart.** -> All moved 5 mm together with their tracks, C1 stands at the jack.
+- **SH: the first drawing of it was crammed and the lights confusing.** -> Revision G9: the four lights in one column at the left edge, two for the MINI and two for the MMU, with whole names. Q1 to Q3 and the row under them
+  2 mm to the right with their tracks, J7 1.5 mm up, C8 into the 5.6 V right before J5, where the noise of the cable comes in.
+- **SH: another colour instead of blue, the cheapest.** -> Blue costs 3 $ more per order. `MINI 3V3` yellow, `MMU 5V6` green, both `DATA` white.
+- **SH: G9 goes to the repository.** -> SH goes on with it by hand. The next change starts from the file of SH.

@@ -23,8 +23,9 @@ BIT = 1 / 115200
 FET = {'weak': 'Vto=1.6 Kp=0.45 Rd=1.2 Rs=1.0', 'strong': 'Vto=0.8 Kp=1.9 Rd=0.6 Rs=0.4'}
 MODELS = ['.model BSS VDMOS({} Rg=30 Rb=0.5 Is=1e-12 N=1.2 Cjo=45p Vj=0.75 M=0.5 Cgdmax=45p Cgdmin=5p Cgs=54p tt=10n ksubthres=0.1)',
           '.model CLAMP D(Is=1e-14 N=1.1 Rs=10 Cjo=2p)', '.model BAS16 D(Is=3e-9 N=1.75 Rs=1 Cjo=2p)',
-          # green KT-0805G, the lights MINI DATA and MMU DATA, with the lowest voltage of the datasheet: it takes the most from the line
-          '.model GRN D(Is=3e-23 N=2.1 Rs=15 Cjo=45p)']
+          # lights MINI DATA and MMU DATA: the LEDs with the lowest voltage of the datasheet, they take the most; diode 1N4148WS; P-FET HL3401A, it shorts the LED after a message
+          '.model LED D(Is=3e-23 N=2.1 Rs=15 Cjo=60p)', '.model SW D(Is=2.5e-9 N=1.75 Rs=0.6 Cjo=4p tt=6n)',
+          '.model PFET VDMOS(pchan Vto=-0.9 Kp=20 Rd=0.03 Rs=0.02 Cgdmax=300p Cgdmin=60p Cgs=900p Rg=5 Is=1e-12 Cjo=200p)']
 # What the inputs must see (V, V): MMU = ATmega32U4 at 5 V, printer = STM32F407, the original printer = ATmega2560
 MMU, PRINTER, EINSY = (0.9, 1.9), (0.99, 2.31), (1.5, 3.0)
 # 5 V input of the MMU board: supply (V), fuse F1 (ohm, MF-MSMF014: 0.4 new to 6.5 tripped once), diode D1 (V against the typical SK310), current (A). The board gets 5.41 to 5.92 V out of its parts,
@@ -79,9 +80,9 @@ def shifter():
             lines |= set(nets) - {'GND', '+5V6', '/+3V3', '+24V'}
             n = [node(net) for net in nets]
             if ref[0] == 'Q':
-                out[ref] = f'M{ref} {n[2]} {n[0]} {n[1]} BSS'
+                out[ref] = f'M{ref} {n[2]} {n[0]} {n[1]} {"PFET" if "3401" in text else "BSS"}'
             elif ref[0] == 'D':
-                out[ref] = f'{ref} {n[1]} {n[0]} GRN'
+                out[ref] = f'{ref} {n[1]} {n[0]} {"SW" if "4148" in text else "LED"}'
             else:
                 out[ref] = f'{ref} {n[0]} {n[1]} {value(text):g}'
     return list(out.values())
