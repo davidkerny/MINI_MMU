@@ -132,8 +132,8 @@ The power connector P2 (4 pins):
    | Where | Right | Wrong means |
    |---|---|---|
    | J3 pins 2 and 5 to 4 | still the same | the cable to J23 is the other way round, or a level shifter does not work |
-   | J23 of the adapter, pin 7 to 9 | 3.2 to 3.4 V, `MINI 3V3` is yellow |
-   | J4 `+24V` to `GND` | 23 to 24 V, `24V OUT` is green, and dark again with the printer off | look at the pads `WITH MINI`, Q9 to Q11 | do not go on |
+   | J23 of the adapter, pin 7 to 9 | 3.2 to 3.4 V, `MINI 3V3` is yellow | do not go on |
+   | J4 `+24V` to `GND` | 23 to 24 V, `24V OUT` is green, and dark again with the printer off | look at the pads `WITH MINI`, Q9 to Q11 |
 
 6. Everything off. Connect the MMU with **one** of the two cables:
 
