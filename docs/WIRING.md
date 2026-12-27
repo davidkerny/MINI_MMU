@@ -89,8 +89,11 @@ The signal connector P1 on the MMU board (5 pins, 2.54 mm) and what comes to it:
 | 4 | not connected on the MMU | 4 (GND) | - |
 | 5 | RESET, needs a 5 V edge | 5 | 6 |
 
-**J3 are plain pins, a plug fits both ways: brown wire to `BROWN`, white and blue to the other end.** There are two cables with white and blue one pin apart,
-that is why `WHITE` and `BLUE` stand between the pins:
+**J3 are plain pins, a plug fits both ways: brown wire to `BROWN`, white and blue to the other end.**
+
+> **The colours printed on the board only show which way round the plug goes.** They are not a pinout. White and blue sit in different pins in the cable of the MMU2S and in the one of the MMU3,
+> so they do not have to match the print exactly, and that is fine. Do not move the wires in the plug. The signal is given by the pin, not by the colour.
+
 
 | J3 pin | 5 RESET | 4 GND | 3 MMU TX | 2 MMU RX | 1 5V6, square |
 |---|---|---|---|---|---|
@@ -140,7 +143,7 @@ The power connector P2 (4 pins):
    | Cable | Where |
    |---|---|
    | `MMU MK4 CABLE`, one plug | J5. On the xBuddy board this connector is called J6. **J6 of the adapter is the 24 V input** |
-   | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BROWN`**. The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
+   | `MMU MK3S CABLE`, a small plug and two forks | the plug on J3, **brown wire to `BROWN`**, white and blue may be one pin off the print, [that is fine](#2-mmu3). The forks under M4 screws in J4, **red to `+24V`, black to `GND`**: without them the MMU has neither power nor ground |
 
    First the plug into J2, then the brick into the mains, it spares the parts the current shock. Switch on the printer, the MMU blinks.
    An MMU without the power board: measure VCC on its ICSP connector P5, pin 2 to 6. **4.6 to 5.4 V** is right. Under 4.6 suspect the fuse F1 of the MMU, over 5.5 stop and look at our R13 and R14.

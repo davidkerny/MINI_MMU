@@ -256,3 +256,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **CEO: what got corrected in it**: the front and the schematic said G12, the back G13, now all of them say G13. Three forgotten ends of tracks, half a millimetre at most, are gone.
   The via next to R20 had its hole in the pad and would drink the solder, it moved 0.3 mm to the right.
 - **SH: letters keep their proportions, Arial never, big titles in Helvetica.** -> `make_fab.py` puts the true shapes of the letters into the order files, on a computer without the font too.
+- **SH: the documents have to say that the wire colours at J3 are only for turning the plug the right way**, white and blue differ between the MMU2S and the MMU3. -> A warning in [docs/WIRING.md](docs/WIRING.md#2-mmu3).

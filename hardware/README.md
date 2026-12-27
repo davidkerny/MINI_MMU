@@ -39,7 +39,7 @@ J8, marked `OPTIONAL`, and its parts D8, D9, Q6 and R15 to R17 stay empty, and s
 | J2 | 24 V 2 A adapter, 5.5/2.1 mm, plus in the middle |
 | J6 | or 24 V by two wires from the printer, under M4 screws, [with a fuse](../docs/WIRING.md#4-24-v-from-the-printer). **J2 or J6, never both** |
 | J5 | `MMU MK4 CABLE` |
-| J3 + J4 | `MMU MK3S CABLE`: signals + 24 V. [Brown wire to `BROWN`](../docs/WIRING.md#2-mmu3). J4 are two holes for M4 screws, for the forks of the cable |
+| J3 + J4 | `MMU MK3S CABLE`: signals + 24 V. [Brown wire to `BROWN`](../docs/WIRING.md#2-mmu3), the printed colours only show which way round the plug goes, white and blue may be one pin off. J4 are two holes for M4 screws, for the forks of the cable |
 
 Pinouts, making of the cables and what to measure first: [docs/WIRING.md](../docs/WIRING.md). What breaks when: [docs/FAILURE_MODES.md](../docs/FAILURE_MODES.md). Pin names are on the board, the tables on its back.
 
