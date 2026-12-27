@@ -14,6 +14,9 @@ Pepa Cajzl from Prague claims a MINI can do five colours already: five spools, f
 
 > **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), `MMU3.2` with the fixes is in the works.
 
+> **At your own risk only.** Firmware, board, wiring, printed part, slicer profile: everything here comes as it is, without any warranty. The authors are not liable for any damage to the printer, the MMU,
+> your home or yourself. There is 24 V and a heater in it. Not sure what you are doing? Do not do it.
+
 | Piece | State |
 |---|---|
 | [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1`, in development `MMU3.2`, 13 KB of flash to spare |
@@ -35,4 +38,4 @@ Pepa Cajzl from Prague claims a MINI can do five colours already: five spools, f
 5. `Filament > Preload To MMU`: pick a material for every slot, the MMU pulls the filament in.
 6. Load the [slicer bundle](slicer/).
 
-Unofficial community project, not affiliated with Prusa Research. Your printer, your fingers, your risk.
+Unofficial community project, not affiliated with Prusa Research. Your printer, your fingers, [your risk](#mini_mmu).

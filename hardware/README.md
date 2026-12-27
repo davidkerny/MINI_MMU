@@ -8,6 +8,7 @@ let 24 V through a fuse, a protection against a wrongly wired jack and a switch,
 Pepa Cajzl, our imaginary friend from Prague, asked where to download the driver for it. He got a škopek and a soldering iron.
 
 **State: revision G13, Dragon Edition, files for JLCPCB ready. The signals were simulated, nobody has built or measured the board yet.** 84 x 54 mm, 2 layers.
+**Build it and use it [at your own risk only](../README.md#mini_mmu)**, without any warranty.
 
 <img src="adapter/board.png" width="800" alt="Both sides of the board">
 

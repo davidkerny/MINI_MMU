@@ -257,3 +257,4 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   The via next to R20 had its hole in the pad and would drink the solder, it moved 0.3 mm to the right.
 - **SH: letters keep their proportions, Arial never, big titles in Helvetica.** -> `make_fab.py` puts the true shapes of the letters into the order files, on a computer without the font too.
 - **SH: the documents have to say that the wire colours at J3 are only for turning the plug the right way**, white and blue differ between the MMU2S and the MMU3. -> A warning in [docs/WIRING.md](docs/WIRING.md#2-mmu3).
+- **SH: everybody tries this at their own risk, nobody here is liable for anything.** -> On top of the [README](README.md), a line in the wiring guide and at the board.

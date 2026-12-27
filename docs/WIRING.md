@@ -8,6 +8,8 @@
 4. J23 **pins 5 and 6 stay empty**. They belong to the memory with the printer's settings. Touch them and you are v prdeli.
 5. Plug and unplug only with **both** supplies off.
 
+> **At your own risk only**, without any warranty, nobody here is liable for any damage. [The whole of it](../README.md#mini_mmu).
+
 > What breaks when: [FAILURE_MODES.md](FAILURE_MODES.md). Not tested on real hardware yet. The pinouts come from the published files of the Buddy board rev 1.0.0, the behaviour from a simulator. Newer Buddy board:
 > [measure J23 first](BUDDY_IO_BIBLE.md#11-open-points).
 
