@@ -20,7 +20,7 @@ Pepa Cajzl from Prague claims a MINI can do five colours already: five spools, f
 | Piece | State |
 |---|---|
 | [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1`, in development `MMU3.2`, 13 KB of flash to spare |
-| [Převaděč spojitosti](hardware/), the adapter board | revision G13, files for JLCPCB ready, switches the MMU on together with the printer. Nobody has built it yet |
+| [Převaděč spojitosti](hardware/), the adapter board | revision G14, files for JLCPCB ready, switches the MMU on together with the printer. Nobody has built it yet |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
 | [Wiring guide](docs/WIRING.md) and [what can go wrong](docs/FAILURE_MODES.md) | done, from the schematic and a simulator |
 | [Filament sensor at the extruder gears](docs/FILAMENT_SENSOR.md) | firmware ready, one printed part drawn, set by a screw. Nobody has printed it yet |

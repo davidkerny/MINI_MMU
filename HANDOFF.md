@@ -1,6 +1,6 @@
 # HANDOFF
 
-_Rewritten at every stop. Last: 2026-12-26, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
+_Rewritten at every stop. Last: 2026-12-28, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
 
 ## State
 
@@ -11,7 +11,7 @@ _Rewritten at every stop. Last: 2026-12-26, `MMU3.2` in development, `MMU3.1` (a
 | Firmware port | works in the simulator, `firmware/patches/` = clean commits on top of `v9.2.0` |
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
-| Převaděč spojitosti, the adapter board | revision G13, **drawn and tidied up by SH in KiCad 10: take the newest file from SH before touching it**. Checked, the signals simulated with an MMU3 and with an MMU2S on our 5.6 V, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. The MMU goes on with the printer, set by solder pads ([README](hardware/README.md#who-switches-the-mmu-on)), [what can go wrong](docs/FAILURE_MODES.md). J23 is the only cable to the printer. **Ordering is up to SH.** Nobody has built or measured it |
+| Převaděč spojitosti, the adapter board | revision G14, **drawn and tidied up by SH in KiCad 10: take the newest file from SH before touching it**. Checked, the signals simulated with an MMU3 and with an MMU2S on our 5.6 V, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. The MMU goes on with the printer, set by solder pads ([README](hardware/README.md#who-switches-the-mmu-on)), [what can go wrong](docs/FAILURE_MODES.md). J23 is the only cable to the printer. **Ordering is up to SH.** Nobody has built or measured it |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -21,7 +21,7 @@ _Rewritten at every stop. Last: 2026-12-26, `MMU3.2` in development, `MMU3.1` (a
 ## Next steps, in this order
 
 1. Print the sensor and try it on the extruder, it needs no MMU for that. Watch: whether the fixing screw really wedges the part, whether the finger follows the tension screw all the way, whether one and a half turns back is the middle.
-2. The board G13 is ready to order, SH decides when. Compare the drawing of [the cable to J23](docs/WIRING.md#the-cable-to-j23-without-crimping) with [ours](hardware/cable-j23-one-plug.pdf) (pins, colours, 5 and 6 empty), measure the board the way [docs/WIRING.md](docs/WIRING.md#3-step-by-step) says.
+2. The board G14 is ready to order, SH decides when. Compare the drawing of [the cable to J23](docs/WIRING.md#the-cable-to-j23-without-crimping) with [ours](hardware/cable-j23-one-plug.pdf) (pins, colours, 5 and 6 empty), measure the board the way [docs/WIRING.md](docs/WIRING.md#3-step-by-step) says.
 3. Real hardware. First thing to watch: the MMU and the extruder pulling against each other (test report).
 4. Only then more tuning items for the menu, 11 KB of flash wait for them (13 KB are free, 2 have to stay).
 
@@ -38,6 +38,8 @@ _Rewritten at every stop. Last: 2026-12-26, `MMU3.2` in development, `MMU3.1` (a
 - Q1 to Q3 all point the same way and have to: source to the lower voltage, whichever way the data go. After a change of the signal part run `hardware/simulate_link.py`.
 - `gerber_check.py` of `pcb-layout-design` calls the pads `WITH MINI` a short circuit. They are joined on purpose.
 - The track `MMU_ON` runs through the middle of the back, from R9 to the pads `MMU POWER`. Without it the MMU has no 24 V.
+- On the front +24 V gets to U1 only through a strip 0.7 mm wide between R9 and the area `24V_MID`. Make that area bigger and the converter is dead. DRC says `unconnected_items`.
+- G14 has corrections the files at SH do not have. The next change has to start from the file in the repository.
 - The ground vias around RX, TX and the lines to Q1 to Q3 are a shield, SH wants them there.
 - JLCPCB has parts turned differently than KiCad and KiCad does not show it. The placement file is computed from the table `JLC_PADS` in `make_fab.py`, a new part needs its line there.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.

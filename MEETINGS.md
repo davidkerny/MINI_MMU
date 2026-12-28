@@ -258,3 +258,7 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
 - **SH: letters keep their proportions, Arial never, big titles in Helvetica.** -> `make_fab.py` puts the true shapes of the letters into the order files, on a computer without the font too.
 - **SH: the documents have to say that the wire colours at J3 are only for turning the plug the right way**, white and blue differ between the MMU2S and the MMU3. -> A warning in [docs/WIRING.md](docs/WIRING.md#2-mmu3).
 - **SH: everybody tries this at their own risk, nobody here is liable for anything.** -> On top of the [README](README.md), a line in the wiring guide and at the board.
+- **SH (2026-12-28): the power part has to be tougher against noise.** -> Revision G14. All four 24 V areas on both sides of the board, joined by vias, instead of tracks on the back. More ground vias, also around the signals.
+  `MMU_ON` and the reset run a shorter way. Parts and connections as in G13. What it does to the noise nobody has simulated or measured.
+- **CEO: what got corrected in it**: the bigger area `24V_MID` cut U1 off from +24 V, there would have been no 5.6 V and no talking to the MMU. Its left edge is back where G13 had it, 0.45 mm.
+  The file started from the one before G13, so the corrections of G13 went in again. One 5.6 V via leading nowhere is gone.
