@@ -1,7 +1,7 @@
 # HANDOFF
 
 _Rewritten at every stop. Last: 2027-01-02. `main`: `MMU3.2` in development, `MMU3.1` (alpha) released, no new `.bbf` until the list below is done.
-`gui`: `MMU3.2g1` (alpha) released on GitHub, `MMU3.2g2` in development._
+`gui`: `MMU3.2g1` (alpha) released in the repository, its GitHub release page waits for SH. Right after it `firmware/VERSION` goes to `2g2`._
 
 ## State
 
@@ -13,7 +13,7 @@ _Rewritten at every stop. Last: 2027-01-02. `main`: `MMU3.2` in development, `MM
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
 | Převaděč spojitosti, the adapter board | revision G14, **drawn and tidied up by SH in KiCad 10: take the newest file from SH before touching it**. Checked, the signals simulated with an MMU3 and with an MMU2S on our 5.6 V, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. The MMU goes on with the printer, set by solder pads ([README](hardware/README.md#who-switches-the-mmu-on)), [what can go wrong](docs/FAILURE_MODES.md). J23 is the only cable to the printer. **Ordering is up to SH.** Nobody has built or measured it |
-| **GUI version** (branch `gui` only) | `MMU3.2g1` **alpha released** 2027-01-02: [GitHub release](https://github.com/davidkerny/MINI_MMU/releases/tag/fw-9.2.0-MMU3.2g1-alpha) with the `.bbf` and the slicer profile. Patches 0034 to 0047 on top of these, [docs/GUI_VERSION.md](docs/GUI_VERSION.md): visual check of every menu and the speed against MINI_MMU 3.2 are there, [every screen](docs/SCREENS.md). Built from the same scripts, simulator only |
+| **GUI version** (branch `gui` only) | `MMU3.2g1` **alpha** 2027-01-02: the `.bbf` in `firmware/release/`, release commit `e47a6ea`. The [GitHub release](https://github.com/davidkerny/MINI_MMU/releases/tag/fw-9.2.0-MMU3.2g1-alpha) (tag `fw-9.2.0-MMU3.2g1-alpha`, target `gui`, the `.bbf`, the slicer profile, SHA256SUMS) is published by SH. Once it is out: `firmware/VERSION` = `2g2` and its CHANGELOG section, before any other change of the firmware. Patches 0034 to 0047 on top of these, [docs/GUI_VERSION.md](docs/GUI_VERSION.md): visual check of every menu and the speed against MINI_MMU 3.2 are there, [every screen](docs/SCREENS.md). Built from the same scripts, simulator only |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -47,8 +47,8 @@ _Rewritten at every stop. Last: 2027-01-02. `main`: `MMU3.2` in development, `MM
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
 - Branch `gui`: the font comes from the Bůža MK2.7 repository, read-only for us. Never write there, never call the GUI version MK27.
   Before a release compare the letters with its newest release, they change now and then ([how](docs/GUI_VERSION.md#traps)).
-- GitHub from a container: `gh release ...` and everything else on GraphQL fails, `gh api repos/davidkerny/MINI_MMU/releases` (REST) works,
-  files of a release go up to uploads.github.com.
+- GitHub from a cloud session: branches push, tags and releases do not (HTTP 403, the session type may not; do not retry). GraphQL fails too,
+  so `gh release ...` never works, reading with `gh api` (REST) does. Releases are published by SH: prepare the file, the notes and SHA256SUMS.
 - The memories of the simulated printer depend on the firmware: after a change of the settings run `scenarios.sh memories` again.
 - The simulator cannot hold the knob: pushes sent fast are several clicks. Menus on a long press get no picture there.
 - Simulator: always with `EXACT=1`, then several can run at once. Without it one at a time: on a busy computer it loses the USB stick
