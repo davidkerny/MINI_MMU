@@ -11,7 +11,7 @@ MINI_MMU 3.2 with the looks of the Bůža MK2.7, [what and why](docs/GUI_VERSION
 - **Font Bůža Sans**, proportional: more text on a line, 18 KB of flash back.
 - Faster start and faster opening of a file, nothing painted twice.
 - **16x16 pictures of the G-codes in the file list**, read in the background.
-- Home tiles with the glyphs of the Bůža MK2.7, dialogs with an orange title and a line.
+- Home tiles with the glyphs of the Bůža MK2.7, dialogs with an orange title and a line. `Tune` on the printing screen keeps the big tile of MINI_MMU.
 - Message history no longer writes behind its buffer, a bug of the original firmware too.
 - Texts of the MMU errors in the normal letters where they fit, the longest ones in the small letters.
 - Found by the visual check and fixed: letters left on the scale of Live Adjust Z, the second text of the firmware help under its QR code.

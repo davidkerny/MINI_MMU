@@ -7,9 +7,15 @@ The seven home tiles carry the 48x48 glyphs of the home screen style
 "Icons" of the Buza MK2.7 R5, pixel for pixel, on one rounded tile
 with the radius of the Buza tiles.
 
+The Settings tile of the home screen has its own picture: Tune on the
+printing screen keeps the tile of MINI_MMU, the glyph is too small there.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- src/gui/res/png_tiles/README.md               |   3 +++
+ src/gui/res/MINI_used_imgs.txt                |   2 ++
+ src/gui/res/png/settings_home_64x64.png       | Bin 0 -> 554 bytes
+ .../res/png/settings_home_64x64_focused.png   | Bin 0 -> 516 bytes
+ src/gui/res/png_tiles/README.md               |   5 +++++
  src/gui/res/png_tiles/calibrate_64x64.png     | Bin 3229 -> 2192 bytes
  .../res/png_tiles/calibrate_64x64_focused.png | Bin 2242 -> 1903 bytes
  src/gui/res/png_tiles/info_64x64.png          | Bin 1849 -> 2085 bytes
@@ -18,25 +24,85 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  .../res/png_tiles/preheat_64x64_focused.png   | Bin 2193 -> 1833 bytes
  src/gui/res/png_tiles/print_64x64.png         | Bin 1761 -> 2208 bytes
  src/gui/res/png_tiles/print_64x64_focused.png | Bin 1583 -> 1911 bytes
- src/gui/res/png_tiles/settings_64x64.png      | Bin 1708 -> 2160 bytes
- .../res/png_tiles/settings_64x64_focused.png  | Bin 1518 -> 1873 bytes
+ src/gui/res/png_tiles/settings_home_64x64.png | Bin 0 -> 2160 bytes
+ .../png_tiles/settings_home_64x64_focused.png | Bin 0 -> 1873 bytes
  src/gui/res/png_tiles/spool_64x64.png         | Bin 2664 -> 2096 bytes
  src/gui/res/png_tiles/spool_64x64_focused.png | Bin 2279 -> 1892 bytes
  src/gui/res/png_tiles/spools_64x64.png        | Bin 2011 -> 3686 bytes
  .../res/png_tiles/spools_64x64_focused.png    | Bin 1764 -> 2866 bytes
- 15 files changed, 3 insertions(+)
+ src/gui/screen_home.cpp                       |   5 +++++
+ 19 files changed, 12 insertions(+)
+ create mode 100644 src/gui/res/png/settings_home_64x64.png
+ create mode 100644 src/gui/res/png/settings_home_64x64_focused.png
+ create mode 100644 src/gui/res/png_tiles/settings_home_64x64.png
+ create mode 100644 src/gui/res/png_tiles/settings_home_64x64_focused.png
+
+diff --git a/src/gui/res/MINI_used_imgs.txt b/src/gui/res/MINI_used_imgs.txt
+index b7c18e0a..e840929c 100644
+--- a/src/gui/res/MINI_used_imgs.txt
++++ b/src/gui/res/MINI_used_imgs.txt
+@@ -95,6 +95,8 @@ settings_16x16.png
+ settings_64x64_disabled.png
+ settings_64x64_focused.png
+ settings_64x64.png
++settings_home_64x64.png
++settings_home_64x64_focused.png
+ sheets_profile_16x14.png
+ space_44x33.png
+ speed_16x16.png
+diff --git a/src/gui/res/png/settings_home_64x64.png b/src/gui/res/png/settings_home_64x64.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8c045c67d31a1cd1a3372a6fbbf7974a11ce41a
+GIT binary patch
+literal 554
+zcmV+_0@eMAP)<h;3K|Lk000e1NJLTq002M$002M)0{{R3SVwH_00009a7bBm000id
+z000id0mpBsWB>pFFi=cXMMrQ<TU%RMSy@_IT3cIN|NsB`XfcV2iLtS<`T6<f<>k`S
+z(u`kDZ*OnGV?gs~GM~WhX#fBK1awkPQvmTLtw#ZH&j0`ckV!;AR7l6&mc35HKn#E*
+z9szg&cmyO~0AWa>K`dA_iP+FhC@kqvy0%MEH=;_F*oc6gsC|HnsS-<(K<rsr5EDY2
+zFOcR(J=3)wdUw@#zO#L{V=QfeMpo90b<oPPv8e~Pja5CcWdI`!2?U6?4lq%QuK}tA
+zJj?)0x$_l=9lTEFC7|K@&_>_H8kkY94445rm*@b5I1JJDOF)B;$76uHn)Hf*R1nJl
+zTL2X~^rtF}RDpZY>33=Rc7HdCQWbwd9dEM6?bBg7pi0(F<vI06dIxD;M%q}s1B9*`
+z#^Yq=l+0|aAiWFmt%6o70TJza5>mbhaErhT-N6z{MiR$v9%v$-02~T$WX0lxtiVAQ
+z*h`!k(`HL}i94?{zz*WA96mi-#OLzo0`VvZkU~qG(c+QxNFook6mUw5T?JI;1=u5)
+zOG-0st(njaDBM{`*@O99%?FDQH}_!JC&xZo_Sv(Elcb(KJN4M)<<p-nAbbh>En>mU
+sBKEH`$QIJYZ76JGWm_}b+_}$#AGMBg-!nkP0{{R307*qoM6N<$f_sYa1poj5
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/gui/res/png/settings_home_64x64_focused.png b/src/gui/res/png/settings_home_64x64_focused.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b8d2404879688ed1ac9a15c1e40ad1797eb9ce2
+GIT binary patch
+literal 516
+zcmV+f0{i`mP)<h;3K|Lk000e1NJLTq002M$002M)0{{R3SVwH_00009a7bBm000id
+z000id0mpBsWB>pFFi=cXMMrQ<$H&M1{{H#-`2qq0|NsB{X)?LFxhg6uMMXva)57cK
+z<ZEkdh=_>&r-%HScC@kSO8@`>1awkPQvlnoC1T>Lr~m)~YDq*vR7l6|mc35HFc5$(
+z@hsh0cmty*qAZ1LXhPZW08+a&5=b3`nAn0?U<^a&hKVr?>RhQWKp&wqcMeLNy7<Zr
+zH^jE|-T8j(bHrW?9Matv2jG+w(Q*S_0gU`jK%%&SfPmNm^a*(U0SHiYCSR8FsGM8C
+z*pH!*aUeSoq-`6(?Y$4_0VMJ{F&wFYF>No~#-s_L0o0QVfB_C(Z9-HA{AlUTX*x+B
+z^0YEh19xU{XBN<>=xUi&*{FRuHi5$O0TN#i(`mW#tS}2IQnXTPm{ZX@7Lbz8t3tUV
+zz~2PkNhefVGO{;s0MV_aDBjd43)kver}N1KPRk^&NI6u)GM$G_;2sAxqQzR_=VlWi
+zgQ4~hJ<T-H1Qr^&q(x5y0}eR<?G~()-(h|NTx<&yxJ0q3-l150xw!+w9y#{Vvd5mi
+zIPBG9FE4-n*#^S5AhwC^)CMC0^8W{A8^Auz?BmY;9()1bb;gAIhpf>60000<MNUMn
+GLSTa4BI9rX
+
+literal 0
+HcmV?d00001
 
 diff --git a/src/gui/res/png_tiles/README.md b/src/gui/res/png_tiles/README.md
-index c8d84862..95ac348e 100644
+index c8d84862..8e0219ae 100644
 --- a/src/gui/res/png_tiles/README.md
 +++ b/src/gui/res/png_tiles/README.md
-@@ -4,3 +4,6 @@ Drop-in replacements for the 64x64 home and printing icons: same file names, sam
+@@ -4,3 +4,8 @@ Drop-in replacements for the 64x64 home and printing icons: same file names, sam
  Normal = dark grey tile `#3A3A3A`, focused = Prusa orange `#F8651B` with a white glyph, disabled = the standard one.
  Made from the standard set by keeping its anti-aliasing (coverage of every pixel recovered, then re-blended on the
  new tile colour), so no jagged edges. Built only with `-DTILE_ICONS=ON`; without it nothing changes.
 +
-+GUI version: the seven home tiles (`print`, `preheat`, `spool`, `spools`, `calibrate` = Control, `settings`, `info`) carry the
++GUI version: the seven home tiles (`print`, `preheat`, `spool`, `spools`, `calibrate` = Control, `settings_home`, `info`) carry the
 +48x48 glyphs of the home screen style "Icons" of the Bůža MK2.7 R5, pixel for pixel, on one rounded tile: radius 5 px like the tiles of the Bůža MK2.7, smooth edges.
++`settings` stays the tile of MINI_MMU: the printing screen uses it for Tune, the glyph of the home screen is too small there.
++`png/settings_home_*` are copies of the standard icon for builds without the tiles.
 diff --git a/src/gui/res/png_tiles/calibrate_64x64.png b/src/gui/res/png_tiles/calibrate_64x64.png
 index 10c5f308d1617dda20ca4745721e798eaeb208ad..3a2c91734a66900ef0e018c07f9d604480094a3c 100644
 GIT binary patch
@@ -744,160 +810,102 @@ z;E+_lC&f07$!#2zT#ZL%J&Z9Mhox7=ad{7dX)Y8@0K-FsA4~uiWw&hZZq58)Vzpp(
 zRfY<H4FUWn;5R6MA-_rZh#?B9xvM~|1yHSpLT3x0S|!$(Ck%mVl^D?3!oR6j_^6#U
 R4zd6M002ovPDHLkV1gn`@kIat
 
-diff --git a/src/gui/res/png_tiles/settings_64x64.png b/src/gui/res/png_tiles/settings_64x64.png
-index e8d6fa59f5bbe130da869eaaa9e14688ba4e2ce8..bbc79be226028d8c2de714fde4d444083b67bd74 100644
+diff --git a/src/gui/res/png_tiles/settings_home_64x64.png b/src/gui/res/png_tiles/settings_home_64x64.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..bbc79be226028d8c2de714fde4d444083b67bd74
 GIT binary patch
-delta 2148
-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
-a0P#PClSk-ve<=3=0000<MNUMnLSTYIOC*W_
+literal 2160
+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
 
-delta 1693
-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
+literal 0
+HcmV?d00001
 
-diff --git a/src/gui/res/png_tiles/settings_64x64_focused.png b/src/gui/res/png_tiles/settings_64x64_focused.png
-index a2b496922c9c70f9a09f5314871745a5f59595e8..7c9e95252cc5370cad7213d929b29aa5f0354e17 100644
+diff --git a/src/gui/res/png_tiles/settings_home_64x64_focused.png b/src/gui/res/png_tiles/settings_home_64x64_focused.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c9e95252cc5370cad7213d929b29aa5f0354e17
 GIT binary patch
-delta 1859
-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
+literal 1873
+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
+LNkvXXu0mjfx~`p`
 
-delta 1501
-zcmV<31tR*<4(<z(BYy?8Nkl<Zc%1E9Pe>eB82`ODGe*+Wf)re9NugWPJ;Zv6G!zFf
-zVsr9RLNStqH3`^&p@qE&S_q|*f);C`7NHQNv?mX#h&{+OC5@#Zrm&&iLIZ*eMI!Vd
-z<Ic{!9@bs=&AeG>=52N)>+dxC=KcA;?|tw4zW05z#2oDafPXFkGf>nX*u}GWk)f#j
-zu!|c2ZUfjN=4eM36!qZ?&$t^UL0qB$W}1$90Eax!P$+6o+_c07MeU(Yx%*|<#j`YS
-z8sf&O0OBSfZk!4rZUW*)(+fat^nz#R{|2;H@k`6Z!Px5!rKh19K-0QE^8lc=mijah
-z4HbaWf4we!>VJv49)a@iIa$N=jwF(xsiUad$r@l!AD6~;4}i3%O3$etkVFz}Zzt6J
-zQBgMm(6kP1Y!T2};baZiYYQBqiayM#fAxF%*CS}-OQjcDD-?Yg#pP*kZl(WvNdT4!
-zYks6|LLla72a}zon)zz5d=Ad$D#*DD+}URN914?tTz}t|Pu441032yZwRTicM<GZH
-zz>oP_ux5um#M88Xqy>Q{sgDq(jG%~lme183W3S8!iFUFE?3FqHftJb7t+hfMTa@-1
-zku^ZXypuIx%?^Pil2G*FlKQrFg6(d@*<6Kf+!Go%j-W&m>b1KdiKK9>Hon9&EvX4|
-z0;p11(SNyqUU1tB(UA&@$Vb4*8r-6!trH}Xj5=LlkVMjBEM@F~lnt=g7LI-#y07OA
-z_Zl1x5g-)@I9UTMpR4Q$Id>uOSlZRk&$YD{Y+Uz1<(cJk(q2G15OOwGp;Se2wLo4<
-zK>O$ikdE^JA^c0m;N%{``ux4xbF_7GYs*6VE`LzH>uh)1rxStFdlfA+e}KI5rkDA{
-zKJ<;Zapvo7(2Iki*N%$F0w9Sb)WHnrlKgf=dG|x8S3e6lF@g5Mm!2b1StGYmd8TO{
-z>R?97_=a|aTwLx#A#>5==gG^jq2<nl@RTuzgPX4cj3<vIl4zO!&C^|U{|JIm0;rYD
-zuzy$PxC=}fEua3%o!c;Qo;-jx^S-BD9n3(vd`mniWKt#E5fCuX@;O+uLqg^OL}nfU
-z==pbq?ZxG3ShGXousg(^1dt4btl1$HCi{HV&hH!t1|j~oAZws7+2=2afQT#r_VjUG
-z6BAM4WDO~I*z{T9=x)%J<cJG2t#i>~Sbs#01Zi3aP3vI!9E#shiSPIU!&_fCw(lG?
-ztwX&s<;@m_L^utwOivSOPeB`7ggTfJ4q?w~-~VgDdGd>}T^-Co8($JLFQBm&q6b2$
-z9^U0xCJGb1^$mn>cwMM45VA}-xs6DHP-q)aaeouNd<x6wI?Vq42loBhu*<;uYJWu7
-zu3o##{kB);P?+eAoD_-f2KRPQT%P6@^)p7rAHP8HyNQ4kGgu2Z{m;IuwoqK2J~qu(
-z3({_|T-*R^M18ged;MD!K7Okdv@pS`V+_up4{>m#6VC7VL$4hb()obuU9Y~WiNOBb
-zt>g`(CPdio_E8n7djRkW!Gl6d0Dm;CbCx*Fjzo2l)d?8Vo&rtl@#O@$LZ)THHtxwx
-z7YOb(WQ(bh1yBxz%3!<OQpPAK*xn9z`Ek<`7IHSgGApqFX-`2LUusBUgbRQ|20otk
-zWNL$cr7_>|)G}fJ^o?)s;J8FbwE--*$<_y@Y=DzBV9k$kyHGPW*IJ=mzJDcDS(?`U
-znLiv`Z{~qI!~r59l)>^jVKG#_GUe&(ZYvi{g~^VSR30zmxDO=U>RlbWy6cSY{NjoK
-zK%$J}K9Om;^K->s_<bVdcd0sV{-~&{0FHyFv<+~c1UR~EH3|()i3tmtt}L!>u`?_h
-zDgY;I)b`t!+3-YbLyy2o#8zomIBo*s#;E|}CLnH{3LtI*;s%AH?#E3;Y*5sFdiY1;
-z=7e3`pa5<+r52QUzD)sa!7g3`u-+7cDDk*{$n)0!RAJ<BFMI7-00000NkvXXu0mjf
-Du>ano
+literal 0
+HcmV?d00001
 
 diff --git a/src/gui/res/png_tiles/spool_64x64.png b/src/gui/res/png_tiles/spool_64x64.png
 index 0537b7e5ba6d4e61e5285d4c1d32039864c47629..698b0c4496b906881fde219db8f2be6071e73c45 100644
@@ -1302,6 +1310,23 @@ z&{r*!@3`>`ltdTdlp{$dXQQ#6mYHN9mn&uHtMk^&k~VLR`ufF)eYKUo&g#V}@uQAt
 zjn$Th-&bV=|71pqCr(;&UVb6)w0Mw{2mS*J2pWe92wH%kaj1Zx1qd1{tPhC~Djun@
 rzM?*;xS|5s1<-?oWeJa9&3X49MxuGeL^HF-00000NkvXXu0mjf2*pFX
 
+diff --git a/src/gui/screen_home.cpp b/src/gui/screen_home.cpp
+index 534c3392..b0584524 100644
+--- a/src/gui/screen_home.cpp
++++ b/src/gui/screen_home.cpp
+@@ -82,7 +82,12 @@ static constexpr const WindowMultiIconButton::Pngs icons[] = {
+     GEN_ICON_NAMES(preheat),
+     GEN_ICON_NAMES(spool),
+     GEN_ICON_NAMES(calibrate),
++#if HAS_MINI_DISPLAY()
++    // The tile of its own: the printing screen keeps settings_64x64 for Tune
++    { img::settings_home_64x64, img::settings_home_64x64_focused, img::settings_64x64_disabled },
++#else
+     GEN_ICON_NAMES(settings),
++#endif
+     GEN_ICON_NAMES(info),
+     GEN_ICON_NAMES(spools)
+ };
 -- 
 2.43.0
 
