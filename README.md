@@ -12,16 +12,17 @@ Pepa Cajzl from Prague claims a MINI can do five colours already: five spools, f
 
 <img src="docs/img/screens.png" width="492" alt="Home screen and Filament MMU menu on the Prusa MINI">
 
-> **Branch `gui`: the [GUI version](docs/GUI_VERSION.md)**, MINI_MMU with the font, speed and file pictures of the Bůža MK2.7. The plain one is on `main`.
+> **Branch `gui`: the [GUI version](docs/GUI_VERSION.md)**, MINI_MMU with the font, speed and file pictures of the Bůža MK2.7,
+> [alpha `MMU3.2g1` released](https://github.com/davidkerny/MINI_MMU/releases/tag/fw-9.2.0-MMU3.2g1-alpha). The plain one is on `main`.
 
-> **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), `MMU3.2` with the fixes is in the works.
+> **Alpha, for testers only.** Works in a [simulator](firmware/test/), never been on a real printer. `MMU3.2g1` has the fixes of `MMU3.2`, the published `MMU3.1` has [known bugs](CHANGELOG.md).
 
 > **At your own risk only.** Firmware, board, wiring, printed part, slicer profile: everything here comes as it is, without any warranty. The authors are not liable for any damage to the printer, the MMU,
 > your home or yourself. There is 24 V and a heater in it. Not sure what you are doing? Do not do it.
 
 | Piece | State |
 |---|---|
-| [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1`, in development `MMU3.2`, 13 KB of flash to spare |
+| [Firmware 9.2.0 + MMU3](firmware/release/) | released `MMU3.1` and the GUI version `MMU3.2g1` (alpha, 29 KB of flash to spare), in development `MMU3.2` |
 | [Převaděč spojitosti](hardware/), the adapter board | revision G14, files for JLCPCB ready, switches the MMU on together with the printer. Nobody has built it yet |
 | [PrusaSlicer profile](slicer/) | done, 5 print profiles, PLA and PETG |
 | [Wiring guide](docs/WIRING.md) and [what can go wrong](docs/FAILURE_MODES.md) | done, from the schematic and a simulator |

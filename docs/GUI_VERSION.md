@@ -2,7 +2,8 @@
 
 **TL;DR:** the same MINI_MMU 3.2, the same MMU code, plus the font, the speed-ups and the file pictures of the
 [Bůža MK2.7](https://github.com/davidkerny/Buza_MK2.7) firmware, redrawn for the MINI display standing upright.
-Branch `gui`, version `9.2.0+17496.MMU3.2g1`. `main` stays as it is, so the MMU can be tried without any of this.
+Branch `gui`, version `9.2.0+17496.MMU3.2g1`, released as an **alpha**: [the release](https://github.com/davidkerny/MINI_MMU/releases/tag/fw-9.2.0-MMU3.2g1-alpha),
+[the file](../firmware/release/), [the slicer profile](../slicer/). `main` stays as it is, so the MMU can be tried without any of this.
 **Simulator only, never on a real printer.** Every screen it can show, menu by menu, with the hidden ones and
 every error: [SCREENS.md](SCREENS.md).
 
@@ -19,12 +20,12 @@ every error: [SCREENS.md](SCREENS.md).
 | 5 | Message history fixed | Prusa's bug: clearing it wrote 7 bytes behind its buffer | 0 |
 | 6 | `new (nothrow)` returns null | a failed allocation ends with null, not with the red screen | ~0 |
 | 7 | 16x16 pictures in the file list | the picture the slicer saves in the G-code, a placeholder while it is read or when there is none. Read in the background only while the list is open, never during a print | +2.1 KB |
-| 8 | Home tiles | the 48x48 glyphs of the home screen style "Icons" of the Bůža MK2.7 R5, on one rounded tile | 0, the pictures are in the other chip |
+| 8 | Home tiles | the 48x48 glyphs of the home screen style "Icons" of the Bůža MK2.7 R5, on one rounded tile. The printing screen keeps the big tiles of MINI_MMU, `Tune` included | 0, the pictures are in the other chip |
 | 9 | Footer | the same items in the same places as on MINI_MMU, only the letters are Bůža Sans | ~0 |
 | 10 | Dialogs with a title | orange title and a grey line under it, as on the Bůža MK2.7. The icon went, it stuck to the letters | ~0 |
 | 11 | Texts of the MMU errors | the normal 18 px letters where the whole text fits, 85 of the 90 in English and Czech; the longest keep the 13 px ones | ~0 |
 
-All together **886 992 B of 916 480**, 28.8 KiB free. MINI_MMU 3.2 has 903 136 B.
+All together **887 008 B of 916 480**, 28.8 KiB free. MINI_MMU 3.2 has 903 136 B.
 
 The pictures in the list need a `16x16/QOI` thumbnail in the G-code, [our slicer profile](../slicer/) saves one.
 
@@ -43,8 +44,8 @@ delete; filament: move, hide) may come later, if the flash and the tests allow.
 
 ## Tested
 
-All in the simulator (MINI404 + the real MMU firmware 3.0.4), side by side with MINI_MMU 3.2, the last round on 2027-01-02
-with patches 0034 to 0047.
+All in the simulator (MINI404 + the real MMU firmware 3.0.4), side by side with MINI_MMU 3.2. The last round on 2027-01-02
+ran on the released file `MINI_MMU3_9.2.0+17496.MMU3.2g1.bbf` itself, patches 0034 to 0047.
 
 | Test | GUI version | MINI_MMU 3.2 |
 |---|---|---|
@@ -53,7 +54,9 @@ with patches 0034 to 0047.
 | `load` in the full run | failed once: the test looked a minute late, the menu closes itself after 30 s of the simulated time. Fixed in the test, passed since | passed |
 | Texts of the MMU errors, en + cs, measured in pixels of Bůža Sans (`check_texts.py`) | 536, all fit, 85 of the 90 MMU texts in the normal letters | 536, all fit |
 | Error texts in 9 languages overflowing their box (Prusa's unit test, fails on purpose) | 56 | 99 |
-| All unit tests, Prusa's and ours | 1211 of 1214 passed. 3 programs do not build (web server, MMU over Modbus, OpenPrintTag): the GUI patches do not touch them | not run this time |
+| All unit tests, Prusa's and ours | 1211 of 1214 passed. 3 programs do not build (web server, MMU over Modbus, OpenPrintTag): the GUI patches do not touch them. Those with the letters again after the letters of R7: all passed | not run this time |
+| The released file, `bbf_tool.py info` | real Wi-Fi images, bootloader and its digest, printer MINI. The program is the tested build byte for byte, apart from the build id and the date | |
+| The letters against the released `.bbf` of the Bůža MK2.7 R7 | both sizes, the pictures and the tables, byte for byte | |
 
 A second agent reviewed all patches. Nothing critical in the MMU code or in printing, its important findings are fixed.
 Real printer: **zero hours**.
@@ -104,7 +107,10 @@ Measured in the simulator only: a real MINI will have other numbers.
 
 - The stock MINI build is **not** the same as Prusa's any more: the font changes for everybody. `check_stock_identical.sh`
   holds only on `main`.
-- The letters are those of the Bůža MK2.7 R5 BETA 1, byte for byte the same as in its released `.bbf`. Their generator lives in that repository, the build does not run it.
+- The letters are those of the Bůža MK2.7 R7: both sizes, the pictures of the letters and their table, byte for byte the same as in its released `.bbf`
+  (checked 2027-01-02). Their generator lives in that repository, the build does not run it. A new Bůža release can change them: before our release
+  dump `font_data::buza_sans_{small,normal}_{bitmap,glyphs}` from our `firmware` with gdb and look for each of the four in its newest `.bbf`.
+  A patch of theirs that touches `buza_sans/letters.gen` applies to ours as it is.
 - The 16x16 pictures take 6.4 KB of the CCM RAM, 1.3 KB of it are left.
 - The simulator cannot hold the knob: a push repeated fast is several clicks, not one long press.
 - The simulator reads the display with OCR. It splits words of a proportional font now and then (`success ful`), so its `expect` ignores spaces on this branch.

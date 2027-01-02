@@ -1,6 +1,7 @@
 # Test report: 9.2.0+17496.MMU3.2, in development
 
 **TL;DR:** toolchanges, unloading, error screens, tuning menu and plain single-material printing work in the simulator. Real hardware: **zero hours**.
+The GUI version `MMU3.2g1` (alpha, branch `gui`) has its own table: [GUI_VERSION.md](GUI_VERSION.md#tested), the whole suite ran on its released file.
 
 ## How
 

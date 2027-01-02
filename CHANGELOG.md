@@ -4,9 +4,11 @@ Version = Prusa version + build number + our number: `9.2.0+17496.MMU3.<n>`. The
 The number in work is in [`firmware/VERSION`](firmware/VERSION), it goes up right after a release.
 The file and its SHA-256 are in `firmware/release/`, the sources are the patches in `firmware/patches/` of the same commit.
 
-## 9.2.0+17496.MMU3.2g1, the GUI version, branch `gui`, no `.bbf` yet
+## 9.2.0+17496.MMU3.2g1 (alpha), the GUI version, branch `gui`, 2027-01-02
 
-MINI_MMU 3.2 with the looks of the Bůža MK2.7, [what and why](docs/GUI_VERSION.md). The MMU code is the same.
+MINI_MMU 3.2 with the looks of the Bůža MK2.7, [what and why](docs/GUI_VERSION.md). The MMU code is the same, everything of `MMU3.2` below is in it.
+**Runs in the simulator, nobody has seen it on a real printer yet.**
+[Release](https://github.com/davidkerny/MINI_MMU/releases/tag/fw-9.2.0-MMU3.2g1-alpha) · [file](firmware/release/) · [tests](docs/GUI_VERSION.md#tested)
 
 - **Font Bůža Sans**, proportional: more text on a line, 18 KB of flash back. The letters of the Bůža MK2.7 R7, the lighter small period and colon included.
 - Faster start and faster opening of a file, nothing painted twice.
