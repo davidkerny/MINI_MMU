@@ -3,7 +3,8 @@
 **TL;DR:** the same MINI_MMU 3.2, the same MMU code, plus the font, the speed-ups and the file pictures of the
 [Bůža MK2.7](https://github.com/davidkerny/Buza_MK2.7) firmware, redrawn for the MINI display standing upright.
 Branch `gui`, version `9.2.0+17496.MMU3.2g1`. `main` stays as it is, so the MMU can be tried without any of this.
-**Simulator only, never on a real printer.**
+**Simulator only, never on a real printer.** Every screen it can show, menu by menu, with the hidden ones and
+every error: [SCREENS.md](SCREENS.md).
 
 <img src="img/gui_version.png" width="720" alt="Home screen, file list, MMU menu and MMU error of the GUI version">
 
