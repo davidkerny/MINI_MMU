@@ -9,18 +9,23 @@ CCM RAM and stops inside a picture when the list moves or a file is
 picked. A file without a picture is read again only when it changes.
 Nothing is read while the list is closed, so never during a print.
 
+A file row fits its slot also on a 64-bit host, the test of the list
+stubs the pictures.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- src/gui/CMakeLists.txt                 |   1 +
- src/gui/file_thumbs.cpp                | 319 +++++++++++++++++++++++++
- src/gui/file_thumbs.hpp                |  42 ++++
- src/gui/lazyfilelist.hpp               |   4 +
- src/gui/res/MINI_MMU_used_imgs.txt     |   1 +
- src/gui/res/png/file_nothumb_16x16.png | Bin 0 -> 828 bytes
- src/gui/screen_filebrowser.cpp         |   3 +
- src/gui/window_file_list.cpp           |  51 +++-
- src/gui/window_file_list.hpp           |  10 +-
- 9 files changed, 428 insertions(+), 3 deletions(-)
+ src/gui/CMakeLists.txt                        |   1 +
+ src/gui/file_thumbs.cpp                       | 319 ++++++++++++++++++
+ src/gui/file_thumbs.hpp                       |  42 +++
+ src/gui/lazyfilelist.hpp                      |   4 +
+ src/gui/res/MINI_MMU_used_imgs.txt            |   1 +
+ src/gui/res/png/file_nothumb_16x16.png        | Bin 0 -> 828 bytes
+ src/gui/screen_filebrowser.cpp                |   3 +
+ src/gui/window_file_list.cpp                  |  51 ++-
+ src/gui/window_file_list.hpp                  |  10 +-
+ tests/unit/gui/window_file_list/mocks.cpp     |  11 +
+ .../gui/window_file_list/qoi_resources.gen    |   1 +
+ 11 files changed, 440 insertions(+), 3 deletions(-)
  create mode 100644 src/gui/file_thumbs.cpp
  create mode 100644 src/gui/file_thumbs.hpp
  create mode 100644 src/gui/res/png/file_nothumb_16x16.png
@@ -575,7 +580,7 @@ index 11cc1d09..68d7b492 100644
      }
  }
 diff --git a/src/gui/window_file_list.hpp b/src/gui/window_file_list.hpp
-index 44dd71ee..692dc43d 100644
+index 44dd71ee..78e475b2 100644
 --- a/src/gui/window_file_list.hpp
 +++ b/src/gui/window_file_list.hpp
 @@ -46,7 +46,9 @@ public:
@@ -584,7 +589,7 @@ index 44dd71ee..692dc43d 100644
  // which adds no members over IWindowMenuItem.
 -class window_file_list_t : public WindowMenuVirtualSized<WindowMenuVirtualBase::default_item_buffer_size, sizeof(WindowMenuItem)> {
 +// + the key of the 16x16 picture of a file row
-+constexpr size_t file_list_item_size = sizeof(WindowMenuItem) + sizeof(uint32_t);
++constexpr size_t file_list_item_size = (sizeof(WindowMenuItem) + sizeof(uint32_t) + alignof(WindowMenuItem) - 1) / alignof(WindowMenuItem) * alignof(WindowMenuItem);
 +class window_file_list_t : public WindowMenuVirtualSized<WindowMenuVirtualBase::default_item_buffer_size, file_list_item_size> {
  
  public:
@@ -602,6 +607,34 @@ index 44dd71ee..692dc43d 100644
  protected:
      void setup_item(ItemVariant &variant, int index) final;
  
+diff --git a/tests/unit/gui/window_file_list/mocks.cpp b/tests/unit/gui/window_file_list/mocks.cpp
+index 00a905e0..cb68856b 100644
+--- a/tests/unit/gui/window_file_list/mocks.cpp
++++ b/tests/unit/gui/window_file_list/mocks.cpp
+@@ -26,3 +26,14 @@ MI_RETURN::MI_RETURN()
+ }
+ 
+ void MI_RETURN::click(IWindowMenu &) {}
++
++// The pictures of the files are read in the background on the printer; the tests of the list have none
++#include <file_thumbs.hpp>
++namespace file_thumbs {
++uint32_t name_key(const char *) { return 0; }
++void set_dir(const char *) {}
++uint32_t update(const LazyDirViewBase &, const char *) { return 0; }
++void abort_batch() {}
++void pause() {}
++bool draw(uint32_t, Rect16, Color) { return false; }
++} // namespace file_thumbs
+diff --git a/tests/unit/gui/window_file_list/qoi_resources.gen b/tests/unit/gui/window_file_list/qoi_resources.gen
+index bf35d348..421ec04b 100644
+--- a/tests/unit/gui/window_file_list/qoi_resources.gen
++++ b/tests/unit/gui/window_file_list/qoi_resources.gen
+@@ -1,3 +1,4 @@
+ inline constexpr Resource arrow_right_10x16(0, 10, 16);
+ inline constexpr Resource folder_full_16x16(0, 16, 16);
+ inline constexpr Resource folder_up_16x16(0, 16, 16);
++inline constexpr Resource file_nothumb_16x16(0, 16, 16);
 -- 
 2.43.0
 

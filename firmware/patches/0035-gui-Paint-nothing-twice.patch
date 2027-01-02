@@ -7,15 +7,31 @@ A frame fills only what its children leave free, a menu paints its
 whole rect, empty slots included. A screen used to go over the SPI
 twice.
 
+A frame that draws only lines (the scale of Live Adjust Z) says so,
+the parent clears its rect.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
+ src/gui/dialogs/liveadjust_z.cpp    |  1 +
  src/guiapi/include/window.hpp       |  1 +
  src/guiapi/include/window_frame.hpp |  3 +++
  src/guiapi/include/window_types.hpp |  1 +
  src/guiapi/src/i_window_menu.cpp    |  4 ++++
  src/guiapi/src/window_frame.cpp     | 36 ++++++++++++++++++++++++++++-
- 5 files changed, 44 insertions(+), 1 deletion(-)
+ 6 files changed, 45 insertions(+), 1 deletion(-)
 
+diff --git a/src/gui/dialogs/liveadjust_z.cpp b/src/gui/dialogs/liveadjust_z.cpp
+index 0e7eb019..f0046e52 100644
+--- a/src/gui/dialogs/liveadjust_z.cpp
++++ b/src/gui/dialogs/liveadjust_z.cpp
+@@ -32,6 +32,7 @@ WindowScale::WindowScale(window_t *parent, point_i16_t pt)
+     , scaleNum1(parent, getNumRect(pt), (z_offset_max + z_offset_min) / 2, "% d")
+     , scaleNum2(parent, getNumRect(pt), z_offset_min, "% d") {
+ 
++    flags.paints_whole_rect = false; // only the lines: the parent clears the rect
+     scaleNum0 -= Rect16::Top_t(8);
+     scaleNum1 += Rect16::Top_t((Height() / 2) - 8);
+     scaleNum2 += Rect16::Top_t(Height() - 8);
 diff --git a/src/guiapi/include/window.hpp b/src/guiapi/include/window.hpp
 index 1daa1af4..377ce8fe 100644
 --- a/src/guiapi/include/window.hpp

@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Sat, 2 Jan 2027 02:00:00 +0000
+Subject: [PATCH] mmu: Show the texts of the errors in the normal letters
+ where they fit
+
+The special font maps to the small Buza Sans, 13 px. 42 of the 45
+texts fit in 8 lines of the normal one, 18 px, in English and in
+Czech; the three longest keep the small letters.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/gui/screen/screen_filament_change.cpp | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/gui/screen/screen_filament_change.cpp b/src/gui/screen/screen_filament_change.cpp
+index a240c8b4..bb9204bd 100644
+--- a/src/gui/screen/screen_filament_change.cpp
++++ b/src/gui/screen/screen_filament_change.cpp
+@@ -13,6 +13,7 @@
+ #include "text_error_url.hpp"
+ #include "window_colored_rect.hpp"
+ #include "screen_fsm.hpp"
++#include <str_utils.hpp>
+ #include <gui/standard_frame/frame_prompt.hpp>
+ 
+ #include <algorithm>
+@@ -358,7 +359,14 @@ protected:
+ #endif
+ 
+         notice_title.SetText(_(errTitle));
+-        notice_text.SetText(_(errDesc));
++        const string_view_utf8 desc = _(errDesc);
++#if HAS_MINI_DISPLAY()
++        // The normal letters where the whole text fits, the small ones for the few longest texts
++        const Rect16 room = GuiDefaults::MMUNoticeTextRect;
++        const bool fits = RectTextLayout::compute_line_count(desc, *resource_font(Font::normal), room.Width()) * height(Font::normal) <= room.Height();
++        notice_text.set_font(fits ? Font::normal : Font::special);
++#endif
++        notice_text.SetText(desc);
+ 
+         notice_link.set_error_code(ErrCode(errCode));
+     }
+-- 
+2.43.0
+

@@ -15,6 +15,11 @@ Japanese or Ukrainian fail, the font has neither. The tests of the
 layout and of the glyph store get fonts in the new format, the fit of
 the translations is measured in pixels.
 
+The help to the firmware update puts its second text under the QR
+code, the smaller letters would start it beside it. Every unit test
+gets the headers of the font; the translations are checked against
+Buza Sans, Japanese and Ukrainian left out.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  src/common/str_utils.cpp                      |  74 +-
@@ -30,6 +35,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  src/gui/gui_utils.cpp                         |   5 +-
  src/gui/menu_item/menu_item_select_menu.cpp   |   3 +-
  src/gui/screen/screen_filament_change.cpp     |   3 +-
+ src/gui/screen_help_fw_update.cpp             |   8 +-
  src/gui/screen_network_setup.cpp              |   2 +-
  src/gui/window_header.cpp                     |   2 +-
  src/gui/wizard/selftest_view_item_text.cpp    |   4 +-
@@ -47,12 +53,15 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  src/module/gui/font_data/CMakeLists.txt       |  29 +-
  src/module/gui/font_data/README.md            |  29 +-
  .../gui/font_data/buza_sans/letters.gen       | 644 ++++++++++++++++++
- src/module/gui/font_data/font_data.cpp        |  61 +-
- .../font_data/include/font_data/font_data.hpp |  85 +--
+ src/module/gui/font_data/font_data.cpp        |  60 +-
+ .../font_data/include/font_data/font_data.hpp |  84 +--
+ tests/unit/CMakeLists.txt                     |   2 +
  tests/unit/gui/window/tests_glyph_store.cpp   |  50 +-
  tests/unit/gui/window/tests_layout.cpp        | 225 +++---
  tests/unit/lang/text_fit/text_fit_test.cpp    |   8 +-
- 35 files changed, 1081 insertions(+), 600 deletions(-)
+ tests/unit/lang/translator/provider.cpp       |   2 +-
+ tests/unit/lang/translator/providerFILE.cpp   |   3 +-
+ 39 files changed, 1095 insertions(+), 599 deletions(-)
  create mode 100644 src/module/gui/font_data/buza_sans/letters.gen
 
 diff --git a/src/common/str_utils.cpp b/src/common/str_utils.cpp
@@ -570,6 +579,33 @@ index b06083cc..a240c8b4 100644
              const auto rect = filament_color_icon_rect + Rect16::X_t { static_cast<int16_t>(left_pos) };
  
              filament_color_icon.SetBackColor(*filament_type_parameters.color);
+diff --git a/src/gui/screen_help_fw_update.cpp b/src/gui/screen_help_fw_update.cpp
+index 445b7293..cdde8d70 100644
+--- a/src/gui/screen_help_fw_update.cpp
++++ b/src/gui/screen_help_fw_update.cpp
+@@ -9,6 +9,8 @@
+ #include <guiconfig/guiconfig.h>
+ #include <img_resources.hpp>
+ 
++#include <algorithm>
++
+ inline constexpr PhaseResponses Responses_Back = { Response::Back, Response::_none, Response::_none, Response::_none };
+ 
+ constexpr size_t row_0 = 44;
+@@ -37,9 +39,11 @@ constexpr size_t tot_w = col_0_w + col_1_w;
+ 
+ constexpr size_t descr1_h = height(Font::special) * 5;
+ constexpr size_t descr2_h = height(Font::special) * 4;
+-constexpr size_t row_1 = row_0 + descr1_h + descr2_h + height(Font::special) + 3 /*Visual alignment*/;
++// The second text goes under the QR code, whatever the height of the letters
++constexpr size_t row_descr2 = std::max<size_t>(row_0 + descr1_h + 13 /*Visual alignment*/, row_0 + GuiDefaults::QRSize + 6);
++constexpr size_t row_1 = row_descr2 + descr2_h + 6;
+ static const constexpr Rect16 descr_rect = Rect16(col_0, row_0, col_0_w, descr1_h);
+-static const constexpr Rect16 descr_rect2 = Rect16(col_0, row_0 + descr1_h + 13 /*Visual alignment*/, col_0_w + col_1_w + 5 /*Visual alignment*/, descr2_h);
++static const constexpr Rect16 descr_rect2 = Rect16(col_0, row_descr2, col_0_w + col_1_w + 5 /*Visual alignment*/, descr2_h);
+ static const constexpr Rect16 QR_rect = Rect16(col_1, row_0, GuiDefaults::QRSize, GuiDefaults::QRSize);
+ static const constexpr Rect16 help_rect = Rect16(col_0, row_1, tot_w, height(Font::special) * 4);
+ static constexpr const char *txt_descr = N_("Download the firmware (.bbf) file to the USB flash drive.");
 diff --git a/src/gui/screen_network_setup.cpp b/src/gui/screen_network_setup.cpp
 index 016d8617..062f02c1 100644
 --- a/src/gui/screen_network_setup.cpp
@@ -1926,10 +1962,10 @@ index 00000000..495c1d74
 +    0x3d, 0x00, 0xb9, 0x55, 0xff, 0xff
 +};
 diff --git a/src/module/gui/font_data/font_data.cpp b/src/module/gui/font_data/font_data.cpp
-index 78d9483c..532f8f23 100644
+index 78d9483c..e87b6305 100644
 --- a/src/module/gui/font_data/font_data.cpp
 +++ b/src/module/gui/font_data/font_data.cpp
-@@ -2,59 +2,26 @@
+@@ -2,59 +2,33 @@
  #include <font_data/font_data.hpp>
  
  #include <algorithm>
@@ -1957,7 +1993,10 @@ index 78d9483c..532f8f23 100644
 -    uint32_t char_position(const FontData &data, uint32_t character) {
 -        const auto first = data.charset.begin();
 -        const auto last = data.charset.end();
--
++static_assert(std::ranges::is_sorted(other_characters));
++static_assert(std::size(buza_sans_small_glyphs) == 0x7F - ' ' + std::size(other_characters));
++static_assert(std::size(buza_sans_normal_glyphs) == std::size(buza_sans_small_glyphs));
+ 
 -        auto i = find_character(first, last, character);
 -        if (i == last) {
 -            i = find_character(first, last, '?');
@@ -1965,13 +2004,12 @@ index 78d9483c..532f8f23 100644
 -        if (i == last) {
 -            return 0;
 -        }
-+static_assert(std::ranges::is_sorted(other_characters));
-+static_assert(std::size(buza_sans_small_glyphs) == 0x7F - ' ' + std::size(other_characters));
-+static_assert(std::size(buza_sans_normal_glyphs) == std::size(buza_sans_small_glyphs));
++namespace {
++constexpr uint32_t ascii_count = 0x7F - ' ';
++}
  
 -        return static_cast<uint32_t>(std::distance(first, i));
 +const Glyph &Font::glyph(uint32_t character) const {
-+    static constexpr uint32_t ascii_count = 0x7F - ' ';
 +    if (character - ' ' < ascii_count) {
 +        return glyphs[character - ' '];
      }
@@ -1987,14 +2025,6 @@ index 78d9483c..532f8f23 100644
 -
 -    const uint32_t bytes_per_character = (w * h + 1) >> 1;
 -    return data->bitmap + char_position(*data, character) * bytes_per_character;
--}
--
--bool Font::contains(uint32_t character) const {
--    debug_assert(data);
--
--    const auto first = data->charset.begin();
--    const auto last = data->charset.end();
--    return find_character(first, last, character) != last;
 +    const auto found = std::ranges::lower_bound(other_characters, character);
 +    if (found == std::end(other_characters) || *found != character) {
 +        return glyphs['?' - ' '];
@@ -2002,12 +2032,21 @@ index 78d9483c..532f8f23 100644
 +    return glyphs[ascii_count + (found - other_characters)];
  }
  
+ bool Font::contains(uint32_t character) const {
+-    debug_assert(data);
+-
+-    const auto first = data->charset.begin();
+-    const auto last = data->charset.end();
+-    return find_character(first, last, character) != last;
++    return character - ' ' < ascii_count || std::ranges::binary_search(other_characters, character);
+ }
+ 
  } // namespace font_data
 diff --git a/src/module/gui/font_data/include/font_data/font_data.hpp b/src/module/gui/font_data/include/font_data/font_data.hpp
-index 31bd8bea..44f62a6e 100644
+index 31bd8bea..54258461 100644
 --- a/src/module/gui/font_data/include/font_data/font_data.hpp
 +++ b/src/module/gui/font_data/include/font_data/font_data.hpp
-@@ -5,72 +5,49 @@
+@@ -5,72 +5,52 @@
  
  namespace font_data {
  
@@ -2052,11 +2091,12 @@ index 31bd8bea..44f62a6e 100644
 +    uint8_t h; ///< Height of a line
 +    const Glyph *glyphs;
 +    const uint8_t *bitmap; ///< rows of a letter follow each other without a gap, the highest bits are the first
- 
--    constexpr FontSize size() const { return { w, h }; }
++
 +    /// 0 = background to 3 = full ink
 +    static constexpr unsigned levels = 4;
 +    static unsigned coverage(const uint8_t *bitmap, unsigned pixel) { return bitmap[pixel / 4] >> (6 - pixel % 4 * 2) & 3; }
+ 
+     constexpr FontSize size() const { return { w, h }; }
  
 -    /// Bitmap of the character, 4 bits per pixel, `w * h` pixels, first row first.
 -    ///
@@ -2064,12 +2104,12 @@ index 31bd8bea..44f62a6e 100644
 -    /// for example with non-utf8 characters on filesystems. A font containing no '?'
 -    /// either falls back to the first character of its bitmap.
 -    const uint8_t *character_bitmap(uint32_t character) const;
-+    constexpr FontSize size() const { return { w, h }; }
- 
--    /// Whether the font draws the character itself, rather than falling back to '?'
--    bool contains(uint32_t character) const;
 +    /// '?' for a character that is not in the font, names of files have them
 +    const Glyph &glyph(uint32_t character) const;
+ 
+-    /// Whether the font draws the character itself, rather than falling back to '?'
++    /// Whether the character has a letter of its own, not the '?'
+     bool contains(uint32_t character) const;
  };
  
 -/// The fonts, grouped by the character set they were built for - see README.md
@@ -2111,6 +2151,19 @@ index 31bd8bea..44f62a6e 100644
 +inline constexpr Font buza_sans_normal { 10, 18, buza_sans_normal_glyphs, buza_sans_normal_bitmap };
  
  } // namespace font_data
+diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
+index 2724d222..226bded2 100644
+--- a/tests/unit/CMakeLists.txt
++++ b/tests/unit/CMakeLists.txt
+@@ -25,6 +25,8 @@ include_directories(${CMAKE_SOURCE_DIR}/tests/stubs/host)
+ # Global stubs for generated headers (e.g. option/signature_oak.h needed by color.hpp). color.hpp is
+ # transitively included by many unit tests and the codebase is too tightly coupled to stub per-test.
+ include_directories(${CMAKE_SOURCE_DIR}/tests/stubs/global)
++# str_utils measures texts in pixels of the font
++include_directories(${CMAKE_SOURCE_DIR}/src/module/gui/font_data/include)
+ 
+ # include catch_discover_tests function from Catch2
+ include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
 diff --git a/tests/unit/gui/window/tests_glyph_store.cpp b/tests/unit/gui/window/tests_glyph_store.cpp
 index 502774a8..cb985044 100644
 --- a/tests/unit/gui/window/tests_glyph_store.cpp
@@ -2668,6 +2721,33 @@ index 67022123..5a6cdd96 100644
              INFO("How may rows can fit in the rectangle: " << layout->desc_rect.Height() / fnt_desc->h);
              INFO("Hint: It's too many rows or single word is longer than one row");
  
+diff --git a/tests/unit/lang/translator/provider.cpp b/tests/unit/lang/translator/provider.cpp
+index 17d3ead9..26142309 100644
+--- a/tests/unit/lang/translator/provider.cpp
++++ b/tests/unit/lang/translator/provider.cpp
+@@ -16,7 +16,7 @@ bool CompareStringViews(string_view_utf8 s, string_view_utf8 s2, const char *lan
+         i++;
+         if (c > 128) {
+             // any "full" font works here
+-            const auto &probe = font_data::regular_9x16_full;
++            const auto &probe = font_data::buza_sans_normal;
+             if (!probe.contains(c)) {
+                 // this string wants a new non-ascii character - force fail the whole test immediately
+                 // When this happens, one must either add the character into unaccent.cpp, if the character is meaningfull
+diff --git a/tests/unit/lang/translator/providerFILE.cpp b/tests/unit/lang/translator/providerFILE.cpp
+index 59ab606f..20a8b5d9 100644
+--- a/tests/unit/lang/translator/providerFILE.cpp
++++ b/tests/unit/lang/translator/providerFILE.cpp
+@@ -34,8 +34,7 @@ TEST_CASE("providerFILE::Translations test", "[translator][slow]") {
+     test_language("fr");
+     test_language("it");
+     test_language("pl");
+-    test_language("ja");
+-    test_language("uk");
++    // Buza Sans has no katakana and no cyrillic: a firmware with Japanese or Ukrainian does not build
+ }
+ 
+ TEST_CASE("providerFILE::bad files test", "[translator]") {
 -- 
 2.43.0
 

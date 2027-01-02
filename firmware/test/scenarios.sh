@@ -180,7 +180,7 @@ change)
   ctl "expect EJECTED"; shot ejected; ctl "mmu tip 0 -20" push "expect push filament" push "expect correct"; shot color; ctl push; finish ;;
 load)
   boot load single ""; heat 215 0; ctl "twist -2" "wait 1" push "wait 2" "select Load Fil" "expect for load" "select PLA" "expect through the sensor"; shot turning
-  ctl "wait 60" "expect Load Filament"; shot end; tail -1 "$D/trace.csv" | cut -d, -f1,12 ;;
+  ctl "expect Load Filament"; shot end; tail -1 "$D/trace.csv" | cut -d, -f1,12 ;; # at once: the menu closes itself 30 s later
 material)
   { cat "$G/t0-t1-t4.gcode"; printf '; filament used [g] = 1, 1, 0, 0, 1\n; filament_type = PLA;PETG;PLA;PLA;PLA\n'; } > "$R/material.gcode"
   boot "material${1:+-$1}" on "$R/material.gcode"; gcode "M32 /usb/$t"; ctl "expect Please complete" "wait 1" push "expect incompat"; shot warning

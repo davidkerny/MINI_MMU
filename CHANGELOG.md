@@ -13,6 +13,8 @@ MINI_MMU 3.2 with the looks of the Bůža MK2.7, [what and why](docs/GUI_VERSION
 - **16x16 pictures of the G-codes in the file list**, read in the background.
 - Home tiles with the glyphs of the Bůža MK2.7, dialogs with an orange title and a line.
 - Message history no longer writes behind its buffer, a bug of the original firmware too.
+- Texts of the MMU errors in the normal letters where they fit, the longest ones in the small letters.
+- Found by the visual check and fixed: letters left on the scale of Live Adjust Z, the second text of the firmware help under its QR code.
 
 ## 9.2.0+17496.MMU3.2, in development, no `.bbf` yet
 
