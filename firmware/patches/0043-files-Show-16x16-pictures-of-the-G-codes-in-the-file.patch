@@ -1,0 +1,607 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:18 +0000
+Subject: [PATCH] files: Show 16x16 pictures of the G-codes in the file list
+
+The knob never waits for the stick: rows come with a placeholder, a
+background job reads the pictures of the visible rows into a cache in
+CCM RAM and stops inside a picture when the list moves or a file is
+picked. A file without a picture is read again only when it changes.
+Nothing is read while the list is closed, so never during a print.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/gui/CMakeLists.txt                 |   1 +
+ src/gui/file_thumbs.cpp                | 319 +++++++++++++++++++++++++
+ src/gui/file_thumbs.hpp                |  42 ++++
+ src/gui/lazyfilelist.hpp               |   4 +
+ src/gui/res/MINI_MMU_used_imgs.txt     |   1 +
+ src/gui/res/png/file_nothumb_16x16.png | Bin 0 -> 828 bytes
+ src/gui/screen_filebrowser.cpp         |   3 +
+ src/gui/window_file_list.cpp           |  51 +++-
+ src/gui/window_file_list.hpp           |  10 +-
+ 9 files changed, 428 insertions(+), 3 deletions(-)
+ create mode 100644 src/gui/file_thumbs.cpp
+ create mode 100644 src/gui/file_thumbs.hpp
+ create mode 100644 src/gui/res/png/file_nothumb_16x16.png
+
+diff --git a/src/gui/CMakeLists.txt b/src/gui/CMakeLists.txt
+index 43719e4a..e34acc75 100644
+--- a/src/gui/CMakeLists.txt
++++ b/src/gui/CMakeLists.txt
+@@ -79,6 +79,7 @@ target_sources(
+           text_error_url.cpp
+           time_tools.cpp
+           window_file_list.cpp
++          file_thumbs.cpp
+           window_filebrowser.cpp
+           window_header.cpp
+           window_print_progress.cpp
+diff --git a/src/gui/file_thumbs.cpp b/src/gui/file_thumbs.cpp
+new file mode 100644
+index 00000000..ccc71631
+--- /dev/null
++++ b/src/gui/file_thumbs.cpp
+@@ -0,0 +1,319 @@
++/// @file
++#include "file_thumbs.hpp"
++#include "lazyfilelist.hpp"
++#include "qoi_decoder.hpp"
++#include "st7789v.hpp"
++
++#include <algorithm>
++#include <array>
++#include <atomic>
++#include <cstdio>
++#include <cstring>
++
++#include <buddy/filename_defs.hpp>
++#include <usb_host.h>
++#include <common/async_job/async_job.hpp>
++#include <common/timing.h>
++#include <gcode/gcode_reader_any.hpp>
++#include <utils/abstract_byte_reader.hpp>
++
++namespace file_thumbs {
++
++namespace {
++    /// FNV-1a, one more character
++    constexpr uint32_t fnv1a(char c, uint32_t hash) {
++        return (hash ^ uint8_t(c)) * 16777619u;
++    }
++    uint32_t fnv1a_text(const char *text, uint32_t hash = 2166136261u) {
++        for (; *text; ++text) {
++            hash = fnv1a(*text, hash);
++        }
++        return hash;
++    }
++} // namespace
++
++uint32_t name_key(const char *name) {
++    return fnv1a_text(name);
++}
++
++namespace {
++    /// The worker only touches entries in the loading state and leaves them by storing fresh / none as its last step.
++    /// Everything else belongs to the GUI task.
++    enum class State : uint8_t { empty, loading, fresh, loaded, none };
++
++    /// What the GUI task has to do about a file
++    enum class Status : uint8_t {
++        known, ///< nothing: loaded, or known to have no 16x16 QOI
++        fresh, ///< loaded since the last call
++        loading, ///< the worker has it in its batch
++        missing, ///< not read yet, or the file has changed
++    };
++
++    constexpr int16_t side = 16;
++    constexpr size_t pixel_count = side * side;
++
++    struct Entry {
++        uint32_t key; ///< directory + file name
++        uint32_t time; ///< folded file time
++        std::atomic<State> state;
++        uint16_t stamp; ///< LRU, larger = touched later
++    };
++    std::array<Entry, cache_size> cache {};
++
++    struct Pixels {
++        std::array<uint16_t, pixel_count> rgb565;
++        std::array<uint8_t, pixel_count / 2> alpha4; ///< 4 bits per pixel, even pixel in the low nibble
++    };
++    /// Pixels of the entry with the same index. CCM RAM is not zeroed at boot: valid only in the fresh / loaded state.
++    __attribute__((section(".ccmram"))) std::array<Pixels, cache_size> cache_pixels;
++
++    uint16_t clock = 0;
++    uint32_t dir_key = 0;
++
++    constexpr int32_t pause_ms = 2000;
++    uint32_t pause_start = 0;
++    bool paused = false;
++
++    /// What the worker reads. The GUI task changes it only while the job is not active.
++    struct Batch {
++        struct Item {
++            uint8_t entry;
++            std::array<char, filename_defs::short_filename_buffer_size> name;
++        };
++        std::array<char, filename_defs::path_buffer_size> dir;
++        std::array<Item, cache_size> items;
++        uint8_t count = 0;
++        std::atomic<bool> abort = false;
++    } batch;
++    AsyncJob job;
++
++    constexpr uint32_t fold(uint64_t time) {
++        return static_cast<uint32_t>(time ^ (time >> 32));
++    }
++
++    Entry *find(uint32_t name_key) {
++        const uint32_t key = name_key ^ dir_key;
++        for (auto &e : cache) {
++            if (e.state != State::empty && e.key == key) {
++                return &e;
++            }
++        }
++        return nullptr;
++    }
++
++    void stamp(Entry &e) {
++        if (++clock == 0) { // wrapped: restart the order, keep it relative
++            for (auto &x : cache) {
++                x.stamp /= 2;
++            }
++            clock = 0x8000;
++        }
++        e.stamp = clock;
++    }
++
++    /// Decodes the QOI (from its header on) into \p out. \returns false = not a complete 16x16 QOI
++    bool decode(Pixels &out, AbstractByteReader &reader) {
++        // The decoder must not get the header: it would paint those 14 bytes as a cyan dash and shift the whole picture
++        std::array<std::byte, qoi::Decoder::HEADER_SIZE> header;
++        if (reader.read(header).size() != header.size()
++            || qoi::Decoder::get_image_width(header) != side || qoi::Decoder::get_image_height(header) != side) {
++            return false;
++        }
++
++        qoi::Decoder decoder;
++        size_t n = 0;
++        while (true) {
++            std::byte chunk[64];
++            const auto got = reader.read(chunk);
++            if (got.empty() || batch.abort) {
++                return false; // cut or damaged picture
++            }
++            for (const std::byte byte : got) {
++                decoder.push(byte);
++                while (decoder.has_pixel()) {
++                    const qoi::Pixel p = decoder.pull_pixel();
++                    out.rgb565[n] = (p.r >> 3) << 11 | (p.g >> 2) << 5 | p.b >> 3;
++                    uint8_t &a = out.alpha4[n / 2];
++                    a = n % 2 ? (a | (p.a & 0xf0)) : (p.a >> 4);
++                    if (++n == pixel_count) {
++                        return true; // only the end marker follows
++                    }
++                }
++            }
++        }
++    }
++
++    /// AsyncJob worker task
++    void read_batch(AsyncJobExecutionControl &) {
++        for (uint8_t i = 0; i < batch.count && !batch.abort; ++i) {
++            const auto &item = batch.items[i];
++            std::array<char, filename_defs::path_buffer_size> path;
++            snprintf(path.data(), path.size(), "%s/%s", batch.dir.data(), item.name.data());
++            AnyGcodeFormatReader gcode { path.data() };
++            AbstractByteReader *reader = gcode.is_open() ? gcode->stream_thumbnail_start(side, side, IGcodeReader::ImgType::QOI) : nullptr;
++            const bool ok = reader && decode(cache_pixels[item.entry], *reader);
++            if (!ok && (batch.abort || !usb_host::is_media_inserted())) {
++                return; // stopped, or the stick is gone, not the picture: what stays in the loading state is read again next time
++            }
++            cache[item.entry].state = ok ? State::fresh : State::none;
++        }
++    }
++
++    /// Feeds the cached pixels to the QOI drawing code as QOI_OP_RGBA operations, so it needs no drawing code of its own.
++    class PixelReader final : public AbstractByteReader {
++        const Pixels &pixels;
++        size_t pos = 0;
++
++    public:
++        explicit PixelReader(const Pixels &pixels)
++            : pixels(pixels) {}
++        WritableBytes read(WritableBytes buffer) final {
++            constexpr size_t op_size = 5;
++            size_t n = 0;
++            for (; pos < pixel_count && n + op_size <= buffer.size(); ++pos) {
++                const uint16_t c = pixels.rgb565[pos];
++                const uint8_t r = c >> 11, g = (c >> 5) & 0x3f, b = c & 0x1f;
++                const uint8_t a = (pixels.alpha4[pos / 2] >> (pos % 2 ? 4 : 0)) & 0x0f;
++                buffer[n++] = std::byte { 0xff };
++                buffer[n++] = static_cast<std::byte>(r << 3 | r >> 2);
++                buffer[n++] = static_cast<std::byte>(g << 2 | g >> 4);
++                buffer[n++] = static_cast<std::byte>(b << 3 | b >> 2);
++                buffer[n++] = static_cast<std::byte>(a * 17);
++            }
++            return buffer.first(n);
++        }
++    };
++} // namespace
++
++namespace {
++/// Known pictures of the directory are found from now on
++void select_dir(const char *canonical_path) {
++    // one more step: "/usb/A" + file "B" and "/usb/B" + file "A" must not meet in one key
++    dir_key = fnv1a('/', fnv1a_text(canonical_path));
++    abort_batch();
++}
++
++/// Also keeps the entry from being evicted
++Status check(uint32_t name_key, uint64_t file_time) {
++    Entry *e = find(name_key);
++    if (!e || e->time != fold(file_time)) {
++        return Status::missing;
++    }
++    stamp(*e);
++    switch (e->state.load()) {
++    case State::loading:
++        return job.is_active() ? Status::loading : Status::missing; // the batch was aborted before it got here
++    case State::fresh:
++        e->state = State::loaded;
++        return Status::fresh;
++    default:
++        return Status::known;
++    }
++}
++
++/// True = a new batch can be filled with add() and started. False = the worker still runs (it is told to drop the rest
++/// of its batch, because something visible is not in it) or reading is paused.
++bool ready_for_batch() {
++    paused = paused && ticks_diff(ticks_ms(), pause_start) < pause_ms;
++    if (paused) {
++        return false;
++    }
++    if (job.is_active()) {
++        abort_batch();
++        return false;
++    }
++    for (auto &e : cache) {
++        if (e.state == State::loading) {
++            e.state = State::empty; // dropped by an aborted batch
++        }
++    }
++    batch.count = 0;
++    batch.abort = false;
++    return true;
++}
++
++void add(uint32_t name_key, uint64_t file_time, const char *canonical_name) {
++    if (batch.count == batch.items.size()) {
++        return;
++    }
++    Entry *e = find(name_key); // the file has changed: reuse its entry
++    if (!e) {
++        const auto age = [](const Entry &x) {
++            const State s = x.state;
++            return s == State::empty ? -1 : s == State::loading ? INT32_MAX : int32_t(x.stamp);
++        };
++        e = &*std::min_element(cache.begin(), cache.end(), [&](const Entry &a, const Entry &b) { return age(a) < age(b); });
++    }
++    if (e->state == State::loading) {
++        return; // the whole cache is in this batch already
++    }
++    e->key = name_key ^ dir_key;
++    e->time = fold(file_time);
++    e->state = State::loading;
++    stamp(*e);
++
++    auto &item = batch.items[batch.count++];
++    item.entry = e - cache.data();
++    strlcpy(item.name.data(), canonical_name, item.name.size());
++}
++
++void start_batch(const char *canonical_path) {
++    if (batch.count) {
++        strlcpy(batch.dir.data(), canonical_path, batch.dir.size());
++        job.issue(&read_batch);
++    }
++}
++} // namespace
++
++void set_dir(const char *canonical_path) {
++    select_dir(canonical_path);
++}
++
++uint32_t update(const LazyDirViewBase &rows, const char *canonical_path) {
++    // Look at every row before anything is added: check() also keeps them from being evicted
++    uint32_t fresh = 0; // bit = row
++    uint32_t missing = 0; // bit = row
++    const int count = rows.VisibleFilesCount();
++    for (int i = 0; i < count; ++i) {
++        const auto [name, type] = rows.display_name_at(i);
++        if (!name || type != FileSort::EntryType::FILE) {
++            continue;
++        }
++        const Status status = check(name_key(name), rows.time_at(i));
++        missing |= uint32_t(status == Status::missing) << i;
++        fresh |= uint32_t(status == Status::fresh) << i;
++    }
++
++    if (missing && ready_for_batch()) {
++        for (int i = 0; i < count; ++i) {
++            if (missing >> i & 1) {
++                add(name_key(rows.display_name_at(i).first), rows.time_at(i), rows.canonical_name_at(i).first);
++            }
++        }
++        start_batch(canonical_path);
++    }
++    return fresh;
++}
++
++void abort_batch() {
++    batch.abort = true;
++}
++
++void pause() {
++    abort_batch();
++    pause_start = ticks_ms();
++    paused = true;
++}
++
++bool draw(uint32_t key, Rect16 icon_rect, Color back) {
++    const Entry *e = find(key);
++    if (!e || (e->state != State::loaded && e->state != State::fresh)) {
++        return false;
++    }
++    PixelReader reader(cache_pixels[e - cache.data()]);
++    const Rect16 rc(icon_rect.Left() + (icon_rect.Width() - side) / 2, icon_rect.Top() + (icon_rect.Height() - side) / 2, side, side);
++    st7789v_draw_qoi_ex(rc, reader, back, ropfn {});
++    return true;
++}
++
++} // namespace file_thumbs
+diff --git a/src/gui/file_thumbs.hpp b/src/gui/file_thumbs.hpp
+new file mode 100644
+index 00000000..402dcc20
+--- /dev/null
++++ b/src/gui/file_thumbs.hpp
+@@ -0,0 +1,42 @@
++/// @file
++/// 16x16 G-code pictures in the file list.
++///
++/// The knob never waits for the USB stick. Rows are drawn at once with a placeholder picture; update() only finds out
++/// which visible pictures are missing and a background job reads them. A scroll drops the rest of the batch, the next
++/// one starts with what is visible then. Nothing is read while the list is closed, so never during a print.
++///
++/// The cache keeps decoded pixels with alpha in CCM RAM, the picture blends on the black row and on the focus bar. It
++/// survives closing the browser; an entry is found by directory + file name and read again when the file time changes.
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++#include <display_helper.h>
++
++class LazyDirViewBase;
++
++namespace file_thumbs {
++
++/// Every row of the file list, so a visible picture is never evicted. 640 B of CCM RAM each.
++inline constexpr size_t cache_size = 10;
++
++/// Key of a file name for draw()
++uint32_t name_key(const char *name);
++
++/// The list shows \p canonical_path from now on. Known pictures stay cached.
++void set_dir(const char *canonical_path);
++
++/// Call on each GUI pass with the visible rows. Keeps their pictures in the cache and has the missing ones read in the
++/// background, never reads a file itself. \returns bit = row whose picture has arrived since the last call
++uint32_t update(const LazyDirViewBase &rows, const char *canonical_path);
++
++/// Drops the files the job has not opened yet. Call before anything that makes the knob wait for the same USB stick.
++void abort_batch();
++
++/// abort_batch() and no new batch for a while: a file was picked and its preview needs the stick
++void pause();
++
++/// Draws the cached picture centred in \p icon_rect. false = not loaded or none, the caller draws the placeholder
++bool draw(uint32_t name_key, Rect16 icon_rect, Color back);
++
++} // namespace file_thumbs
+diff --git a/src/gui/lazyfilelist.hpp b/src/gui/lazyfilelist.hpp
+index a393b000..b3fba7bb 100644
+--- a/src/gui/lazyfilelist.hpp
++++ b/src/gui/lazyfilelist.hpp
+@@ -26,6 +26,10 @@ public:
+         return std::make_pair(rec.name.canonical(), rec.type);
+     }
+ 
++    /// @param windowIndex index within the window (i.e. [0 - window_size-1])
++    /// @return creation/modification time stamp of the entry
++    uint64_t time_at(size_t windowIndex) const { return files_data[indices_data[windowIndex]].time; }
++
+     /// @return total number of files/entries in a directory
+     int TotalFilesCount() const { return totalFiles; }
+ 
+diff --git a/src/gui/res/MINI_MMU_used_imgs.txt b/src/gui/res/MINI_MMU_used_imgs.txt
+index 210da92b..7ef0b04c 100644
+--- a/src/gui/res/MINI_MMU_used_imgs.txt
++++ b/src/gui/res/MINI_MMU_used_imgs.txt
+@@ -1,2 +1,3 @@
+ finda_16x16.png
+ spool_white_16x16.png
++file_nothumb_16x16.png
+diff --git a/src/gui/res/png/file_nothumb_16x16.png b/src/gui/res/png/file_nothumb_16x16.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..da168a8086422fafe1378881105a71711f2461eb
+GIT binary patch
+literal 828
+zcmV-C1H=4@P)<h;3K|Lk000e1NJLTq000mG000mO1^@s6AM^iV00096Nkl<Zc$`g>
+zPiP%g7{!0zotgI%5|h@~U~M9)nrf(6T}Yn_{y|Xa(kQepTvW8KoLv_#1Xr%(13}S+
+zxD?&Eu>Qf75KW{6BQ&;2OKtx3<)trgl9|cOy?5?)5gR<Kb2#UG-|E2s5XWa~clk@_
+z;(@7nsyP*(ZJv)`fAk;&Dvo1ySIdEMW}?=*w5;QIUwLhOwC|gjA8T;5CQwuu3-fC^
+zKP_y|w7z=cIcT}K*$i8=vsU&$Pt;niWgTC5q5IK0rw$L?UV$4M(9NK5-~$*OhOsez
+z*@W+wlc!r>T$+vJSjj>8{ImMw3zHGQ&SQ0e3L|8DhbqbF7M4!o**3y`Cmv$6ah$LJ
+z+<2UOf4(9yDBgVLz3H>#({AoB<k%?cbQ1~-zx{z;y20(;oK6AlQdr3<9y~e8f*s`I
+zXA^;HfqVY`a9S3Z@Y<su7>7qr!pKnwB6Q`+Eo9o06(yy${5X4sv3nxoa|<7Y@f%M)
+z`Qm_s)h<C)gS9ry%t5<@U2n5pXi^QSG3;tbQh+tp^~I|<AMPJG{9(vi_pRa4LGn}+
+zg%!c#5?o(F=LMZ4Wh<}fm4;qfk!VG)bbw#&ZTAk1jf^xxOxfQ~6goH5g9^zF)<bR}
+z(VnC<bW2OORBV+FTj{@1Y7c97Dy<tK&dw}uWp58Us0HBhSm)WZj?`EZ?bt3An}s7a
+zW}QIVfC8bDWQ5?qzr3-><Pa!P2w<F}tROXzXvJ1pksG~=$Q_UfND&TMYkyF!=4NLt
+zwO{_TE8I#Q>zQLUgOyBJ$vn3*O>WIKMD8GBsW3Pq!pMRBMB)jK&=(zp+UH8-bRbZ9
+zaFt6DzmCubsRQ8I!}*eWUxT6Hd9K}jKSa@B!0eC(7o87Zb>5GGkM>uh>NsBqEJ6i<
+zQU(>xQFcCMl%bF#7*Ynwiaq-KzD4>@A^rqXHSoS4krLs*^+^xs=SjN1BUUj?6jBlF
+zUnayBB|&i+>2IUL;}A4ZzK-_>=h}FE6{FV?>L?;YvVQ?i>zVQ8t6-=A0000<MNUMn
+GLSTX?<A*B%
+
+literal 0
+HcmV?d00001
+
+diff --git a/src/gui/screen_filebrowser.cpp b/src/gui/screen_filebrowser.cpp
+index 970f96e6..fea8cd20 100644
+--- a/src/gui/screen_filebrowser.cpp
++++ b/src/gui/screen_filebrowser.cpp
+@@ -1,4 +1,5 @@
+ #include "screen_filebrowser.hpp"
++#include "file_thumbs.hpp"
+ 
+ #include "config.h"
+ #include "stdlib.h"
+@@ -54,6 +55,7 @@ void screen_filebrowser_data_t::windowEvent([[maybe_unused]] window_t *sender, G
+         break;
+     case GUI_event_t::LOOP: // If media is removed during preprint, the even won't come
+         checkMissingMedia(GuiMediaEventsHandler::Get());
++        browser().thumb_step();
+         break;
+     case GUI_event_t::CHILD_CLICK: {
+         WindowFileBrowser::event_conversion_union un;
+@@ -63,6 +65,7 @@ void screen_filebrowser_data_t::windowEvent([[maybe_unused]] window_t *sender, G
+             goHome();
+             return;
+         case WindowFileBrowser::event_conversion_union::Action::file_selected:
++            file_thumbs::pause(); // the preview needs the stick
+             printTheFile();
+             return;
+         }
+diff --git a/src/gui/window_file_list.cpp b/src/gui/window_file_list.cpp
+index 11cc1d09..68d7b492 100644
+--- a/src/gui/window_file_list.cpp
++++ b/src/gui/window_file_list.cpp
+@@ -17,6 +17,7 @@
+ #include "gui_invalidate.hpp"
+ #include "img_resources.hpp"
+ #include <config_store/store_instance.hpp>
++#include "file_thumbs.hpp"
+ #if _DEBUG
+     #include "bsod.h"
+ #endif
+@@ -48,6 +49,8 @@ void window_file_list_t::set_scroll_offset(int set) {
+         return;
+     }
+ 
++    file_thumbs::abort_batch(); // ldv reads the directory now, the job must not hold the USB stick for a whole batch
++
+     // -1/+1 because ldv counts ".." as index -1
+     // The ldv window is sized to match the screen, so it can reach any scroll_offset
+     // within the menu's max_scroll_offset. Adopt the offset it actually set to stay
+@@ -64,6 +67,7 @@ bool window_file_list_t::IsPathRoot(const char *path) const {
+ }
+ 
+ void window_file_list_t::Load(WF_Sort_t sort, const char *canonical_at_cursor, const char *top_canonical) {
++    file_thumbs::set_dir(canonical_path);
+     ldv.ChangeDirectory(
+         canonical_path,
+         (sort == WF_SORT_BY_NAME) ? LDV::SortPolicy::BY_NAME : LDV::SortPolicy::BY_CRMOD_DATETIME,
+@@ -160,6 +164,45 @@ window_file_list_t::window_file_list_t(window_t *parent, Rect16 rc, const char *
+     strlcpy(canonical_path, root, filename_defs::path_buffer_size);
+ }
+ 
++namespace {
++/// File row with the 16x16 picture from the G-code, the placeholder until it is read or when there is none
++class FileItem final : public WindowMenuItem {
++public:
++    /// \p name must stay valid as long as the item
++    explicit FileItem(const char *name)
++        : WindowMenuItem(string_view_utf8::MakeRAM(name), &img::file_nothumb_16x16)
++        , thumb_key(file_thumbs::name_key(name)) {}
++
++protected:
++    void printIcon(Rect16 icon_rect, ropfn raster_op, Color color_back) const override {
++        if (!file_thumbs::draw(thumb_key, icon_rect, color_back)) {
++            WindowMenuItem::printIcon(icon_rect, raster_op, color_back);
++        }
++    }
++
++private:
++    uint32_t thumb_key;
++};
++} // namespace
++
++static_assert(file_thumbs::cache_size >= window_file_list_t::item_buffer_size); // a visible picture is never evicted
++
++window_file_list_t::~window_file_list_t() {
++    file_thumbs::abort_batch();
++}
++
++void window_file_list_t::thumb_step() {
++    if (IsInvalid()) {
++        return; // rows first, with placeholders, pictures afterwards
++    }
++    const uint32_t fresh = file_thumbs::update(ldv, canonical_path);
++    for (int i = 0; fresh >> i; ++i) {
++        if (IWindowMenuItem *item = (fresh >> i & 1) ? item_at(scroll_offset() + i) : nullptr) {
++            item->InValidateIcon();
++        }
++    }
++}
++
+ void window_file_list_t::setup_item(ItemVariant &variant, int index) {
+     debug_assert(index_to_slot(index));
+ 
+@@ -171,7 +214,11 @@ void window_file_list_t::setup_item(ItemVariant &variant, int index) {
+     } else {
+         // This is ok - file list keeps the address of the item same & valid while the item is in the window
+         const auto label = string_view_utf8::MakeRAM(entry.first);
+-        const auto icon = (entry.second == LDV::EntryType::DIR) ? &img::folder_full_16x16 : nullptr;
+-        variant.emplace<WindowMenuItem>(label, icon);
++        if (entry.second == LDV::EntryType::FILE) {
++            variant.emplace<FileItem>(entry.first);
++        } else {
++            const auto icon = (entry.second == LDV::EntryType::DIR) ? &img::folder_full_16x16 : nullptr;
++            variant.emplace<WindowMenuItem>(label, icon);
++        }
+     }
+ }
+diff --git a/src/gui/window_file_list.hpp b/src/gui/window_file_list.hpp
+index 44dd71ee..692dc43d 100644
+--- a/src/gui/window_file_list.hpp
++++ b/src/gui/window_file_list.hpp
+@@ -46,7 +46,9 @@ public:
+ 
+ // Items sized for WindowMenuItem. The other item being used is MI_RETURN,
+ // which adds no members over IWindowMenuItem.
+-class window_file_list_t : public WindowMenuVirtualSized<WindowMenuVirtualBase::default_item_buffer_size, sizeof(WindowMenuItem)> {
++// + the key of the 16x16 picture of a file row
++constexpr size_t file_list_item_size = sizeof(WindowMenuItem) + sizeof(uint32_t);
++class window_file_list_t : public WindowMenuVirtualSized<WindowMenuVirtualBase::default_item_buffer_size, file_list_item_size> {
+ 
+ public:
+     using LDV = LazyDirView<item_buffer_size>;
+@@ -76,6 +78,12 @@ public:
+     /// @return the mount point this list is rooted at, e.g. "/usb"
+     const char *get_root() const { return root; }
+ 
++    ~window_file_list_t();
++
++    /// 16x16 pictures of the files: redraws the icons whose picture has arrived and has the missing ones read in the
++    /// background. Never reads a file itself. Call once per GUI loop pass.
++    void thumb_step();
++
+ protected:
+     void setup_item(ItemVariant &variant, int index) final;
+ 
+-- 
+2.43.0
+

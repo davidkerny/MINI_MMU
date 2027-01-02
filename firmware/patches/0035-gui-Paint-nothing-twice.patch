@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:16 +0000
+Subject: [PATCH] gui: Paint nothing twice
+
+A frame fills only what its children leave free, a menu paints its
+whole rect, empty slots included. A screen used to go over the SPI
+twice.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/guiapi/include/window.hpp       |  1 +
+ src/guiapi/include/window_frame.hpp |  3 +++
+ src/guiapi/include/window_types.hpp |  1 +
+ src/guiapi/src/i_window_menu.cpp    |  4 ++++
+ src/guiapi/src/window_frame.cpp     | 36 ++++++++++++++++++++++++++++-
+ 5 files changed, 44 insertions(+), 1 deletion(-)
+
+diff --git a/src/guiapi/include/window.hpp b/src/guiapi/include/window.hpp
+index 1daa1af4..377ce8fe 100644
+--- a/src/guiapi/include/window.hpp
++++ b/src/guiapi/include/window.hpp
+@@ -129,6 +129,7 @@ public:
+     Color GetBackColor() const;
+     void SetRelativeSubwins() { flags.has_relative_subwins = true; }
+     void SetRoundCorners() { flags.has_round_corners = true; }
++    bool PaintsWholeRect() const { return flags.paints_whole_rect; }
+ 
+     void SetRedLayout();
+     void SetBlackLayout();
+diff --git a/src/guiapi/include/window_frame.hpp b/src/guiapi/include/window_frame.hpp
+index f85bfada..1d0d195a 100644
+--- a/src/guiapi/include/window_frame.hpp
++++ b/src/guiapi/include/window_frame.hpp
+@@ -73,6 +73,9 @@ public:
+ 
+ protected:
+     virtual void draw() override;
++    /// The background, without the children that paint their whole rect anyway: a screen is 58 ms of SPI
++    void unconditionalDraw() override;
++    void fill_around_children(Rect16 rc, const window_t *first_child) const;
+     virtual void windowEvent(window_t *sender, GUI_event_t event, void *param) override;
+     virtual void screenEvent(window_t *sender, GUI_event_t event, void *param) override;
+     virtual void invalidate(Rect16 validation_rect = Rect16()) override;
+diff --git a/src/guiapi/include/window_types.hpp b/src/guiapi/include/window_types.hpp
+index 11e7b05e..661677e1 100644
+--- a/src/guiapi/include/window_types.hpp
++++ b/src/guiapi/include/window_types.hpp
+@@ -60,6 +60,7 @@ struct WindowFlags {
+     bool has_long_hold_screen_action : 1 = false; // 13 - screen will use default callback for long press
+     bool has_round_corners : 1 = false; //< window has round corners with default corner radius
+     bool check_overflow : 1 = true; ///< Assert that the text does not overflow (window_text only)
++    bool paints_whole_rect : 1 = false; ///< Drawing leaves no old pixel in the rect, so the parent does not clear it first
+     union { // 18 .. 1F - 8bit variable used in child classes
+         uint8_t align_data; // used in window_aligned_t
+         struct {
+diff --git a/src/guiapi/src/i_window_menu.cpp b/src/guiapi/src/i_window_menu.cpp
+index 1c950f06..1b15c97f 100644
+--- a/src/guiapi/src/i_window_menu.cpp
++++ b/src/guiapi/src/i_window_menu.cpp
+@@ -14,6 +14,7 @@
+ 
+ IWindowMenu::IWindowMenu(window_t *parent, Rect16 rect)
+     : window_t(parent, rect) {
++    flags.paints_whole_rect = true; // the items and the rest below them
+     Enable();
+     update_sized_data();
+ }
+@@ -274,6 +275,9 @@ void IWindowMenu::draw() {
+     for (int slot = 0; slot < visible_slot_count; slot++) {
+         IWindowMenuItem *item = item_at(scroll_offset + slot);
+         if (!item) {
++            if (redraw_all_items) {
++                display::fill_rect(slot_rect(slot), GetBackColor()); // the frame leaves the whole rect to the menu
++            }
+             continue;
+         }
+ 
+diff --git a/src/guiapi/src/window_frame.cpp b/src/guiapi/src/window_frame.cpp
+index 90561245..96cacba4 100644
+--- a/src/guiapi/src/window_frame.cpp
++++ b/src/guiapi/src/window_frame.cpp
+@@ -15,6 +15,7 @@ window_frame_t::window_frame_t(window_t *parent, Rect16 rect, win_type_t type, i
+ 
+     flags.timeout_close = timeout;
+     flags.print_close = close_on_print;
++    flags.paints_whole_rect = true; // the background or a child; clear it if unconditionalDraw() leaves something out
+ 
+     Enable();
+ }
+@@ -176,6 +177,39 @@ window_t *window_frame_t::getLastNormal() const {
+     return last_normal;
+ }
+ 
++void window_frame_t::unconditionalDraw() {
++    if (flags.has_round_corners) {
++        window_t::unconditionalDraw();
++    } else {
++        fill_around_children(GetRect(), first_normal);
++    }
++}
++
++void window_frame_t::fill_around_children(Rect16 rc, const window_t *child) const {
++    for (; child; child = child->GetNext()) {
++        const Rect16 hole = rc.Intersection(child->GetRect());
++        if (!child->PaintsWholeRect() || !child->IsVisible() || hole.IsEmpty()) {
++            continue;
++        }
++        // Up to four strips around the child; the following children may cut them further
++        const int hole_right = hole.Left() + hole.Width();
++        const int hole_bottom = hole.Top() + hole.Height();
++        const Rect16 strips[] = {
++            Rect16(rc.Left(), rc.Top(), rc.Width(), hole.Top() - rc.Top()),
++            Rect16(rc.Left(), hole_bottom, rc.Width(), rc.Top() + rc.Height() - hole_bottom),
++            Rect16(rc.Left(), hole.Top(), hole.Left() - rc.Left(), hole.Height()),
++            Rect16(hole_right, hole.Top(), rc.Left() + rc.Width() - hole_right, hole.Height()),
++        };
++        for (const Rect16 &strip : strips) {
++            if (!strip.IsEmpty()) {
++                fill_around_children(strip, child->GetNext());
++            }
++        }
++        return;
++    }
++    display::fill_rect(rc, GetBackColor());
++}
++
+ void window_frame_t::draw() {
+     if (!IsVisible()) {
+         return;
+@@ -188,7 +222,7 @@ void window_frame_t::draw() {
+     } else {
+         // invalid_area must be drawn before subwins
+         if (!invalid_area.IsEmpty()) {
+-            display::fill_rect(invalid_area, GetBackColor());
++            fill_around_children(invalid_area, first_normal); // no black flash after a closed dialog
+         }
+     }
+ 
+-- 
+2.43.0
+

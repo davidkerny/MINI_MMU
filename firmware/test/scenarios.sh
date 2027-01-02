@@ -17,6 +17,7 @@
 #   stuck                      the filament gets stuck in the tube behind the gears until somebody frees it
 #   broken                     the filament sensor sees a filament all the time until somebody mends it
 #   menu                       the Filament MMU menu and the Loading Test
+#   home                       the home screen, pictures of its tiles
 #   names [setting]            a file with Czech letters in its name
 #   czech [code...]            the menu switched to Czech, then all errors of the MMU, or just some
 #   errors [code...]           all errors of the MMU, or just some
@@ -63,7 +64,9 @@ setting() {
 
 # boot <name> <memories> [file] [emulator arguments]: the printer at the home screen, the file on the USB stick
 boot() {
-  D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500)); local memories=$2 file=$3; shift 3
+  D=$R/$1 port=$((3333 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 500))
+  # two scenarios at once must not share the port: the stop of one would kill the other
+  while pgrep -f -- "-gdb tcp::$port " > /dev/null; do port=$((port + 7)); done; local memories=$2 file=$3; shift 3
   stop 2> /dev/null; rm -rf "$D"; mkdir -p "$D/usb"; cp "$FW/firmware.bbf" "$D/usb/"
   t=${NAME:-t}.${file##*.}; [ -n "$file" ] && { cp "$file" "$D/usb/$t" || die "no file $file"; }
   local network=""; if [ "$scenario" = network ] || [ "$scenario" = abort ]; then
@@ -207,6 +210,7 @@ menu)
   ctl "select Preload To" "wait 2" "twist -3" "wait 1" push "wait 2" "select to PLA" "wait 2" "select None" "wait 2" "select Out the"; until_file "< L1 F" uart.log
   ctl "expect FILAMENT MMU" "select Return" "expect Preheat" "wait 1" "twist -1" "wait 1" push "wait 2" "select Loading Test" "wait 2" "select Filament 2"; until_file "< T1 F" uart.log
   until_file "< U0 F" uart.log 3; ctl "expect Test Filament 1"; shot tested; tail -1 "$D/trace.csv" | cut -d, -f2-6 ;;
+home) boot home on "$G/t0-t1-t4.gcode"; ctl "wait 3"; shot home; ctl "twist 1" "wait 1"; shot home-2 ;;
 names) NAME="Držák žárovky, šňůra" boot names "${1:-on}" "$G/t0-t1-t4.gcode"; ctl "twist 20" "wait 1" push "wait 3"; shot files; ctl push "wait 5"; shot preview ;;
 czech)
   boot czech-menu off ""; speak_czech; shot time; ctl "twist 20" "wait 1" push "wait 2"; ctl "select MMU jednotka" "expect Hl.d. senzor"; shot question; ctl push; until_file "R22 A" uart.log

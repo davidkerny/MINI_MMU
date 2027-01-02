@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Checks the texts of the errors in a finished build, English and translated: every one is found, those of the MMU fit the display and the fonts have all letters.
+"""Checks the texts of the errors in a finished build, English and translated: every one is found, those of the MMU fit the display and the font has all letters.
+
+The GUI version measures in pixels of Buza Sans, the room is that of the MMU error screen: title 236 px, text 216 x 144 px.
 
 usage: check_texts.py <build directory> [language]
 Reads what gets into the printer (the .mo file, by the same hash table as the firmware), not the .po file.
@@ -7,7 +9,6 @@ Reads what gets into the printer (the .mo file, by the same hash table as the fi
 import re
 import struct
 import sys
-import textwrap
 from pathlib import Path
 
 build, lang = Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else 'cs'
@@ -36,16 +37,35 @@ def translate(text):  # see gettext_hash_table::getIndexOfKey()
     return None
 
 
+gen = (build.parents[1] / 'src/module/gui/font_data/buza_sans/letters.gen').read_text()  # <sources>/build/<preset>
+def advances(name):
+    body = re.search(name + r'_glyphs\[\] = \{(.*?)\};', gen, re.S)[1]
+    return {chr(int(c, 16)): int(l) + int(w) + int(r) for _, w, _, _, l, r, c in re.findall(r'\{ (\d+), (\d+), (\d+), (\d+), (\d+), (\d+) \}, // U\+(\w+)', body)}
+small, normal = advances('buza_sans_small'), advances('buza_sans_normal')
+letters = set(small) | {'\n'}
+widest = {'title': 0, 'line': 0, 'lines': 0}
+
+def width(text, font):
+    return sum(font[c] for c in text)
+
+def wrap(line, font, room):
+    rows, row = [], ''
+    for word in line.split(' '):
+        candidate = (row + ' ' + word) if row else word
+        if width(candidate, font) <= room or not row:
+            row = candidate
+        else:
+            rows.append(row); row = word
+    return rows + [row]
+
 def problem(text, is_title):
     """@returns what is wrong with the text of an MMU error, None if it fits"""
     if is_title:
-        return f'title of {len(text)} characters, 20 fit' if len(text) > 20 else None
-    lines = sum(len(textwrap.wrap(line, 24, break_on_hyphens=False)) or 1 for line in text.split('\n'))
-    return f'{lines} lines, 9 fit' if lines > 9 else None
-
-
-fonts = (build / 'src/module/gui/font_data/fonts.gen').read_text()
-letters = {chr(int(x, 16)) for x in re.findall(r'0x\w+', re.search(r'latin_and_accents_set\[\] = \{(.*?)\}', fonts, re.S)[1])} | {'\n'}
+        w = width(text, normal); widest['title'] = max(widest['title'], w)
+        return f'title {w} px, 236 fit' if w > 236 else None
+    rows = [r for line in text.split('\n') for r in wrap(line, small, 216)]
+    widest['lines'] = max(widest['lines'], len(rows)); widest['line'] = max(widest['line'], max(width(r, small) for r in rows))
+    return f'{len(rows)} lines, {144 // 13} fit' if len(rows) > 144 // 13 else None
 bad = checked = 0
 for name, mmu in (('error_list_mmu.hpp', True), ('error_list.hpp', False)):
     source = (build / 'lib/error_codes' / name).read_text()
@@ -65,5 +85,6 @@ for name, mmu in (('error_list_mmu.hpp', True), ('error_list.hpp', False)):
                     continue
                 bad += 1
                 print(f'{code}: {wrong}')
+print(f"widest title {widest['title']} px, widest line {widest['line']} px, most lines {widest['lines']}")
 print(f'en + {lang}: {checked} texts checked, {bad} bad, {count} translations in the file')
 sys.exit(bad > 0)

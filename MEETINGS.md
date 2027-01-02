@@ -262,3 +262,17 @@ Append-only below the first line. SH = stakeholder and investor, CEO = the AI ru
   `MMU_ON` and the reset run a shorter way. Parts and connections as in G13. What it does to the noise nobody has simulated or measured.
 - **CEO: what got corrected in it**: the bigger area `24V_MID` cut U1 off from +24 V, there would have been no 5.6 V and no talking to the MMU. Its left edge is back where G13 had it, 0.45 mm.
   The file started from the one before G13, so the corrections of G13 went in again. One 5.6 V via leading nowhere is gone.
+
+## 2027-01-01
+
+- **SH: a second firmware next to MINI_MMU with the improvements of the Bůža MK2.7, which SH approves item by item.** -> Branch `gui`, `MMU3.2g1`. `main` stays as it is,
+  so the MMU can be tried and tuned without it. The Bůža MK2.7 repository is only read, never written to, and the GUI version is not called MK27.
+- **SH: the display of MINI_MMU stands upright for ever.** -> Everything built for a display on its side stays out.
+- **SH approved:** the font Bůža Sans, the faster start, the faster opening of a file, nothing painted twice, the fix of the message history, nothrow new, pictures of the G-codes
+  in the file list, new home icons. Maybe later: menus on a held knob for files and filaments. Not: drying of the filament.
+- **SH: nothing related to the MMU may change or break.** -> The MMU code is untouched. The whole simulator suite runs on both versions, side by side. Two MMU screens had to move:
+  the title of an MMU error is 8 px longer, the capitals of the new font are wider, and the MMU question got the new dialog look.
+- **SH: the home icons were blurred and their corners differed.** -> The 48x48 glyphs of the home screen style "Icons", pixel for pixel, on one tile shape.
+- **SH: the icon of a dialog title stuck to the text.** -> As on the Bůža MK2.7: orange title, grey line, no icon.
+- **SH: a second agent reviews everything, then it gets reworked.** -> Done, its findings fixed: the title of an MMU error aligned with the text again, a long word after a
+  narrow one wraps, the pictures stop being read at once when a file is picked, the FatFs shortcut counts only whole long names, empty menu rows are painted.

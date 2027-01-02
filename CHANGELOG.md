@@ -4,6 +4,16 @@ Version = Prusa version + build number + our number: `9.2.0+17496.MMU3.<n>`. The
 The number in work is in [`firmware/VERSION`](firmware/VERSION), it goes up right after a release.
 The file and its SHA-256 are in `firmware/release/`, the sources are the patches in `firmware/patches/` of the same commit.
 
+## 9.2.0+17496.MMU3.2g1, the GUI version, branch `gui`, no `.bbf` yet
+
+MINI_MMU 3.2 with the looks of the Bůža MK2.7, [what and why](docs/GUI_VERSION.md). The MMU code is the same.
+
+- **Font Bůža Sans**, proportional: more text on a line, 18 KB of flash back.
+- Faster start and faster opening of a file, nothing painted twice.
+- **16x16 pictures of the G-codes in the file list**, read in the background.
+- Home tiles with the glyphs of the Bůža MK2.7, dialogs with an orange title and a line.
+- Message history no longer writes behind its buffer, a bug of the original firmware too.
+
 ## 9.2.0+17496.MMU3.2, in development, no `.bbf` yet
 
 - **[New icons](docs/img/tile_icons.png)** of the home and printing screens: dark grey tiles, the chosen one orange. Only pictures, the program is as big as without them.

@@ -1,6 +1,6 @@
 # HANDOFF
 
-_Rewritten at every stop. Last: 2026-12-28, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
+_Rewritten at every stop. Last: 2027-01-01, `MMU3.2` in development, `MMU3.1` (alpha) released. No new `.bbf` until the list below is done._
 
 ## State
 
@@ -12,6 +12,7 @@ _Rewritten at every stop. Last: 2026-12-28, `MMU3.2` in development, `MMU3.1` (a
 | Tests | [docs/TEST_REPORT.md](docs/TEST_REPORT.md), the prints run from one script: [firmware/test/scenarios.sh](firmware/test/README.md) |
 | Filament sensor | `Sensor-Gears` = 0, watches the gears. One printed part + leftover screws, drawn and checked in CAD, not printed ([docs/FILAMENT_SENSOR.md](docs/FILAMENT_SENSOR.md)). 165 = the original one on the tube, emergency only |
 | Převaděč spojitosti, the adapter board | revision G14, **drawn and tidied up by SH in KiCad 10: take the newest file from SH before touching it**. Checked, the signals simulated with an MMU3 and with an MMU2S on our 5.6 V, order files for JLCPCB ready ([hardware/](hardware/README.md)). Makes its own 5.6 V. The MMU goes on with the printer, set by solder pads ([README](hardware/README.md#who-switches-the-mmu-on)), [what can go wrong](docs/FAILURE_MODES.md). J23 is the only cable to the printer. **Ordering is up to SH.** Nobody has built or measured it |
+| **GUI version** (branch `gui` only) | `MMU3.2g1`: patches 0034 to 0046 on top of these, [docs/GUI_VERSION.md](docs/GUI_VERSION.md). Built from the same scripts, simulator only |
 | Docs, slicer profile | done |
 
 ## Numbers that matter
@@ -43,6 +44,7 @@ _Rewritten at every stop. Last: 2026-12-28, `MMU3.2` in development, `MMU3.1` (a
 - The ground vias around RX, TX and the lines to Q1 to Q3 are a shield, SH wants them there.
 - JLCPCB has parts turned differently than KiCad and KiCad does not show it. The placement file is computed from the table `JLC_PADS` in `make_fab.py`, a new part needs its line there.
 - Before a test check that no old simulator is left: `pgrep -fa qemu`. It holds the port and the USB image.
+- Branch `gui`: the font comes from the Bůža MK2.7 repository, read-only for us. Never write there, never call the GUI version MK27.
 - The memories of the simulated printer depend on the firmware: after a change of the settings run `scenarios.sh memories` again.
 - Simulator: always with `EXACT=1`, then several can run at once. Without it one at a time: on a busy computer it loses the USB stick
   (`USB drive or file error`) and invents pulling between the MMU and the extruder.

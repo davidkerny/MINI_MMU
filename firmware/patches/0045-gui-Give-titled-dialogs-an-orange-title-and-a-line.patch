@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:18 +0000
+Subject: [PATCH] gui: Give titled dialogs an orange title and a line
+
+As in the Buza MK2.7: the title in the brand colour, a grey line under
+it, some air before the text, no icon. The icon stuck to the first
+letter of the proportional font.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/guiapi/include/window_msgbox.hpp |  1 +
+ src/guiapi/src/window_msgbox.cpp     | 29 ++++++++++++++--------------
+ 2 files changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/src/guiapi/include/window_msgbox.hpp b/src/guiapi/include/window_msgbox.hpp
+index 3df137eb..ec169767 100644
+--- a/src/guiapi/include/window_msgbox.hpp
++++ b/src/guiapi/include/window_msgbox.hpp
+@@ -93,6 +93,7 @@ public:
+ 
+ protected:
+     window_text_t title;
++    BasicWindow title_line; ///< under the title, the icon is not shown: proportional letters stuck to it
+ 
+     // some methods to help with construction
+     Rect16 getTextRect();
+diff --git a/src/guiapi/src/window_msgbox.cpp b/src/guiapi/src/window_msgbox.cpp
+index b35f1d6f..cfab525f 100644
+--- a/src/guiapi/src/window_msgbox.cpp
++++ b/src/guiapi/src/window_msgbox.cpp
+@@ -85,10 +85,15 @@ static constexpr Font TitleFont = GuiDefaults::FontBig;
+ MsgBoxTitled::MsgBoxTitled(Rect16 rect, const PhaseResponses &resp, size_t def_btn,
+     const string_view_utf8 &txt, is_multiline multiline, const string_view_utf8 &tit, const img::Resource *title_icon, is_closed_on_click_t close, dense_t dense)
+     : MsgBoxIconned(rect, resp, def_btn, txt, multiline, title_icon, close)
+-    , title(this, GetRect(), is_multiline::no, is_closed_on_click_t::no, tit) {
++    , title(this, GetRect(), is_multiline::no, is_closed_on_click_t::no, tit)
++    , title_line(this, GetRect()) {
+     title.set_font(TitleFont);
++    title.SetTextColor(COLOR_BRAND);
+     title.SetRect(getTitleRect());
+     icon.SetRect(getIconRect());
++    icon.Hide();
++    title_line.SetRect(getLineRect());
++    title_line.SetBackColor(COLOR_DARK_GRAY);
+     text.SetRect(getTextRect());
+     if (dense == dense_t::yes) {
+         set_text_font(GuiDefaults::FontMenuSpecial);
+@@ -102,28 +107,22 @@ void MsgBoxTitled::set_title_alignment(Align_t alignment) {
+ Rect16 MsgBoxTitled::getTitleRect() {
+     const auto shared_top = GetRect().Top() + 1; /* Visual delimeter */
+     const auto shared_height = Rect16::Height_t(height(TitleFont));
+-    if (icon.IsIconValid()) {
+-        return Rect16(Rect16::Left_t(MsgBoxTitled::TextPadding.left + GuiDefaults::FooterIconSize.w + MsgBoxTitled::IconTitleDelimeter),
+-            shared_top,
+-            Rect16::Width_t(Width() - (MsgBoxTitled::TextPadding.left + MsgBoxTitled::TextPadding.right + GuiDefaults::FooterIconSize.w + MsgBoxTitled::IconTitleDelimeter)),
+-            shared_height);
+-    } else {
+-        return Rect16(
+-            Rect16::Left_t(MsgBoxTitled::TextPadding.left),
+-            shared_top,
+-            Rect16::Width_t(Width() - (MsgBoxTitled::TextPadding.left + MsgBoxTitled::TextPadding.right)),
+-            shared_height);
+-    }
++    return Rect16(
++        Rect16::Left_t(MsgBoxTitled::TextPadding.left),
++        shared_top,
++        Rect16::Width_t(Width() - (MsgBoxTitled::TextPadding.left + MsgBoxTitled::TextPadding.right)),
++        shared_height);
+ }
+ 
+ Rect16 MsgBoxTitled::getLineRect() {
+     const auto title_rect { getTitleRect() };
+-    return Rect16(GetRect().Left(), title_rect.EndPoint().y + 2 /* Visual delimeter */, GetRect().Width(), 1);
++    return Rect16(GetRect().Left() + MsgBoxTitled::TextPadding.left, title_rect.EndPoint().y + 2 /* Visual delimeter */,
++        GetRect().Width() - MsgBoxTitled::TextPadding.left - MsgBoxTitled::TextPadding.right, 1);
+ }
+ 
+ Rect16 MsgBoxTitled::getTextRect() {
+     Rect16 text_rect = GetRect();
+-    uint16_t y = getLineRect().EndPoint().y;
++    uint16_t y = getLineRect().EndPoint().y + 4; // air between the line and the text
+ 
+     text_rect -= Rect16::Height_t(y - text_rect.Top());
+     text_rect -= GuiDefaults::GetButtonRect(GetRect()).Height();
+-- 
+2.43.0
+

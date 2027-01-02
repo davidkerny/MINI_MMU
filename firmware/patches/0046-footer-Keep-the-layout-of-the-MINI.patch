@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 23:46:28 +0000
+Subject: [PATCH] footer: Keep the layout of the MINI
+
+The items keep the width of their text in the monospaced 9x16 font, so
+they stand where they always stood. Only the letters are Buza Sans.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/gui/footer/ifooter_item.cpp | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/src/gui/footer/ifooter_item.cpp b/src/gui/footer/ifooter_item.cpp
+index 8b4cace0..e5122658 100644
+--- a/src/gui/footer/ifooter_item.cpp
++++ b/src/gui/footer/ifooter_item.cpp
+@@ -70,8 +70,14 @@ void IFooterItem::windowEvent(window_t *sender, GUI_event_t event, void *param)
+     window_frame_t::windowEvent(sender, event, param);
+ }
+ 
++namespace {
++/// The footer keeps the layout of the monospaced 9x16 font: the items stand where they always stood, only the letters
++/// are different
++constexpr int footer_char_width = 9;
++} // namespace
++
+ Rect16::Width_t IFooterItem::TextWidth(const string_view_utf8 &text) {
+-    return calculate_text_size(text, GuiDefaults::FooterFont, is_multiline::no).w;
++    return text.computeNumUtf8Chars() * footer_char_width;
+ }
+ 
+ IFooterIconText::IFooterIconText(window_t *parent, const img::Resource *icon, Rect16::W_t width)
+@@ -81,7 +87,7 @@ IFooterIconText::IFooterIconText(window_t *parent, const img::Resource *icon, Re
+ }
+ 
+ Rect16::Width_t IFooterIconText::MeasureTextWidth(const string_view_utf8 &text) {
+-    return calculate_text_size(text, GuiDefaults::FooterFont, is_multiline::no).w;
++    return text.computeNumUtf8Chars() * footer_char_width;
+ }
+ 
+ FooterIconText_IntVal::FooterIconText_IntVal(window_t *parent, const img::Resource *icon,
+-- 
+2.43.0
+

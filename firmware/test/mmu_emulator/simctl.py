@@ -89,7 +89,8 @@ class Sim:
         end = time.time() + timeout
         while time.time() < end:
             text = self.text()
-            if re.search(pattern, ' '.join(text.split()), re.I):
+            # OCR splits words of a proportional font now and then ("success ful"): spaces do not decide
+            if re.search(pattern, ' '.join(text.split()), re.I) or re.search(pattern.replace(' ', ''), ''.join(text.split()), re.I):
                 return text
             time.sleep(0.3)
         raise RuntimeError(f'"{pattern}" did not appear, the display shows:\n{text}')

@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:16 +0000
+Subject: [PATCH] boot: Read the config EEPROM without a delay before every read
+
+Address and data in one transfer (DS10925 6.4.4), the function the
+driver already uses for its other reads. Only a write needs the 5 ms
+delay, the one before every read held the start for 7 s. Measured on
+the board of the Buza MK2.7, together with the previous commit the
+start takes 5 s instead of 13.5.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/common/st25dv64k.cpp | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/src/common/st25dv64k.cpp b/src/common/st25dv64k.cpp
+index af33f975..cdd93483 100644
+--- a/src/common/st25dv64k.cpp
++++ b/src/common/st25dv64k.cpp
+@@ -266,12 +266,9 @@ void try_fix_if_needed(const i2c::Result &result) {
+         return i2c::Result::ok;
+     }
+ 
+-    i2c::Result result = user_write_address_without_lock(eeprom_get_write_address(cmd), address);
+-    if (result == i2c::Result::ok) {
+-        result = i2c::Receive(*i2c_handle_eeprom, std::to_underlying(eeprom_get_read_address(cmd)), static_cast<uint8_t *>(pdata), size, HAL_MAX_DELAY);
+-    }
+-
+-    return result;
++    // Address and data in one transfer (DS10925 6.4.4 random address read). Only a write needs BLOCK_DELAY and it waits
++    // for itself; a delay before every read held the start-up for 7 s (over a thousand small reads of the config store).
++    return i2c::Mem_Read_16bit_Addr(*i2c_handle_eeprom, std::to_underlying(eeprom_get_read_address(cmd)), address, static_cast<uint8_t *>(pdata), size, HAL_MAX_DELAY);
+ }
+ 
+ [[nodiscard]] i2c::Result user_read_bytes(EepromCommand cmd, uint16_t address, void *pdata, uint16_t size) {
+-- 
+2.43.0
+

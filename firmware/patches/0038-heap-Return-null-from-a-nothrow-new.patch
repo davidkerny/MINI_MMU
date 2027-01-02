@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:16 +0000
+Subject: [PATCH] heap: Return null from a nothrow new
+
+libstdc++ passes a nothrow new to the ordinary malloc, which ends with
+the redscreen instead of returning null.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/common/heap.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/common/heap.cpp b/src/common/heap.cpp
+index d35d89c5..ef17b2de 100644
+--- a/src/common/heap.cpp
++++ b/src/common/heap.cpp
+@@ -10,6 +10,7 @@
+ #include <stdbool.h>
+ #include <malloc.h>
+ #include <cstddef>
++#include <new>
+ #include <errno.h>
+ #include <stddef.h>
+ #include <string.h>
+@@ -164,6 +165,10 @@ extern "C" void *calloc_fallible(size_t nmemb, size_t size) {
+     return result;
+ }
+ 
++// Without these a nothrow new ends with the redscreen, too: libstdc++ passes it to the ordinary malloc
++void *operator new(size_t size, const std::nothrow_t &) noexcept { return malloc_fallible(size); }
++void *operator new[](size_t size, const std::nothrow_t &) noexcept { return malloc_fallible(size); }
++
+ //
+ // malloc_[un]lock implementation
+ //
+-- 
+2.43.0
+

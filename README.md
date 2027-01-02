@@ -12,6 +12,8 @@ Pepa Cajzl from Prague claims a MINI can do five colours already: five spools, f
 
 <img src="docs/img/screens.png" width="492" alt="Home screen and Filament MMU menu on the Prusa MINI">
 
+> **Branch `gui`: the [GUI version](docs/GUI_VERSION.md)**, MINI_MMU with the font, speed and file pictures of the Bůža MK2.7. The plain one is on `main`.
+
 > **Alpha, do not flash it yet.** Works in a [simulator](firmware/test/), never been on a real printer. The published `MMU3.1` has [known bugs](CHANGELOG.md), `MMU3.2` with the fixes is in the works.
 
 > **At your own risk only.** Firmware, board, wiring, printed part, slicer profile: everything here comes as it is, without any warranty. The authors are not liable for any damage to the printer, the MMU,

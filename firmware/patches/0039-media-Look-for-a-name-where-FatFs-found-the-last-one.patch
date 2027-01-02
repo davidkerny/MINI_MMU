@@ -1,0 +1,125 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:16 +0000
+Subject: [PATCH] media: Look for a name where FatFs found the last one
+
+A file is looked up several times in a row. dir_find() looks first at
+the place of the last object found and takes it only when a whole long
+name matched there: a short name from a changed directory could belong
+to another entry block. Otherwise the whole directory is searched.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/buddy/ffconf.h                     |  4 +++
+ lib/Middlewares/Third_Party/FatFs/src/ff.c | 36 ++++++++++++++++++++--
+ lib/Middlewares/Third_Party/FatFs/src/ff.h |  4 +++
+ 3 files changed, 41 insertions(+), 3 deletions(-)
+
+diff --git a/include/buddy/ffconf.h b/include/buddy/ffconf.h
+index b18fb71f..fe3b4179 100644
+--- a/include/buddy/ffconf.h
++++ b/include/buddy/ffconf.h
+@@ -32,6 +32,10 @@
+ /* This option switches f_mkfs() function. (0:Disable or 1:Enable) */
+ 
+ #define FF_USE_FASTSEEK 1
++
++#define FF_USE_DIR_HINT 1
++/* dir_find() first looks at the place where the last object was found. A file is looked up many times in a row
++/  (stat, open, validity check...) and each time costs a read of the whole directory in front of it. (0:Disable, 1:Enable) */
+ /* This option switches fast seek function. (0:Disable or 1:Enable) */
+ 
+ #define FF_USE_EXPAND 1
+diff --git a/lib/Middlewares/Third_Party/FatFs/src/ff.c b/lib/Middlewares/Third_Party/FatFs/src/ff.c
+index cbcd389d..d5f8ef63 100644
+--- a/lib/Middlewares/Third_Party/FatFs/src/ff.c
++++ b/lib/Middlewares/Third_Party/FatFs/src/ff.c
+@@ -2352,8 +2352,10 @@ static FRESULT dir_read (
+ /* Directory handling - Find an object in the directory                  */
+ /*-----------------------------------------------------------------------*/
+ 
+-static FRESULT dir_find (	/* FR_OK(0):succeeded, !=0:error */
+-	DIR* dp					/* Pointer to the directory object with the file name */
++static FRESULT dir_find_from (	/* FR_OK(0):succeeded, !=0:error */
++	DIR* dp,				/* Pointer to the directory object with the file name */
++	DWORD ofs,				/* Where to start, an entry block or 0 */
++	DWORD n_ent				/* Give up after this number of entries */
+ )
+ {
+ 	FRESULT res;
+@@ -2363,7 +2365,7 @@ static FRESULT dir_find (	/* FR_OK(0):succeeded, !=0:error */
+ 	BYTE a, ord, sum;
+ #endif
+ 
+-	res = dir_sdi(dp, 0);			/* Rewind directory object */
++	res = dir_sdi(dp, ofs);
+ 	if (res != FR_OK) return res;
+ #if FF_FS_EXFAT
+ 	if (fs->fs_type == FS_EXFAT) {	/* On the exFAT volume */
+@@ -2419,6 +2421,7 @@ static FRESULT dir_find (	/* FR_OK(0):succeeded, !=0:error */
+ 		dp->obj.attr = dp->dir[DIR_Attr] & AM_MASK;
+ 		if (!(dp->dir[DIR_Attr] & AM_VOL) && !memcmp(dp->dir, dp->fn, 11)) break;	/* Is it a valid entry? */
+ #endif
++		if (--n_ent == 0) { res = FR_NO_FILE; break; }
+ 		res = dir_next(dp, 0);	/* Next entry */
+ 	} while (res == FR_OK);
+ 
+@@ -2426,6 +2429,30 @@ static FRESULT dir_find (	/* FR_OK(0):succeeded, !=0:error */
+ }
+ 
+ 
++static FRESULT dir_find (	/* FR_OK(0):succeeded, !=0:error */
++	DIR* dp					/* Pointer to the directory object with the file name */
++)
++{
++	FRESULT res;
++#if FF_USE_DIR_HINT && FF_USE_LFN
++	FATFS *fs = dp->obj.fs;
++	const int hint = fs->fs_type != FS_EXFAT && !(dp->fn[NSFLAG] & NS_NOLFN);	/* NS_NOLFN does not tell the start of the entry block */
++
++	if (hint && fs->hint_ofs && fs->hint_dir == dp->obj.sclust
++		&& dir_find_from(dp, fs->hint_ofs, 20 + 1) == FR_OK	/* 20 LFN entries and the SFN one */
++		&& dp->blk_ofs != 0xFFFFFFFF) return FR_OK;	/* only a whole LFN block: an SFN match could belong to another block */
++#endif
++	res = dir_find_from(dp, 0, 0xFFFFFFFF);
++#if FF_USE_DIR_HINT && FF_USE_LFN
++	if (hint && res == FR_OK) {
++		fs->hint_dir = dp->obj.sclust;
++		fs->hint_ofs = (dp->blk_ofs == 0xFFFFFFFF) ? dp->dptr : dp->blk_ofs;
++	}
++#endif
++	return res;
++}
++
++
+ 
+ 
+ #if !FF_FS_READONLY
+@@ -3378,6 +3405,9 @@ static FRESULT mount_volume (	/* FR_OK(0): successful, !=0: an error occurred */
+ 	/* Following code attempts to mount the volume. (find an FAT volume, analyze the BPB and initialize the filesystem object) */
+ 
+ 	fs->fs_type = 0;					/* Clear the filesystem object */
++#if FF_USE_DIR_HINT
++	fs->hint_ofs = 0;
++#endif
+ 	fs->pdrv = LD2PD(vol);				/* Volume hosting physical drive */
+ 	stat = disk_initialize(fs->pdrv);	/* Initialize the physical drive */
+ 	if (stat & STA_NOINIT) { 			/* Check if the initialization succeeded */
+diff --git a/lib/Middlewares/Third_Party/FatFs/src/ff.h b/lib/Middlewares/Third_Party/FatFs/src/ff.h
+index 3ad998ce..af0f4477 100644
+--- a/lib/Middlewares/Third_Party/FatFs/src/ff.h
++++ b/lib/Middlewares/Third_Party/FatFs/src/ff.h
+@@ -170,6 +170,10 @@ typedef struct {
+ 	LBA_t	database;		/* Data base sector */
+ #if FF_FS_EXFAT
+ 	LBA_t	bitbase;		/* Allocation bitmap base sector */
++#endif
++#if FF_USE_DIR_HINT
++	DWORD	hint_dir;		/* Start cluster of the directory with the object found last */
++	DWORD	hint_ofs;		/* Offset of its entry block (0:unknown) */
+ #endif
+ 	LBA_t	winsect;		/* Current sector appearing in the win[] */
+ 	BYTE	win[FF_MAX_SS];	/* Disk access window for Directory, FAT (and file data at tiny cfg) */
+-- 
+2.43.0
+

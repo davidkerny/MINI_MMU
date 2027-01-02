@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:16 +0000
+Subject: [PATCH] boot: Do not let the network and the USB cable hold the start
+
+Without a cable the Ethernet PHY held the CPU for 5 s in a busy loop,
+now it sleeps between the polls. A computer on the USB cable holds the
+start for 1 s instead of 3.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../stm32f4xx_hal_driver/Src/Legacy/stm32f4xx_hal_eth.c    | 7 ++++++-
+ src/common/appmain.cpp                                     | 3 ++-
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/lib/Drivers/stm32f4xx_hal_driver/Src/Legacy/stm32f4xx_hal_eth.c b/lib/Drivers/stm32f4xx_hal_driver/Src/Legacy/stm32f4xx_hal_eth.c
+index 8de9453a..d1d91396 100644
+--- a/lib/Drivers/stm32f4xx_hal_driver/Src/Legacy/stm32f4xx_hal_eth.c
++++ b/lib/Drivers/stm32f4xx_hal_driver/Src/Legacy/stm32f4xx_hal_eth.c
+@@ -131,6 +131,10 @@
+ /* Includes ------------------------------------------------------------------*/
+ #include "stm32f4xx_hal.h"
+ 
++/* Called from a task: sleep between the polls of the PHY. Without a cable the busy loop took the whole CPU for 5 s. */
++#define ETH_PHY_POLL_MS 10
++extern void vTaskDelay(const uint32_t ticks); /* 1 tick = 1 ms; this library has no FreeRTOS include path */
++
+ /** @addtogroup STM32F4xx_HAL_Driver
+   * @{
+   */
+@@ -366,6 +370,7 @@ HAL_StatusTypeDef HAL_ETH_Init(ETH_HandleTypeDef *heth)
+ 
+         return HAL_TIMEOUT;
+       }
++      vTaskDelay(ETH_PHY_POLL_MS);
+     } while (((phyreg & PHY_LINKED_STATUS) != PHY_LINKED_STATUS));
+ 
+ 
+@@ -409,7 +414,7 @@ HAL_StatusTypeDef HAL_ETH_Init(ETH_HandleTypeDef *heth)
+ 
+         return HAL_TIMEOUT;
+       }
+-
++      vTaskDelay(ETH_PHY_POLL_MS);
+     } while (((phyreg & PHY_AUTONEGO_COMPLETE) != PHY_AUTONEGO_COMPLETE));
+ 
+     /* Read the result of the auto-negotiation */
+diff --git a/src/common/appmain.cpp b/src/common/appmain.cpp
+index 3d9b5a0c..ccf3eb10 100644
+--- a/src/common/appmain.cpp
++++ b/src/common/appmain.cpp
+@@ -155,8 +155,9 @@ static void wait_for_serial() {
+     // If a device was seen, keep trying to connect irregardless of the current connection state, as
+     // a re-negotiation could temporarily break out of this loop a cause messages to be lost
+     log_info(Buddy, "device seen: waiting for serial");
++    // The home screen waits for this task, so a computer on the USB cable must not hold it for long (was 3 s)
+     uint32_t start_ts = ticks_ms();
+-    while (ticks_diff(ticks_ms(), start_ts) < 3000) {
++    while (ticks_diff(ticks_ms(), start_ts) < 1000) {
+         if (tud_cdc_n_connected(0)) {
+             log_info(Buddy, "serial successfully attached");
+             break;
+-- 
+2.43.0
+

@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:18 +0000
+Subject: [PATCH] mmu: Make room for the titles of the errors
+
+The capitals of Buza Sans need up to 227 px for the longest title. It
+starts where the text starts and may reach 2 px from the edge.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ include/guiconfig/GuiDefaults.hpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/include/guiconfig/GuiDefaults.hpp b/include/guiconfig/GuiDefaults.hpp
+index ebef70b8..3966c8f8 100644
+--- a/include/guiconfig/GuiDefaults.hpp
++++ b/include/guiconfig/GuiDefaults.hpp
+@@ -193,7 +193,7 @@ struct GuiDefaults {
+ #if HAS_MINI_DISPLAY() || HAS_MOCK_DISPLAY()
+     static const constexpr Rect16 RedscreenTitleRect = Rect16(10, 24, GuiDefaults::ScreenWidth - 20, 20);
+     static const constexpr Rect16 RedscreenDescriptionRect = Rect16(10, 50, GuiDefaults::ScreenWidth - 20, 130);
+-    static const constexpr Rect16 MMUNoticeTitleRect = Rect16(10, 34, GuiDefaults::ScreenWidth - 20, 20);
++    static const constexpr Rect16 MMUNoticeTitleRect = Rect16(10, 34, GuiDefaults::ScreenWidth - 12, 20); // the capitals of Buza Sans need up to 227 px
+     static const constexpr Rect16 MMUNoticeTextRect = Rect16(10, 60, GuiDefaults::ScreenWidth - 20, 144);
+ 
+     static constexpr Rect16 MsgBoxLayoutRect = { 30, 90, 180, 120 }; // Msgbox rect for drawing icon + text
+-- 
+2.43.0
+

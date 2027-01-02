@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Buza engineering <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 22:53:17 +0000
+Subject: [PATCH] print_preview: Do not wait for the slot while opening the file
+
+The first two states open the file, they do not wait for the 50 ms
+slot.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/common/marlin_print_preview.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/common/marlin_print_preview.cpp b/src/common/marlin_print_preview.cpp
+index 1eb3706b..93a0e99d 100644
+--- a/src/common/marlin_print_preview.cpp
++++ b/src/common/marlin_print_preview.cpp
+@@ -398,7 +398,9 @@ PrintPreview::Result PrintPreview::Loop() {
+     }
+ 
+     const uint32_t curr_ms = ticks_ms();
+-    if (ticks_diff(curr_ms, last_run) < max_run_period_ms) {
++    // The first two states open the file, nothing to wait for there
++    const bool opening = GetState() == State::init || GetState() == State::loading;
++    if (!opening && ticks_diff(curr_ms, last_run) < max_run_period_ms) {
+         return stateToResult();
+     }
+     last_run = curr_ms;
+-- 
+2.43.0
+
