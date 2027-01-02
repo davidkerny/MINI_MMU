@@ -8,7 +8,7 @@ The file and its SHA-256 are in `firmware/release/`, the sources are the patches
 
 MINI_MMU 3.2 with the looks of the Bůža MK2.7, [what and why](docs/GUI_VERSION.md). The MMU code is the same.
 
-- **Font Bůža Sans**, proportional: more text on a line, 18 KB of flash back.
+- **Font Bůža Sans**, proportional: more text on a line, 18 KB of flash back. The letters of the Bůža MK2.7 R7, the lighter small period and colon included.
 - Faster start and faster opening of a file, nothing painted twice.
 - **16x16 pictures of the G-codes in the file list**, read in the background.
 - Home tiles with the glyphs of the Bůža MK2.7, dialogs with an orange title and a line. `Tune` on the printing screen keeps the big tile of MINI_MMU.
